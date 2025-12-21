@@ -256,8 +256,8 @@ export type ClientWhereInput = {
   status?: Prisma.EnumClientStatusFilter<"Client"> | $Enums.ClientStatus
   createdAt?: Prisma.DateTimeFilter<"Client"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Client"> | Date | string
-  packages?: Prisma.ClientPackageListRelationFilter
   appointments?: Prisma.AppointmentListRelationFilter
+  packages?: Prisma.ClientPackageListRelationFilter
 }
 
 export type ClientOrderByWithRelationInput = {
@@ -271,8 +271,8 @@ export type ClientOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  packages?: Prisma.ClientPackageOrderByRelationAggregateInput
   appointments?: Prisma.AppointmentOrderByRelationAggregateInput
+  packages?: Prisma.ClientPackageOrderByRelationAggregateInput
 }
 
 export type ClientWhereUniqueInput = Prisma.AtLeast<{
@@ -289,8 +289,8 @@ export type ClientWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumClientStatusFilter<"Client"> | $Enums.ClientStatus
   createdAt?: Prisma.DateTimeFilter<"Client"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Client"> | Date | string
-  packages?: Prisma.ClientPackageListRelationFilter
   appointments?: Prisma.AppointmentListRelationFilter
+  packages?: Prisma.ClientPackageListRelationFilter
 }, "id">
 
 export type ClientOrderByWithAggregationInput = {
@@ -338,8 +338,8 @@ export type ClientCreateInput = {
   status?: $Enums.ClientStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  packages?: Prisma.ClientPackageCreateNestedManyWithoutClientInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutClientInput
+  packages?: Prisma.ClientPackageCreateNestedManyWithoutClientInput
 }
 
 export type ClientUncheckedCreateInput = {
@@ -353,8 +353,8 @@ export type ClientUncheckedCreateInput = {
   status?: $Enums.ClientStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  packages?: Prisma.ClientPackageUncheckedCreateNestedManyWithoutClientInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutClientInput
+  packages?: Prisma.ClientPackageUncheckedCreateNestedManyWithoutClientInput
 }
 
 export type ClientUpdateInput = {
@@ -368,8 +368,8 @@ export type ClientUpdateInput = {
   status?: Prisma.EnumClientStatusFieldUpdateOperationsInput | $Enums.ClientStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  packages?: Prisma.ClientPackageUpdateManyWithoutClientNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutClientNestedInput
+  packages?: Prisma.ClientPackageUpdateManyWithoutClientNestedInput
 }
 
 export type ClientUncheckedUpdateInput = {
@@ -383,8 +383,8 @@ export type ClientUncheckedUpdateInput = {
   status?: Prisma.EnumClientStatusFieldUpdateOperationsInput | $Enums.ClientStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  packages?: Prisma.ClientPackageUncheckedUpdateManyWithoutClientNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutClientNestedInput
+  packages?: Prisma.ClientPackageUncheckedUpdateManyWithoutClientNestedInput
 }
 
 export type ClientCreateManyInput = {
@@ -675,13 +675,13 @@ export type ClientUncheckedUpdateWithoutAppointmentsInput = {
  */
 
 export type ClientCountOutputType = {
-  packages: number
   appointments: number
+  packages: number
 }
 
 export type ClientCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  packages?: boolean | ClientCountOutputTypeCountPackagesArgs
   appointments?: boolean | ClientCountOutputTypeCountAppointmentsArgs
+  packages?: boolean | ClientCountOutputTypeCountPackagesArgs
 }
 
 /**
@@ -697,15 +697,15 @@ export type ClientCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Exten
 /**
  * ClientCountOutputType without action
  */
-export type ClientCountOutputTypeCountPackagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ClientPackageWhereInput
+export type ClientCountOutputTypeCountAppointmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AppointmentWhereInput
 }
 
 /**
  * ClientCountOutputType without action
  */
-export type ClientCountOutputTypeCountAppointmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.AppointmentWhereInput
+export type ClientCountOutputTypeCountPackagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ClientPackageWhereInput
 }
 
 
@@ -720,8 +720,8 @@ export type ClientSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  packages?: boolean | Prisma.Client$packagesArgs<ExtArgs>
   appointments?: boolean | Prisma.Client$appointmentsArgs<ExtArgs>
+  packages?: boolean | Prisma.Client$packagesArgs<ExtArgs>
   _count?: boolean | Prisma.ClientCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["client"]>
 
@@ -766,8 +766,8 @@ export type ClientSelectScalar = {
 
 export type ClientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "age" | "pathology" | "email" | "phone" | "notes" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["client"]>
 export type ClientInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  packages?: boolean | Prisma.Client$packagesArgs<ExtArgs>
   appointments?: boolean | Prisma.Client$appointmentsArgs<ExtArgs>
+  packages?: boolean | Prisma.Client$packagesArgs<ExtArgs>
   _count?: boolean | Prisma.ClientCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ClientIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -776,8 +776,8 @@ export type ClientIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
 export type $ClientPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Client"
   objects: {
-    packages: Prisma.$ClientPackagePayload<ExtArgs>[]
     appointments: Prisma.$AppointmentPayload<ExtArgs>[]
+    packages: Prisma.$ClientPackagePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1184,8 +1184,8 @@ readonly fields: ClientFieldRefs;
  */
 export interface Prisma__ClientClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  packages<T extends Prisma.Client$packagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Client$packagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClientPackagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   appointments<T extends Prisma.Client$appointmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Client$appointmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  packages<T extends Prisma.Client$packagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Client$packagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClientPackagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1613,30 +1613,6 @@ export type ClientDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
 }
 
 /**
- * Client.packages
- */
-export type Client$packagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the ClientPackage
-   */
-  select?: Prisma.ClientPackageSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the ClientPackage
-   */
-  omit?: Prisma.ClientPackageOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.ClientPackageInclude<ExtArgs> | null
-  where?: Prisma.ClientPackageWhereInput
-  orderBy?: Prisma.ClientPackageOrderByWithRelationInput | Prisma.ClientPackageOrderByWithRelationInput[]
-  cursor?: Prisma.ClientPackageWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.ClientPackageScalarFieldEnum | Prisma.ClientPackageScalarFieldEnum[]
-}
-
-/**
  * Client.appointments
  */
 export type Client$appointmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1658,6 +1634,30 @@ export type Client$appointmentsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.AppointmentScalarFieldEnum | Prisma.AppointmentScalarFieldEnum[]
+}
+
+/**
+ * Client.packages
+ */
+export type Client$packagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ClientPackage
+   */
+  select?: Prisma.ClientPackageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ClientPackage
+   */
+  omit?: Prisma.ClientPackageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ClientPackageInclude<ExtArgs> | null
+  where?: Prisma.ClientPackageWhereInput
+  orderBy?: Prisma.ClientPackageOrderByWithRelationInput | Prisma.ClientPackageOrderByWithRelationInput[]
+  cursor?: Prisma.ClientPackageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ClientPackageScalarFieldEnum | Prisma.ClientPackageScalarFieldEnum[]
 }
 
 /**

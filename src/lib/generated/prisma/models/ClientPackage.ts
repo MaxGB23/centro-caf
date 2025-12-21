@@ -241,8 +241,8 @@ export type ClientPackageWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"ClientPackage"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ClientPackage"> | Date | string
   client?: Prisma.XOR<Prisma.ClientScalarRelationFilter, Prisma.ClientWhereInput>
-  sessions?: Prisma.SessionRecordListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
+  sessions?: Prisma.SessionRecordListRelationFilter
 }
 
 export type ClientPackageOrderByWithRelationInput = {
@@ -255,8 +255,8 @@ export type ClientPackageOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   client?: Prisma.ClientOrderByWithRelationInput
-  sessions?: Prisma.SessionRecordOrderByRelationAggregateInput
   payments?: Prisma.PaymentOrderByRelationAggregateInput
+  sessions?: Prisma.SessionRecordOrderByRelationAggregateInput
 }
 
 export type ClientPackageWhereUniqueInput = Prisma.AtLeast<{
@@ -272,8 +272,8 @@ export type ClientPackageWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"ClientPackage"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ClientPackage"> | Date | string
   client?: Prisma.XOR<Prisma.ClientScalarRelationFilter, Prisma.ClientWhereInput>
-  sessions?: Prisma.SessionRecordListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
+  sessions?: Prisma.SessionRecordListRelationFilter
 }, "id">
 
 export type ClientPackageOrderByWithAggregationInput = {
@@ -315,8 +315,8 @@ export type ClientPackageCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   client: Prisma.ClientCreateNestedOneWithoutPackagesInput
-  sessions?: Prisma.SessionRecordCreateNestedManyWithoutClientPackageInput
   payments?: Prisma.PaymentCreateNestedManyWithoutClientPackageInput
+  sessions?: Prisma.SessionRecordCreateNestedManyWithoutClientPackageInput
 }
 
 export type ClientPackageUncheckedCreateInput = {
@@ -328,8 +328,8 @@ export type ClientPackageUncheckedCreateInput = {
   startDate?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
-  sessions?: Prisma.SessionRecordUncheckedCreateNestedManyWithoutClientPackageInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutClientPackageInput
+  sessions?: Prisma.SessionRecordUncheckedCreateNestedManyWithoutClientPackageInput
 }
 
 export type ClientPackageUpdateInput = {
@@ -341,8 +341,8 @@ export type ClientPackageUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   client?: Prisma.ClientUpdateOneRequiredWithoutPackagesNestedInput
-  sessions?: Prisma.SessionRecordUpdateManyWithoutClientPackageNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutClientPackageNestedInput
+  sessions?: Prisma.SessionRecordUpdateManyWithoutClientPackageNestedInput
 }
 
 export type ClientPackageUncheckedUpdateInput = {
@@ -354,8 +354,8 @@ export type ClientPackageUncheckedUpdateInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  sessions?: Prisma.SessionRecordUncheckedUpdateManyWithoutClientPackageNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutClientPackageNestedInput
+  sessions?: Prisma.SessionRecordUncheckedUpdateManyWithoutClientPackageNestedInput
 }
 
 export type ClientPackageCreateManyInput = {
@@ -532,8 +532,8 @@ export type ClientPackageCreateWithoutClientInput = {
   startDate?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
-  sessions?: Prisma.SessionRecordCreateNestedManyWithoutClientPackageInput
   payments?: Prisma.PaymentCreateNestedManyWithoutClientPackageInput
+  sessions?: Prisma.SessionRecordCreateNestedManyWithoutClientPackageInput
 }
 
 export type ClientPackageUncheckedCreateWithoutClientInput = {
@@ -544,8 +544,8 @@ export type ClientPackageUncheckedCreateWithoutClientInput = {
   startDate?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
-  sessions?: Prisma.SessionRecordUncheckedCreateNestedManyWithoutClientPackageInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutClientPackageInput
+  sessions?: Prisma.SessionRecordUncheckedCreateNestedManyWithoutClientPackageInput
 }
 
 export type ClientPackageCreateOrConnectWithoutClientInput = {
@@ -734,8 +734,8 @@ export type ClientPackageUpdateWithoutClientInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  sessions?: Prisma.SessionRecordUpdateManyWithoutClientPackageNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutClientPackageNestedInput
+  sessions?: Prisma.SessionRecordUpdateManyWithoutClientPackageNestedInput
 }
 
 export type ClientPackageUncheckedUpdateWithoutClientInput = {
@@ -746,8 +746,8 @@ export type ClientPackageUncheckedUpdateWithoutClientInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  sessions?: Prisma.SessionRecordUncheckedUpdateManyWithoutClientPackageNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutClientPackageNestedInput
+  sessions?: Prisma.SessionRecordUncheckedUpdateManyWithoutClientPackageNestedInput
 }
 
 export type ClientPackageUncheckedUpdateManyWithoutClientInput = {
@@ -766,13 +766,13 @@ export type ClientPackageUncheckedUpdateManyWithoutClientInput = {
  */
 
 export type ClientPackageCountOutputType = {
-  sessions: number
   payments: number
+  sessions: number
 }
 
 export type ClientPackageCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  sessions?: boolean | ClientPackageCountOutputTypeCountSessionsArgs
   payments?: boolean | ClientPackageCountOutputTypeCountPaymentsArgs
+  sessions?: boolean | ClientPackageCountOutputTypeCountSessionsArgs
 }
 
 /**
@@ -788,15 +788,15 @@ export type ClientPackageCountOutputTypeDefaultArgs<ExtArgs extends runtime.Type
 /**
  * ClientPackageCountOutputType without action
  */
-export type ClientPackageCountOutputTypeCountSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.SessionRecordWhereInput
+export type ClientPackageCountOutputTypeCountPaymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PaymentWhereInput
 }
 
 /**
  * ClientPackageCountOutputType without action
  */
-export type ClientPackageCountOutputTypeCountPaymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.PaymentWhereInput
+export type ClientPackageCountOutputTypeCountSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SessionRecordWhereInput
 }
 
 
@@ -810,8 +810,8 @@ export type ClientPackageSelect<ExtArgs extends runtime.Types.Extensions.Interna
   createdAt?: boolean
   updatedAt?: boolean
   client?: boolean | Prisma.ClientDefaultArgs<ExtArgs>
-  sessions?: boolean | Prisma.ClientPackage$sessionsArgs<ExtArgs>
   payments?: boolean | Prisma.ClientPackage$paymentsArgs<ExtArgs>
+  sessions?: boolean | Prisma.ClientPackage$sessionsArgs<ExtArgs>
   _count?: boolean | Prisma.ClientPackageCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["clientPackage"]>
 
@@ -853,8 +853,8 @@ export type ClientPackageSelectScalar = {
 export type ClientPackageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clientId" | "packageType" | "totalPrice" | "status" | "startDate" | "createdAt" | "updatedAt", ExtArgs["result"]["clientPackage"]>
 export type ClientPackageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   client?: boolean | Prisma.ClientDefaultArgs<ExtArgs>
-  sessions?: boolean | Prisma.ClientPackage$sessionsArgs<ExtArgs>
   payments?: boolean | Prisma.ClientPackage$paymentsArgs<ExtArgs>
+  sessions?: boolean | Prisma.ClientPackage$sessionsArgs<ExtArgs>
   _count?: boolean | Prisma.ClientPackageCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ClientPackageIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -868,8 +868,8 @@ export type $ClientPackagePayload<ExtArgs extends runtime.Types.Extensions.Inter
   name: "ClientPackage"
   objects: {
     client: Prisma.$ClientPayload<ExtArgs>
-    sessions: Prisma.$SessionRecordPayload<ExtArgs>[]
     payments: Prisma.$PaymentPayload<ExtArgs>[]
+    sessions: Prisma.$SessionRecordPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1275,8 +1275,8 @@ readonly fields: ClientPackageFieldRefs;
 export interface Prisma__ClientPackageClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   client<T extends Prisma.ClientDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClientDefaultArgs<ExtArgs>>): Prisma.Prisma__ClientClient<runtime.Types.Result.GetResult<Prisma.$ClientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  sessions<T extends Prisma.ClientPackage$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClientPackage$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   payments<T extends Prisma.ClientPackage$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClientPackage$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sessions<T extends Prisma.ClientPackage$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClientPackage$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1710,30 +1710,6 @@ export type ClientPackageDeleteManyArgs<ExtArgs extends runtime.Types.Extensions
 }
 
 /**
- * ClientPackage.sessions
- */
-export type ClientPackage$sessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the SessionRecord
-   */
-  select?: Prisma.SessionRecordSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the SessionRecord
-   */
-  omit?: Prisma.SessionRecordOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.SessionRecordInclude<ExtArgs> | null
-  where?: Prisma.SessionRecordWhereInput
-  orderBy?: Prisma.SessionRecordOrderByWithRelationInput | Prisma.SessionRecordOrderByWithRelationInput[]
-  cursor?: Prisma.SessionRecordWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.SessionRecordScalarFieldEnum | Prisma.SessionRecordScalarFieldEnum[]
-}
-
-/**
  * ClientPackage.payments
  */
 export type ClientPackage$paymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1755,6 +1731,30 @@ export type ClientPackage$paymentsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.PaymentScalarFieldEnum | Prisma.PaymentScalarFieldEnum[]
+}
+
+/**
+ * ClientPackage.sessions
+ */
+export type ClientPackage$sessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SessionRecord
+   */
+  select?: Prisma.SessionRecordSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SessionRecord
+   */
+  omit?: Prisma.SessionRecordOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SessionRecordInclude<ExtArgs> | null
+  where?: Prisma.SessionRecordWhereInput
+  orderBy?: Prisma.SessionRecordOrderByWithRelationInput | Prisma.SessionRecordOrderByWithRelationInput[]
+  cursor?: Prisma.SessionRecordWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SessionRecordScalarFieldEnum | Prisma.SessionRecordScalarFieldEnum[]
 }
 
 /**

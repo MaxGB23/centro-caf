@@ -11,8 +11,8 @@
 
 export const Role = {
   Viewer: 'Viewer',
-  Editor: 'Editor',
-  Admin: 'Admin'
+  Admin: 'Admin',
+  Editor: 'Editor'
 } as const
 
 export type Role = (typeof Role)[keyof typeof Role]
@@ -59,7 +59,7 @@ export type PackageType = (typeof PackageType)[keyof typeof PackageType]
 
 export const SessionStatus = {
   Pendiente: 'Pendiente',
-  Completada: 'Completada',
+  Asistida: 'Asistida',
   Cancelada: 'Cancelada'
 } as const
 
