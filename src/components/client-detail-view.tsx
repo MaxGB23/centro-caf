@@ -303,7 +303,7 @@ export function ClientDetailView({ client, packages, payments, sessions }: Clien
   const createSessionSchema = z.object({
     sessionDate: z.string().refine((date) => !isNaN(Date.parse(date)), { message: "Fecha inválida" }),
     sessionTime: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Hora inválida"),
-    status: z.enum(["Pendiente", "Completada", "Cancelada"]),
+    status: z.enum(["Pendiente", "Asistida", "Cancelada"]),
   })
 
   type SessionFormValues = z.input<typeof createSessionSchema>
@@ -313,7 +313,7 @@ export function ClientDetailView({ client, packages, payments, sessions }: Clien
     defaultValues: {
       sessionDate: new Date().toISOString().split('T')[0],
       sessionTime: new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false }).slice(0, 5),
-      status: "Completada",
+      status: "Asistida",
     },
   })
 
@@ -328,7 +328,7 @@ export function ClientDetailView({ client, packages, payments, sessions }: Clien
     const res = await createSession({
       packageId: selectedPackage.id,
       sessionDate: sessionDate,
-      status: data.status as "Pendiente" | "Completada" | "Cancelada",
+      status: data.status as "Pendiente" | "Asistida" | "Cancelada",
     })
 
     setIsCreatingSession(false)
@@ -466,7 +466,7 @@ export function ClientDetailView({ client, packages, payments, sessions }: Clien
     defaultValues: {
       sessionDate: new Date().toISOString().split('T')[0],
       sessionTime: "00:00",
-      status: "Completada",
+      status: "Asistida",
     },
   })
 
@@ -476,7 +476,7 @@ export function ClientDetailView({ client, packages, payments, sessions }: Clien
     editSessionForm.reset({
       sessionDate: dateObj.toISOString().split('T')[0],
       sessionTime: dateObj.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false }).slice(0, 5),
-      status: session.status as "Pendiente" | "Completada" | "Cancelada",
+      status: session.status as "Pendiente" | "Asistida" | "Cancelada",
     })
     setOpenEditSession(true)
   }
@@ -492,7 +492,7 @@ export function ClientDetailView({ client, packages, payments, sessions }: Clien
     const res = await updateSession({
       sessionId: editingSession.id,
       sessionDate: sessionDate,
-      status: data.status as "Pendiente" | "Completada" | "Cancelada",
+      status: data.status as "Pendiente" | "Asistida" | "Cancelada",
       clientId: client.id,
     })
 
@@ -1299,7 +1299,7 @@ export function ClientDetailView({ client, packages, payments, sessions }: Clien
                                   <SelectValue placeholder="Selecciona el estatus" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                  <SelectItem value="Completada">Completada</SelectItem>
+                                  <SelectItem value="Asistida">Asistida</SelectItem>
                                   <SelectItem value="Pendiente">Pendiente</SelectItem>
                                   <SelectItem value="Cancelada">Cancelada</SelectItem>
                                 </SelectContent>
@@ -1509,13 +1509,13 @@ export function ClientDetailView({ client, packages, payments, sessions }: Clien
                           <TableCell>{formatTime(session.date)}</TableCell>
                           <TableCell>{packageNames[session.packageType] || session.packageType}</TableCell>
                           <TableCell>
-                            {session.status === "Completada" && (
+                            {session.status === "Asistida" && (
                               <Badge
                                 variant="outline"
                                 className="gap-1.5 p-4 py-2 text-sm"
                               >
                                 <IconCircleCheckFilled className="text-green-400 dark:text-green-300" />
-                                Completada
+                                Asistida
                               </Badge>
                             )}
                             {session.status === "Pendiente" && (
@@ -1741,7 +1741,7 @@ export function ClientDetailView({ client, packages, payments, sessions }: Clien
                                   <SelectValue placeholder="Selecciona el estatus" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                  <SelectItem value="Completada">Completada</SelectItem>
+                                  <SelectItem value="Asistida">Asistida</SelectItem>
                                   <SelectItem value="Pendiente">Pendiente</SelectItem>
                                   <SelectItem value="Cancelada">Cancelada</SelectItem>
                                 </SelectContent>

@@ -2,12 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
+import { SessionStatus } from "@/lib/generated/prisma/client";
 import { z } from "zod";
 
 const createSessionSchema = z.object({
   packageId: z.string().uuid(),
   sessionDate: z.coerce.date(),
-  status: z.enum(["Pendiente", "Completada", "Cancelada"]),
+  status: z.nativeEnum(SessionStatus),
   notes: z.string().optional(),
 });
 

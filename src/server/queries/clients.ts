@@ -23,7 +23,7 @@ export async function getDashboardClients() {
       ?? null;
 
     const sessionsUsed = activePackage
-      ? activePackage.sessions.filter((s) => s.status === "Completada").length
+      ? activePackage.sessions.filter((s) => s.status === "Asistida").length
       : 0;
 // 🔹 Calcular el total de sesiones del paquete
 // if packageType is S1, S5, S10, S15, S20, then totalSessions is the packageType

@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && prisma migrate deploy && next build",
+    "build": "next build",
     "lint": "biome check",
     "format": "biome format --write",
     "vercel-build": "prisma generate && prisma migrate deploy && next build"

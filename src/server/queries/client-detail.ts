@@ -36,7 +36,7 @@ export async function getClientDetail(clientId: string) {
   const totalSessions = activePackage ? (packageSessionsMap[activePackage.packageType] || 0) : 0;
 
   const completedSessions =
-    activePackage?.sessions.filter(s => s.status === "Completada").length ?? 0;
+    activePackage?.sessions.filter(s => s.status === "Asistida").length ?? 0;
 
   const currentDebt =
     activePackage ? activePackage.totalPrice - totalPaid : 0;
@@ -80,7 +80,7 @@ export async function getClientPackages(clientId: string) {
   return packages.map(pkg => {
     const paid = pkg.payments.reduce((sum, p) => sum + p.amount, 0);
     const completed = pkg.sessions.filter(
-      s => s.status === "Completada"
+      s => s.status === "Asistida"
     ).length;
     
     const totalSessions = packageSessionsMap[pkg.packageType] || 0;
