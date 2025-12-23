@@ -180,7 +180,6 @@ function ClientActions({ id }: { id: string }) {
       toast.error(result.error)
     } else {
       toast.success("Cliente eliminado correctamente")
-      router.refresh()
     }
   }
 
@@ -396,9 +395,19 @@ const columns: ColumnDef<z.infer<typeof schema>>[] = [
     accessorKey: "adeudo",
     header: "Adeudo",
     cell: ({ row }) => (
-      <div className={` ${row.original.adeudo > 0 ? "text-red-500 font-semibold dark:text-destructive text-lg" : "text-black dark:text-white"}`}>
-        {row.original.adeudo === 0 ? "Al corriente" : `$${row.original.adeudo}`}
+      // if adeudo is 0, show "Al corriente" in black, if adeudo is negative, show "adeudo" in green, else show adeudo in green
+      <div className={`${row.original.adeudo > 0
+        ? "text-red-500 dark:text-destructive text-lg font-semibold"
+        : row.original.adeudo < 0
+          ? "text-green-500 dark:text-emerald-400 text-lg font-semibold"
+          : "text-black dark:text-white"
+        }`}
+      >
+        {row.original.adeudo === 0
+          ? "Al corriente"
+          : `$${row.original.adeudo}`}
       </div>
+
     ),
   },
   {
@@ -529,7 +538,6 @@ export function DataTable({
     } else {
       toast.success("Cliente creado correctamente")
       form.reset()
-      router.refresh()
       setOpenCreateClient(false)
     }
   }
@@ -844,7 +852,7 @@ export function DataTable({
                       colSpan={columns.length}
                       className="h-24 text-center"
                     >
-                      No results.
+                      No hay clientes registrados.
                     </TableCell>
                   </TableRow>
                 )}

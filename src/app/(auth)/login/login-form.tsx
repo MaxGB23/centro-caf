@@ -124,7 +124,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
               {/* BOTONES */}
               <Field>
                 <LoadingButton type="submit" className="w-full" loading={loading}>
-                  Crear cuenta
+                  Iniciar Sesión
                 </LoadingButton>
               </Field>
               <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">

@@ -13,7 +13,6 @@ export async function getClientDetail(clientId: string) {
     where: { id: clientId },
     include: {
       packages: {
-        where: { status: { in: ["Activo", "Terminado"] } },
         include: {
           sessions: true,
           payments: true,
@@ -21,25 +20,31 @@ export async function getClientDetail(clientId: string) {
         orderBy: {
           startDate: "desc",
         },
-        take: 1, // solo el paquete activo
       },
     },
   });
 
   if (!client) return null;
 
-  const activePackage = client.packages[0] ?? null;
-
-  const totalPaid =
-    activePackage?.payments.reduce((sum, p) => sum + p.amount, 0) ?? 0;
+  // Priorizar el paquete con estatus "Activo", de lo contrario tomar el más reciente
+  const activePackage = client.packages.find(pkg => pkg.status === "Activo") 
+    ?? client.packages[0] 
+    ?? null;
 
   const totalSessions = activePackage ? (packageSessionsMap[activePackage.packageType] || 0) : 0;
 
   const completedSessions =
     activePackage?.sessions.filter(s => s.status === "Asistida").length ?? 0;
 
-  const currentDebt =
-    activePackage ? activePackage.totalPrice - totalPaid : 0;
+  // Adeudo del paquete activo/actual
+  const activePackagePaid = activePackage?.payments.reduce((sum, p) => sum + p.amount, 0) ?? 0;
+  const activePackageDebt = activePackage ? activePackage.totalPrice - activePackagePaid : 0;
+
+  // Adeudo TOTAL del cliente (suma de todos sus paquetes)
+  const totalDebt = client.packages.reduce((sum, pkg) => {
+    const paid = pkg.payments.reduce((pSum, p) => pSum + p.amount, 0);
+    return sum + (pkg.totalPrice - paid);
+  }, 0);
 
   return {
     id: client.id,
@@ -51,7 +56,7 @@ export async function getClientDetail(clientId: string) {
     notes: client.notes,
     status: client.status,
 
-    totalDebt: currentDebt,
+    totalDebt: totalDebt,
 
     activePackage: activePackage
       ? {
@@ -59,7 +64,7 @@ export async function getClientDetail(clientId: string) {
           type: activePackage.packageType,
           sessionsRemaining: totalSessions - completedSessions,
           sessionsTotal: totalSessions,
-          currentDebt,
+          currentDebt: activePackageDebt,
         }
       : null,
   };

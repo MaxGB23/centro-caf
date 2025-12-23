@@ -180,10 +180,8 @@ export function ClientDetailView({ client, packages, payments, sessions }: Clien
     if (res.error) {
       toast.error(res.error)
     } else {
-      // change position of toast
       toast.success("Información actualizada correctamente")
       setOpenEditInfo(false)
-      // router.refresh()
     }
   }
 
@@ -246,7 +244,7 @@ export function ClientDetailView({ client, packages, payments, sessions }: Clien
         totalPrice: packageCosts["S1"],
         startDate: new Date().toISOString().split('T')[0],
       })
-      router.refresh()
+
       setOpenAddPackage(false)
     }
   }
@@ -292,7 +290,7 @@ export function ClientDetailView({ client, packages, payments, sessions }: Clien
     } else {
       toast.success("Pago registrado correctamente")
       paymentForm.reset()
-      router.refresh()
+
       setOpenAddPayment(false)
     }
   }
@@ -337,7 +335,7 @@ export function ClientDetailView({ client, packages, payments, sessions }: Clien
     } else {
       toast.success("Sesión registrada correctamente")
       sessionForm.reset()
-      router.refresh()
+
       setOpenAddSession(false)
     }
   }
@@ -357,7 +355,7 @@ export function ClientDetailView({ client, packages, payments, sessions }: Clien
       toast.error(res.error)
     } else {
       toast.success("Paquete eliminado correctamente")
-      router.refresh()
+
       setOpenDeletePackage(false)
     }
   }
@@ -379,7 +377,7 @@ export function ClientDetailView({ client, packages, payments, sessions }: Clien
       toast.error(res.error)
     } else {
       toast.success("Pago eliminado correctamente")
-      router.refresh()
+
       setOpenDeletePayment(false)
     }
   }
@@ -400,7 +398,7 @@ export function ClientDetailView({ client, packages, payments, sessions }: Clien
       toast.error(res.error)
     } else {
       toast.success("Sesión eliminada correctamente")
-      router.refresh()
+
       setOpenDeleteSession(false)
     }
   }
@@ -452,7 +450,7 @@ export function ClientDetailView({ client, packages, payments, sessions }: Clien
     } else {
       toast.success("Pago actualizado correctamente")
       setOpenEditPayment(false)
-      router.refresh()
+
     }
   }
 
@@ -502,7 +500,7 @@ export function ClientDetailView({ client, packages, payments, sessions }: Clien
     } else {
       toast.success("Sesión actualizada correctamente")
       setOpenEditSession(false)
-      router.refresh()
+
     }
   }
 
@@ -566,7 +564,7 @@ export function ClientDetailView({ client, packages, payments, sessions }: Clien
     } else {
       toast.success("Paquete actualizado correctamente")
       setOpenEditPackage(false)
-      router.refresh()
+
     }
   }
 
