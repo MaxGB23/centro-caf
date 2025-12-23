@@ -33,13 +33,18 @@ import {
   IconLayoutColumns,
   IconLoader,
   IconPlus,
-  IconTrendingUp,
+  // IconTrendingUp,
   IconSearch,
   IconFilter,
   IconX,
   IconTrash,
 } from "@tabler/icons-react"
 import { deleteClient } from "@/server/actions/delete-client"
+import {
+  useQueryState,
+  parseAsInteger,
+  parseAsString,
+} from "nuqs"
 import {
   ColumnDef,
   ColumnFiltersState,
@@ -55,7 +60,7 @@ import {
   useReactTable,
   VisibilityState,
 } from "@tanstack/react-table"
-import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
+// import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
 import { toast } from "sonner"
 import { z } from "zod"
 import { format, formatDistanceToNow } from "date-fns"
@@ -65,9 +70,9 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   ChartConfig,
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
+  // ChartContainer,
+  // ChartTooltip,
+  // ChartTooltipContent,
 } from "@/components/ui/chart"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -75,7 +80,7 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
+  // DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
@@ -87,7 +92,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Separator } from "@/components/ui/separator"
+// import { Separator } from "@/components/ui/separator"
 import {
   Table,
   TableBody,
@@ -99,8 +104,8 @@ import {
 import {
   Tabs,
   TabsContent,
-  TabsList,
-  TabsTrigger,
+  // TabsList,
+  // TabsTrigger,
 } from "@/components/ui/tabs"
 import {
   Dialog,
@@ -118,7 +123,7 @@ import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import {
   Field,
-  FieldDescription,
+  // FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -168,7 +173,6 @@ const packageMap: Record<string, string> = {
 function ClientActions({ id }: { id: string }) {
   const [isDeleting, setIsDeleting] = React.useState(false)
   const [showDeleteDialog, setShowDeleteDialog] = React.useState(false)
-  const router = useRouter()
 
   async function onDelete() {
     setIsDeleting(true)
@@ -481,20 +485,87 @@ export function DataTable({
   const [rowSelection, setRowSelection] = React.useState({})
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({})
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    []
-  )
+
   const [sorting, setSorting] = React.useState<SortingState>([])
-  const [pagination, setPagination] = React.useState({
-    pageIndex: 0,
-    pageSize: 10,
-  })
+
+  const [page, setPage] = useQueryState(
+    "page",
+    parseAsInteger.withDefault(1)
+  )
+  const [pageSize, setPageSize] = useQueryState(
+    "limit",
+    parseAsInteger.withDefault(10)
+  )
+  const [search, setSearch] = useQueryState(
+    "q",
+    parseAsString.withDefault("").withOptions({ shallow: false, throttleMs: 800 })
+  )
+  const [status, setStatus] = useQueryState(
+    "status",
+    parseAsString.withDefault("")
+  )
+
+  const pagination = React.useMemo(
+    () => ({
+      pageIndex: page - 1,
+      pageSize,
+    }),
+    [page, pageSize]
+  )
+
+  const columnFilters = React.useMemo<ColumnFiltersState>(() => {
+    const filters = []
+    if (search) filters.push({ id: "nombre", value: search })
+    if (status && status !== "all")
+      filters.push({ id: "estatusCliente", value: status })
+    return filters
+  }, [search, status])
+
+  // Sync internal column filters if needed (optional, but we are fully controlling via derived state)
+  // const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]) // Removing this old state
   const sortableId = React.useId()
   const sensors = useSensors(
     useSensor(MouseSensor, {}),
     useSensor(TouchSensor, {}),
     useSensor(KeyboardSensor, {})
   )
+
+  const table = useReactTable({
+    data,
+    columns,
+    state: {
+      sorting,
+      columnVisibility,
+      rowSelection,
+      columnFilters,
+      pagination,
+    },
+    getRowId: (row) => row.id.toString(),
+    enableRowSelection: true,
+    onRowSelectionChange: setRowSelection,
+    onSortingChange: setSorting,
+    // onColumnFiltersChange: setColumnFilters, // We control filters via URL
+    onColumnVisibilityChange: setColumnVisibility,
+    onPaginationChange: (updater) => {
+      if (typeof updater === "function") {
+        const newPagination = updater(pagination)
+        setPage(newPagination.pageIndex + 1)
+        setPageSize(newPagination.pageSize)
+      } else {
+        setPage(updater.pageIndex + 1)
+        setPageSize(updater.pageSize)
+      }
+    },
+    manualPagination: false, // We still have full data client-side, so allow table to paginate. 
+    // Wait, if we use client-side pagination with full data, 'manualPagination' should be false (default).
+    // The table will use our controlled 'pagination' state to slice the data.
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getFacetedRowModel: getFacetedRowModel(),
+    getFacetedUniqueValues: getFacetedUniqueValues(),
+  })
 
   const router = useRouter()
 
@@ -548,31 +619,6 @@ export function DataTable({
     [data]
   )
 
-  const table = useReactTable({
-    data,
-    columns,
-    state: {
-      sorting,
-      columnVisibility,
-      rowSelection,
-      columnFilters,
-      pagination,
-    },
-    getRowId: (row) => row.id.toString(),
-    enableRowSelection: true,
-    onRowSelectionChange: setRowSelection,
-    onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
-    onColumnVisibilityChange: setColumnVisibility,
-    onPaginationChange: setPagination,
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFacetedRowModel: getFacetedRowModel(),
-    getFacetedUniqueValues: getFacetedUniqueValues(),
-  })
-
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event
     if (active && over && active.id !== over.id) {
@@ -596,22 +642,20 @@ export function DataTable({
               <IconSearch className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Buscar clientes..."
-                value={(table.getColumn("nombre")?.getFilterValue() as string) ?? ""}
-                onChange={(event) =>
-                  table.getColumn("nombre")?.setFilterValue(event.target.value)
-                }
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
                 className="pl-9"
               />
             </div>
             {table.getColumn("estatusCliente") && (
               <div className="flex items-center space-x-2">
                 <Select
-                  value={(table.getColumn("estatusCliente")?.getFilterValue() as string) ?? "all"}
+                  value={status || "all"}
                   onValueChange={(value) => {
                     if (value === "all") {
-                      table.getColumn("estatusCliente")?.setFilterValue(undefined)
+                      setStatus(null) // Remove from URL
                     } else {
-                      table.getColumn("estatusCliente")?.setFilterValue(value)
+                      setStatus(value)
                     }
                   }}
                 >
@@ -628,11 +672,14 @@ export function DataTable({
                 {table.getState().columnFilters.length > 0 && (
                   <Button
                     variant="ghost"
-                    onClick={() => table.resetColumnFilters()}
+                    onClick={() => {
+                      setSearch(null)
+                      setStatus(null)
+                    }}
                     className="h-8 px-2 lg:px-3"
                   >
-                    Reset
                     <IconX className="ml-2 h-4 w-4" />
+                    <span className="hidden lg:inline">Limpiar filtros</span>
                   </Button>
                 )}
               </div>

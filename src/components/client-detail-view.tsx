@@ -589,6 +589,18 @@ export function ClientDetailView({ client, packages, payments, sessions }: Clien
     })
   }
 
+  // Display helper for dates that should be treated as absolute Dates (UTC Midnight)
+  // Used for Packages and Payments
+  const formatUTCDate = (date: Date | string | null) => {
+    if (!date) return "—"
+    return new Date(date).toLocaleDateString('es-MX', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      timeZone: 'UTC'
+    })
+  }
+
   const formatTime = (date: Date | string | null) => {
     if (!date) return "—"
     return new Date(date).toLocaleTimeString('es-MX', {
@@ -1068,7 +1080,7 @@ export function ClientDetailView({ client, packages, payments, sessions }: Clien
                         <TableCell>
                           {pkg.sessionsCompleted} / {pkg.sessionsTotal}
                         </TableCell>
-                        <TableCell>{formatDate(pkg.startDate)}</TableCell>
+                        <TableCell>{formatUTCDate(pkg.startDate)}</TableCell>
                         <TableCell>
                           <div className="flex gap-2">
                             {pkg.status === "Activo" && (
@@ -1354,7 +1366,7 @@ export function ClientDetailView({ client, packages, payments, sessions }: Clien
                         <SelectItem value="all">Todos los paquetes</SelectItem>
                         {packages.map(pkg => (
                           <SelectItem key={pkg.id} value={pkg.id}>
-                            {packageNames[pkg.type] || pkg.type} - {formatDate(pkg.startDate)}
+                            {packageNames[pkg.type] || pkg.type} - {formatUTCDate(pkg.startDate)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -1425,7 +1437,7 @@ export function ClientDetailView({ client, packages, payments, sessions }: Clien
                           <TableCell>
                             <div className="flex items-center gap-2 p-2">
                               <Calendar className="h-4 w-4 text-muted-foreground" />
-                              {formatDate(payment.date)}
+                              {formatUTCDate(payment.date)}
                             </div>
                           </TableCell>
                           <TableCell className="font-semibold text-green-600 dark:text-green-400">

@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { SignupForm } from './register-form';
 
 export function RegisterPage() {
@@ -11,10 +12,11 @@ export function RegisterPage() {
         </div>
       </div>
       <div className="bg-muted relative hidden lg:block">
-        <img
+        <Image
           src="/images/scmc2.jpg"
           alt="Image"
           className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.8]"
+          fill
         />
       </div>
     </div>
