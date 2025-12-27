@@ -54,7 +54,7 @@ export function PackagesList({ clientId, packages }: PackagesListProps) {
   return (
     <div className="overflow-hidden rounded-lg border">
       <Table>
-        <TableHeader className="bg-muted sticky top-0 z-10">
+        <TableHeader className="bg-muted sticky top-0">
           <TableRow>
             <TableHead className="p-4">Tipo de paquete</TableHead>
             <TableHead>Costo</TableHead>
