@@ -2,10 +2,7 @@ import { notFound, redirect } from "next/navigation"
 import { headers } from "next/headers"
 import { auth } from "@/core/auth/auth"
 import { ClientDetailView } from "@/modules/clients/components/client-detail-view"
-import { getClientDetail } from "@/modules/clients/queries/get-client-detail"
-import { getClientPackages } from "@/modules/packages/queries/get-client-packages"
-import { getClientPayments } from "@/modules/payments/queries/get-client-payments"
-import { getClientSessions } from "@/modules/sessions/queries/get-client-sessions"
+import { getClientInfoData } from "@/modules/clients/queries/get-client-info-data"
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const session = await auth.api.getSession({
@@ -18,12 +15,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
   const { id } = await params
 
-  const [client, packages, payments, sessions] = await Promise.all([
-    getClientDetail(id),
-    getClientPackages(id),
-    getClientPayments(id),
-    getClientSessions(id),
-  ])
+  // Only fetch data visible in the initial "info" tab
+  // Other tabs will handle their own fetching via Server Components
+  const client = await getClientInfoData(id)
 
   if (!client) {
     notFound()
@@ -32,9 +26,6 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <ClientDetailView
       client={client}
-      packages={packages}
-      payments={payments}
-      sessions={sessions}
     />
   )
 }

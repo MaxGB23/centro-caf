@@ -1,7 +1,7 @@
 "use server";
 
 import prisma from "@/core/db/prisma";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 export async function deleteClient(id: string) {
   try {
@@ -9,7 +9,9 @@ export async function deleteClient(id: string) {
       where: { id },
     });
 
-    revalidatePath("/dashboard");
+    revalidatePath("/dashboard", "page");
+    revalidateTag("dashboard-clients");
+    revalidateTag("dashboard-stats");
     return { success: true };
   } catch (error) {
     console.error("Error deleting client:", error);

@@ -3,7 +3,8 @@ import { SectionCards } from "@/modules/clients/components/section-cards"
 import { auth } from "@/core/auth/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { getDashboardClients, getDashboardStats } from "@/modules/clients/queries/get-dashboard-data";
+import { getDashboardClientsBase } from "@/modules/clients/queries/get-dashboard-clients-base";
+import { getDashboardStats } from "@/modules/clients/queries/get-dashboard-data";
 
 export default async function Page() {
 
@@ -16,7 +17,7 @@ export default async function Page() {
   }
 
   const [data, stats] = await Promise.all([
-    getDashboardClients(),
+    getDashboardClientsBase(),
     getDashboardStats(),
   ]);
 

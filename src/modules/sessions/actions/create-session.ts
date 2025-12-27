@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import prisma from "@/core/db/prisma";
 import { SessionStatus } from "@/core/db/generated/prisma/client";
 import { z } from "zod";
@@ -64,6 +64,8 @@ export async function createSession(data: z.infer<typeof createSessionSchema>) {
 
     revalidatePath(`/dashboard/cliente/${clientPackage.clientId}`);
     revalidatePath("/dashboard");
+    revalidateTag(`client-${clientPackage.clientId}`);
+    revalidateTag("dashboard-stats");
 
     return { success: true, session };
   } catch (error) {

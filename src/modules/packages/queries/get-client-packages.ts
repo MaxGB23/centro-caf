@@ -10,33 +10,43 @@ import {
  * This query is kept for backward compatibility with existing components.
  * For new code, prefer using getClientPackagesBase + separate summary queries.
  */
-export async function getClientPackages(clientId: string) {
-  const packages = await prisma.clientPackage.findMany({
-    where: { clientId },
-    include: {
-      sessions: true,
-      payments: true,
-    },
-    orderBy: {
-      startDate: "desc",
-    },
-  });
+import { unstable_cache } from "next/cache";
 
-  return packages.map(pkg => {
-    const paid = calculateTotalPaid(pkg.payments);
-    const completed = calculateSessionsCompleted(pkg.sessions);
-    const totalSessions = getPackageSessionsTotal(pkg.packageType);
+export const getClientPackages = async (clientId: string) => {
+  return unstable_cache(
+    async () => {
+      const packages = await prisma.clientPackage.findMany({
+        where: { clientId },
+        include: {
+          sessions: true,
+          payments: true,
+        },
+        orderBy: {
+          startDate: "desc",
+        },
+      });
 
-    return {
-      id: pkg.id,
-      type: pkg.packageType,
-      cost: pkg.totalPrice,
-      paid,
-      debt: pkg.totalPrice - paid,
-      sessionsCompleted: completed,
-      sessionsTotal: totalSessions,
-      startDate: pkg.startDate,
-      status: pkg.status,
-    };
-  });
-}
+      return packages.map(pkg => {
+        const paid = calculateTotalPaid(pkg.payments);
+        const completed = calculateSessionsCompleted(pkg.sessions);
+        const totalSessions = getPackageSessionsTotal(pkg.packageType);
+
+        return {
+          id: pkg.id,
+          type: pkg.packageType,
+          cost: pkg.totalPrice,
+          paid,
+          debt: pkg.totalPrice - paid,
+          sessionsCompleted: completed,
+          sessionsTotal: totalSessions,
+          startDate: pkg.startDate,
+          status: pkg.status,
+        };
+      });
+    },
+    ["client-packages", clientId],
+    {
+      tags: [`client-${clientId}`, `client-packages-${clientId}`],
+    }
+  )();
+};
