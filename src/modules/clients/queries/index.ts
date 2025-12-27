@@ -2,9 +2,12 @@
 export { getClientBase } from "./get-client-base";
 export { getClientSummary } from "./get-client-summary";
 export { getClientsBase } from "./get-clients-base";
+export { getClientInfoData } from "./get-client-info-data";
 
 // Dashboard queries
-export { getDashboardClients, getDashboardStats } from "./get-dashboard-data";
+export { getDashboardStats } from "./get-dashboard-data";
+export { getDashboardClientsBase } from "./get-dashboard-clients-base";
 
-// Legacy query (backward compatibility)
+// Legacy queries (backward compatibility)
 export { getClientDetail } from "./get-client-detail";
+export { getDashboardClients } from "./get-dashboard-data";

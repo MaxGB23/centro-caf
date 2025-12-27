@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import prisma from "@/core/db/prisma";
 import { z } from "zod";
 
@@ -40,6 +40,9 @@ export async function createPayment(data: z.infer<typeof createPaymentSchema>) {
 
     if (clientPackage) {
       revalidatePath(`/dashboard/cliente/${clientPackage.clientId}`);
+      revalidateTag(`client-${clientPackage.clientId}`);
+      revalidateTag(`package-${packageId}`);
+      revalidateTag("dashboard-stats");
     }
 
     return { success: true, payment };

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import prisma from "@/core/db/prisma";
 import { z } from "zod";
 
@@ -33,7 +33,9 @@ export async function createClient(data: z.infer<typeof createClientSchema>) {
       },
     });
 
-    revalidatePath("/dashboard");
+    revalidatePath("/dashboard", "page");
+    revalidateTag("dashboard-clients");
+    revalidateTag("dashboard-stats");
     return { success: true, client };
   } catch (error) {
     console.error("Error creating client:", error);

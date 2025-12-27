@@ -4,20 +4,27 @@ trigger: always_on
 
 # Architectural & Refactor Rules
 
-Este documento define reglas **obligatorias** de arquitectura, refactorización y fetching.
+Este documento define reglas **OBLIGATORIAS** de arquitectura, refactorización y fetching.
 El agente debe **cumplirlas siempre** al crear, modificar o sugerir código.
-**Utiliza siempre pnpm**
-**No modificar UI si el user no lo especifica, solo refactorizar**
+
+- **Usar siempre pnpm**
+- **NO modificar UI si el usuario no lo especifica**
+- El foco es **refactor, arquitectura y performance**
+
+Objetivo principal:
+👉 **Minimizar requests a DB y PaaS**
+👉 **Optimizar para free tiers**
+👉 **Preparar el código para React Server Components y cache futuro**
 
 ---
 
-## 1. Reglas de Importación entre capas
+## 1. Reglas de Importación entre Capas
 
 Las siguientes dependencias están **estrictamente prohibidas**:
 
-- `modules` **NO** importa desde otros `modules`
-- `shared` **NO** importa desde `modules`
-- `core` **NO** importa desde `modules`
+- `modules` ❌ NO importa desde otros `modules`
+- `shared` ❌ NO importa desde `modules`
+- `core` ❌ NO importa desde `modules`
 
 ### Principio
 Las dependencias solo pueden ir **de afuera hacia adentro**.
@@ -75,16 +82,17 @@ Estas métricas son **indicadores de alerta**, no dogmas.
 - Ideal: ≤ 50 líneas
 
 ⚠️ Si se supera el límite:
-→ evaluar atomización
-→ justificar explícitamente si NO se divide
+→ evaluar atomización  
+→ justificar explícitamente si **NO** se divide  
 
 ---
 
 ## 5. Qué es y qué NO es Atomizar
 
 ❌ Atomizar NO es:
-- Crear 20 archivos sin intención clara
+- Crear muchos archivos sin intención clara
 - Dividir solo por dividir
+- Forzar múltiples queries innecesarias
 
 ✅ Atomizar SÍ es:
 - Separar por **responsabilidad**
@@ -102,11 +110,6 @@ Las queries deben traer **solo los datos necesarios**.
 ```ts
 getClientDetail()
 // Retorna todo el objeto cliente con relaciones profundas
-// → cliente
-// → paquetes
-// → pagos
-// → historial
-// → datos no usados
 ```
 
 ✅ **Buen patrón (obligatorio):**
@@ -117,9 +120,9 @@ getClientPayments()
 ```
 
 **Beneficios de las queries pequeñas:**
-- Son más fáciles de paginar.
-- Son más fáciles de cachear.
-- Son más fáciles de testear.
+- Más fáciles de paginar.
+- Más fáciles de cachear.
+- Más fáciles de testear.
 
 ---
 
@@ -134,17 +137,10 @@ getClientPayments()
 
 ## 8. Estado en URL y Escalabilidad
 
-- Preferir estado en URL (query strings). Usar nuqs si es necesario
+- Preferir estado en URL (query strings).
+- Usar **nuqs** si es necesario.
 - Compatible con **React Server Components**.
-- Facilita la paginación y navegación compartible.
-
-Objetivo: El objetivo es que la pagina haga el minimo de requests, perfectamente optimizado para free tiers de DB Y PAAS.
-
-
-### 📌 Recomendación futura:
-La paginación debe vivir en:
-- `modules/*/queries`
-- `modules/*/hooks`
+- Facilita la paginación, deep-linking y compartir navegación.
 
 ---
 
@@ -158,3 +154,119 @@ Si el agente detecta:
 **DEBE proponer un refactor antes de agregar nueva funcionalidad.**
 
 ---
+
+## 10. Fetching Boundaries
+
+Una query solo puede traer datos necesarios para renderizar la UI visible en el momento del request.
+
+- ❌ **Prohibido:**
+  - Fetching para tabs no visibles.
+  - Fetching para modales cerrados.
+  - Fetching para posibles interacciones futuras.
+  - Fetching "por si acaso".
+
+- ✅ **Obligatorio:**
+  - Cada tab, ruta o sección debe ser responsable de su propio fetching.
+  - El `page root` solo puede traer data compartida y visible inicialmente.
+  - **Excepción:** Si una tab es visible por defecto, su data se considera visible inicialmente y puede ser fetcheada en el `page root`.
+
+---
+
+## 11. Paginación
+
+La paginación debe ser **REAL**.
+
+- ❌ **Prohibido:**
+  - Traer todos los registros y paginar en memoria.
+  - Traer relaciones completas en queries paginadas.
+  - `includes` profundos en queries paginadas.
+
+- ✅ **Obligatorio:**
+  - `limit` / `offset` o `cursor` en la query.
+  - Traer solo la página solicitada.
+  - Queries pequeñas y específicas (Metadata de paginación como `counts`, `totalPages`, `hasNextPage` **NO** es overfetching).
+
+---
+
+## 12. Lazy Fetching
+
+La data que no es visible inicialmente:
+- ❌ **NO** debe ser fetcheada en el `page root`.
+- ✅ **DEBE** ser fetcheada de forma diferida.
+
+**Ejemplos:**
+- Tabs secundarias.
+- Acordeones cerrados.
+- Modales cerrados.
+- Tooltips.
+
+---
+
+## 13. Query Contracts
+
+Cada query debe declarar claramente:
+- Qué datos trae.
+- Para qué intención existe.
+- Qué **NO** trae.
+
+**Ejemplo (`getClientPackagesBase`):**
+- **Trae:** paquetes base paginados.
+- **NO trae:** sessions, payments.
+
+Si una query necesita más datos:
+- Crear una nueva query.
+- **NO** extender la existente.
+
+---
+
+## 14. Overfetching
+
+El overfetching es una violación arquitectónica crítica.
+
+Si una query:
+- Trae campos no usados.
+- Trae relaciones no visibles.
+- Trae datos no paginados.
+
+**El agente DEBE:**
+- Proponer refactor.
+- **NO** agregar funcionalidad nueva.
+
+---
+
+## 15. Cache Readiness
+
+Las queries deben ser diseñadas para ser cacheables:
+- Inputs explícitos (IDs, pagination params).
+- Sin efectos colaterales.
+- Sin dependencia implícita de estado global.
+- Data estable y pequeña.
+
+❌ **No implementar cache components hasta que:**
+- Las queries estén atomizadas.
+- Los boundaries de fetching estén claros.
+
+---
+
+## 16. Request Cohesion (Optimización Free Tier)
+
+La atomización lógica **NO** implica atomización de requests.
+
+### Principio
+Se permite que **UNA** query responda varias preguntas si:
+- Pertenecen a la misma vista.
+- Se renderizan simultáneamente.
+- No rompen los fetching boundaries.
+- No introducen overfetching.
+
+- ✅ **Permitido:** Base data + metadata + conteos usados en el mismo render.
+- ❌ **Prohibido:** Múltiples queries separadas cuando una sola query bien diseñada puede resolver la vista de forma eficiente.
+
+**Regla:** Preferir **MENOS** queries bien diseñadas antes que **MUCHAS** queries ultra-atomizadas que multipliquen los requests.
+
+---
+
+## 17. Regla de Oro
+
+**Nunca traer datos para UI que el usuario aún no puede ver.**
+
