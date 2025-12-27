@@ -1,8 +1,21 @@
 import prisma from "@/core/db/prisma";
+import {
+  selectActivePackage,
+  calculateSessionsCompleted,
+  getPackageSessionsTotal,
+  calculateTotalPaid,
+  formatSessionsString,
+} from "@/shared/utils/package-utils";
 
+/**
+ * Fetch all clients with their packages for the dashboard.
+ * This query includes nested relations for backward compatibility.
+ * 
+ * Note: This query fetches all data at once. For better performance,
+ * consider using getClientsBase() + separate queries for active packages.
+ */
 export async function getDashboardClients() {
   const clients = await prisma.client.findMany({
-    // where: { status: "Activo" },
     include: {
       packages: {
         include: {
@@ -15,23 +28,20 @@ export async function getDashboardClients() {
     orderBy: { createdAt: "desc" },
   });
 
-  // 🔹 Transformación AQUÍ
   return clients.map((client) => {
-    // Buscar primero el paquete activo
-    const activePackage = client.packages.find(pkg => pkg.status === "Activo") 
-      ?? client.packages[0] // Si no hay activo, tomar el más reciente
-      ?? null;
+    // Select active package using shared utility
+    const activePackage = selectActivePackage(client.packages);
 
     const sessionsUsed = activePackage
-      ? activePackage.sessions.filter((s) => s.status === "Asistida").length
+      ? calculateSessionsCompleted(activePackage.sessions)
       : 0;
-// 🔹 Calcular el total de sesiones del paquete
-// if packageType is S1, S5, S10, S15, S20, then totalSessions is the packageType
-    const totalSessions = activePackage?.packageType === "S1" ? 1 : activePackage?.packageType === "S5" ? 5 : activePackage?.packageType === "S10" ? 10 : activePackage?.packageType === "S15" ? 15 : activePackage?.packageType === "S20" ? 20 : 0;
-    // const totalSessions = activePackage?.sessions.length ?? 0;
+
+    const totalSessions = activePackage
+      ? getPackageSessionsTotal(activePackage.packageType)
+      : 0;
     
     const paid = activePackage
-      ? activePackage.payments.reduce((s, p) => s + p.amount, 0)
+      ? calculateTotalPaid(activePackage.payments)
       : 0;
 
     const adeudo = activePackage ? activePackage.totalPrice - paid : 0;
@@ -40,14 +50,14 @@ export async function getDashboardClients() {
       (s) => s.status === "Pendiente"
     );
 
-    // 🔹 Calcular el estatus UI basado en la lógica de negocio
+    // Calculate UI status based on business logic
     let estatusPaqueteUI: "Activo" | "Terminado" | null = null;
     
     if (activePackage) {
       if (activePackage.status === "Terminado") {
         estatusPaqueteUI = "Terminado";
       } else {
-        // Todo lo demás se considera "Activo"
+        // Everything else is considered "Activo"
         estatusPaqueteUI = "Activo";
       }
     }
@@ -58,7 +68,10 @@ export async function getDashboardClients() {
       edad: client.age,
       patologia: client.pathology,
       paqueteActivo: activePackage?.packageType ?? null,
-      sesiones: `${sessionsUsed} / ${totalSessions}`,
+      sesiones: formatSessionsString(
+        activePackage?.packageType ?? "",
+        activePackage?.sessions ?? []
+      ),
       estatusCliente: client.status,
       estatusPaquete: estatusPaqueteUI,
       adeudo,

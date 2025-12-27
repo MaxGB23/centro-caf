@@ -1,6 +1,12 @@
 import prisma from "@/core/db/prisma";
 
-export async function getClientSessions(clientId: string) {
+export async function getClientSessions(
+  clientId: string,
+  options?: {
+    limit?: number;
+    offset?: number;
+  }
+) {
   const sessions = await prisma.sessionRecord.findMany({
     where: {
       clientPackage: {
@@ -18,6 +24,8 @@ export async function getClientSessions(clientId: string) {
     orderBy: {
       sessionDate: "desc",
     },
+    take: options?.limit,
+    skip: options?.offset,
   });
 
   return sessions.map(s => ({

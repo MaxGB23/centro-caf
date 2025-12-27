@@ -1,6 +1,12 @@
 import prisma from "@/core/db/prisma";
 
-export async function getClientPayments(clientId: string) {
+export async function getClientPayments(
+  clientId: string,
+  options?: {
+    limit?: number;
+    offset?: number;
+  }
+) {
   const payments = await prisma.payment.findMany({
     where: {
       clientPackage: {
@@ -18,6 +24,8 @@ export async function getClientPayments(clientId: string) {
     orderBy: {
       paymentDate: "desc",
     },
+    take: options?.limit,
+    skip: options?.offset,
   });
 
   return payments.map(p => ({

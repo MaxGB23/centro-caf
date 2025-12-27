@@ -1,13 +1,21 @@
 import prisma from "@/core/db/prisma";
+import {
+  selectActivePackage,
+  getPackageSessionsTotal,
+  calculateSessionsCompleted,
+  calculateTotalPaid,
+  calculatePackageDebt,
+} from "@/shared/utils/package-utils";
 
-const packageSessionsMap: Record<string, number> = {
-  "S1": 1,
-  "S5": 5,
-  "S10": 10,
-  "S15": 15,
-  "S20": 20,
-};
-
+/**
+ * Fetch client detail with all packages, sessions, and payments.
+ * This query is kept for backward compatibility.
+ * 
+ * For new code, prefer using:
+ * - getClientBase(id) for client data
+ * - getClientSummary(id) for summary card
+ * - getClientPackagesBase(id) for packages list
+ */
 export async function getClientDetail(clientId: string) {
   const client = await prisma.client.findUnique({
     where: { id: clientId },
@@ -26,24 +34,26 @@ export async function getClientDetail(clientId: string) {
 
   if (!client) return null;
 
-  // Priorizar el paquete con estatus "Activo", de lo contrario tomar el más reciente
-  const activePackage = client.packages.find(pkg => pkg.status === "Activo") 
-    ?? client.packages[0] 
-    ?? null;
+  // Select active package using shared utility
+  const activePackage = selectActivePackage(client.packages);
 
-  const totalSessions = activePackage ? (packageSessionsMap[activePackage.packageType] || 0) : 0;
+  const totalSessions = activePackage
+    ? getPackageSessionsTotal(activePackage.packageType)
+    : 0;
 
-  const completedSessions =
-    activePackage?.sessions.filter(s => s.status === "Asistida").length ?? 0;
+  const completedSessions = activePackage
+    ? calculateSessionsCompleted(activePackage.sessions)
+    : 0;
 
-  // Adeudo del paquete activo/actual
-  const activePackagePaid = activePackage?.payments.reduce((sum, p) => sum + p.amount, 0) ?? 0;
-  const activePackageDebt = activePackage ? activePackage.totalPrice - activePackagePaid : 0;
+  // Debt for active/current package
+  const activePackageDebt = activePackage
+    ? calculatePackageDebt(activePackage.totalPrice, activePackage.payments)
+    : 0;
 
-  // Adeudo TOTAL del cliente (suma de todos sus paquetes)
+  // TOTAL debt for the client (sum of all packages)
   const totalDebt = client.packages.reduce((sum, pkg) => {
-    const paid = pkg.payments.reduce((pSum, p) => pSum + p.amount, 0);
-    return sum + (pkg.totalPrice - paid);
+    const debt = calculatePackageDebt(pkg.totalPrice, pkg.payments);
+    return sum + debt;
   }, 0);
 
   return {

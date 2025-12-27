@@ -6,6 +6,8 @@ trigger: always_on
 
 Este documento define reglas **obligatorias** de arquitectura, refactorización y fetching.
 El agente debe **cumplirlas siempre** al crear, modificar o sugerir código.
+**Utiliza siempre pnpm**
+**No modificar UI si el user no lo especifica, solo refactorizar**
 
 ---
 
@@ -88,3 +90,71 @@ Estas métricas son **indicadores de alerta**, no dogmas.
 - Separar por **responsabilidad**
 - Separar por **intención**
 - Facilitar lectura, testeo y reutilización
+
+---
+
+## 6. Reglas de Fetching y Queries
+
+### Principio
+Las queries deben traer **solo los datos necesarios**.
+
+❌ **Anti-pattern (prohibido):**
+```ts
+getClientDetail()
+// Retorna todo el objeto cliente con relaciones profundas
+// → cliente
+// → paquetes
+// → pagos
+// → historial
+// → datos no usados
+```
+
+✅ **Buen patrón (obligatorio):**
+```ts
+getClientBase()
+getClientPackages()
+getClientPayments()
+```
+
+**Beneficios de las queries pequeñas:**
+- Son más fáciles de paginar.
+- Son más fáciles de cachear.
+- Son más fáciles de testear.
+
+---
+
+## 7. Estado y Data Flow
+
+- Evitar `initialData` enormes.
+- Preferir múltiples queries específicas.
+- Usar **Zustand** solo si es estrictamente necesario para evitar *prop drilling*.
+- Evitar estados globales innecesarios.
+
+---
+
+## 8. Estado en URL y Escalabilidad
+
+- Preferir estado en URL (query strings). Usar nuqs si es necesario
+- Compatible con **React Server Components**.
+- Facilita la paginación y navegación compartible.
+
+Objetivo: El objetivo es que la pagina haga el minimo de requests, perfectamente optimizado para free tiers de DB Y PAAS.
+
+
+### 📌 Recomendación futura:
+La paginación debe vivir en:
+- `modules/*/queries`
+- `modules/*/hooks`
+
+---
+
+## 9. Regla Final del Agente
+
+Si el agente detecta:
+- Violaciones arquitectónicas.
+- Archivos demasiado grandes.
+- Queries excesivas.
+
+**DEBE proponer un refactor antes de agregar nueva funcionalidad.**
+
+---

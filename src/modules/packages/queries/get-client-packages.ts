@@ -1,13 +1,15 @@
 import prisma from "@/core/db/prisma";
+import {
+  getPackageSessionsTotal,
+  calculateTotalPaid,
+  calculateSessionsCompleted,
+} from "@/shared/utils/package-utils";
 
-const packageSessionsMap: Record<string, number> = {
-  "S1": 1,
-  "S5": 5,
-  "S10": 10,
-  "S15": 15,
-  "S20": 20,
-}; 
-
+/**
+ * Fetch client packages with sessions and payments included.
+ * This query is kept for backward compatibility with existing components.
+ * For new code, prefer using getClientPackagesBase + separate summary queries.
+ */
 export async function getClientPackages(clientId: string) {
   const packages = await prisma.clientPackage.findMany({
     where: { clientId },
@@ -21,12 +23,9 @@ export async function getClientPackages(clientId: string) {
   });
 
   return packages.map(pkg => {
-    const paid = pkg.payments.reduce((sum, p) => sum + p.amount, 0);
-    const completed = pkg.sessions.filter(
-      s => s.status === "Asistida"
-    ).length;
-    
-    const totalSessions = packageSessionsMap[pkg.packageType] || 0;
+    const paid = calculateTotalPaid(pkg.payments);
+    const completed = calculateSessionsCompleted(pkg.sessions);
+    const totalSessions = getPackageSessionsTotal(pkg.packageType);
 
     return {
       id: pkg.id,
