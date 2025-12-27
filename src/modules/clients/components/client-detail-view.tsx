@@ -2,20 +2,10 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, Trash2, Plus } from "lucide-react"
-import { toast } from "sonner"
+import { ArrowLeft, Plus } from "lucide-react"
 
 import { Button } from "@/core/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/core/ui/tabs"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/core/ui/dialog"
 
 import { ClientInfo } from "@/modules/clients/components/client-info"
 import { ClientSummary } from "@/modules/clients/components/client-summary"
@@ -23,7 +13,6 @@ import { PackagesList } from "@/modules/packages/components/packages-list"
 import { CreatePackageDialog } from "@/modules/packages/components/create-package-dialog"
 import { ClientHistory } from "@/modules/clients/components/client-history"
 
-import { deleteClient } from "@/modules/clients/actions/delete-client"
 import { Badge } from "@/core/ui/badge"
 import { formatCurrency } from "@/shared/utils/format"
 import Link from "next/link"
@@ -46,22 +35,7 @@ const packageNames: Record<string, string> = {
 export function ClientDetailView({ client, packages, payments, sessions }: ClientDetailViewProps) {
   const router = useRouter()
   const [activeTab, setActiveTab] = useState("info")
-  // const [openDeleteClient, setOpenDeleteClient] = useState(false)
-  // const [isDeletingClient, setIsDeletingClient] = useState(false)
   const [openAddPackage, setOpenAddPackage] = useState(false)
-
-  // async function onDeleteClient() {
-  //   setIsDeletingClient(true)
-  //   const res = await deleteClient(client.id)
-
-  //   if (res.error) {
-  //     toast.error(res.error)
-  //     setIsDeletingClient(false)
-  //   } else {
-  //     toast.success("Cliente eliminado correctamente")
-  //     router.push("/dashboard")
-  //   }
-  // }
 
   return (
     <div className="flex flex-col h-full">
