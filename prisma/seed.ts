@@ -1,4 +1,4 @@
-import prisma from "@/lib/prisma";
+import prisma from "@/core/db/prisma";
 import { hashPassword } from "better-auth/crypto";
 
 

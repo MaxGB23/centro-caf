@@ -1,9 +1,9 @@
-import { DataTable } from "@/components/data-table"
-import { SectionCards } from "@/components/section-cards"
-import { auth } from "@/lib/auth";
+import { DataTable } from "@/shared/components/data-table"
+import { SectionCards } from "@/modules/clients/components/section-cards"
+import { auth } from "@/core/auth/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { getDashboardClients, getDashboardStats } from "@/server/queries/clients";
+import { getDashboardClients, getDashboardStats } from "@/modules/clients/queries/get-dashboard-data";
 
 export default async function Page() {
 

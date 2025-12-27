@@ -1,6 +1,6 @@
-import { AppSidebar } from "@/components/app-sidebar";
-import { SiteHeader } from "@/components/site-header";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { AppSidebar } from "@/shared/components/layout/app-sidebar";
+import { SiteHeader } from "@/shared/components/layout/site-header";
+import { SidebarInset, SidebarProvider } from "@/core/ui/sidebar";
 import type { ReactNode } from "react";
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {

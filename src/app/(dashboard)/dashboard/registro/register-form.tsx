@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@/lib/utils"
+import { cn } from "@/core/utils"
 import {
   Field,
   FieldDescription,
@@ -8,18 +8,18 @@ import {
   FieldGroup,
   FieldLabel,
   FieldSeparator,
-} from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+} from "@/core/ui/field"
+import { Input } from "@/core/ui/input"
 import z from "zod"
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { passwordSchema } from "@/lib/validation"
+import { passwordSchema } from "@/core/validation"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/core/auth/auth-client";
 import { toast } from "sonner"
-import { LoadingButton } from "@/components/loading-button"
-import { erroresES } from "@/lib/auth-errors";
+import { LoadingButton } from "@/shared/components/ui/loading-button"
+import { erroresES } from "@/core/auth/auth-errors";
 
 
 const signUpSchema = z

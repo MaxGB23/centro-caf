@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-// import { useSession } from "@/lib/auth-client";
+// import { useSession } from "@/core/auth/auth-client";
 
 export default function NotFound() {
   const router = useRouter();
@@ -19,7 +19,7 @@ export default function NotFound() {
   // }, [session, isPending, router]);
 
   return router.replace("/login")
-  ; // o un loader mientras isPending===true
+    ; // o un loader mientras isPending===true
 }
 
 

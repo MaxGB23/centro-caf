@@ -1,19 +1,19 @@
 "use client";
 
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+import { cn } from "@/core/utils"
+import { Button } from "@/core/ui/button"
+import { Card, CardContent } from "@/core/ui/card"
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@/core/ui/field"
+import { Input } from "@/core/ui/input"
 import z from "zod"
-import { authClient } from "@/lib/auth-client"
+import { authClient } from "@/core/auth/auth-client"
 import { Controller, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
-import { LoadingButton } from "@/components/loading-button";
-import { erroresES } from "@/lib/auth-errors";
+import { LoadingButton } from "@/shared/components/ui/loading-button";
+import { erroresES } from "@/core/auth/auth-errors";
 import Image from "next/image"
 
 const signInSchema = z.object({
@@ -46,8 +46,8 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
   async function onSubmit({ email, password, rememberMe }: SignInValues) {
     setError(null);
     setLoading(true);
-    const toastId = toast.loading("Iniciando sesión")
 
+    const toastId = toast.loading("Iniciando sesión")
 
     const { error } = await authClient.signIn.email({
       email,
@@ -85,8 +85,8 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="email">Correo Electrónico</FieldLabel>
-                    <Input {...field} id="email" type="email" placeholder="Ingresa tu correo" />
+                    <FieldLabel htmlFor="email" className="pl-1 gap-1">Correo Electrónico<span className="text-destructive">*</span></FieldLabel>
+                    <Input {...field} id="email" type="email" placeholder="Ingresa tu correo" className="py-6 focus-visible:ring-blue-300/60 dark:focus-visible:ring-white/70 dark:focus-visible:ring-1" />
 
                     {fieldState.error ? (
                       <FieldError className="pl-1" errors={[fieldState.error]} />
@@ -104,8 +104,9 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="password">Contraseña</FieldLabel>
-                    <Input {...field} id="password" type="password" placeholder="Ingresa tu contraseña" />
+                    <FieldLabel htmlFor="password" className="pl-1 gap-1">Contraseña<span className="text-destructive">*</span></FieldLabel>
+                    <Input {...field} id="password" type="password" placeholder="Ingresa tu contraseña"
+                      className="py-6 focus-visible:ring-blue-300/60 dark:focus-visible:ring-white/70 dark:focus-visible:ring-1" />
                     {fieldState.error ? (
                       <FieldError className="pl-1" errors={[fieldState.error]} />
                     ) : (
@@ -124,7 +125,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
               {/* BOTONES */}
               <Field>
                 <LoadingButton type="submit" className="w-full" loading={loading}>
-                  Iniciar Sesión
+                  Iniciar sesión
                 </LoadingButton>
               </Field>
               <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
