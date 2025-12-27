@@ -1,0 +1,202 @@
+import Link from "next/link"
+import { ColumnDef } from "@tanstack/react-table"
+import { format, formatDistanceToNow } from "date-fns"
+import { es } from "date-fns/locale"
+import { IconCircleCheckFilled, IconX } from "@tabler/icons-react"
+import { Badge } from "@/core/ui/badge"
+import { Checkbox } from "@/core/ui/checkbox"
+import { Client } from "./types"
+import { packageMap } from "./constants"
+import { DragHandle } from "./components/drag-handle"
+import { ClientActions } from "./components/client-actions"
+
+export const columns: ColumnDef<Client>[] = [
+  {
+    id: "drag",
+    header: () => null,
+    cell: ({ row }) => <DragHandle id={row.original.id} />,
+  },
+  {
+    id: "select",
+    header: ({ table }) => (
+      <div className="flex items-center justify-center">
+        <Checkbox
+          checked={
+            table.getIsAllPageRowsSelected() ||
+            (table.getIsSomePageRowsSelected() && "indeterminate")
+          }
+          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+          aria-label="Select all"
+        />
+      </div>
+    ),
+    cell: ({ row }) => (
+      <div className="flex items-center justify-center">
+        <Checkbox
+          checked={row.getIsSelected()}
+          onCheckedChange={(value) => row.toggleSelected(!!value)}
+          aria-label="Select row"
+        />
+      </div>
+    ),
+    enableSorting: false,
+    enableHiding: false,
+  },
+  {
+    accessorKey: "nombre",
+    header: "Nombre",
+    cell: ({ row }) => (
+      <Link
+        href={`/dashboard/cliente/${row.original.id}`}
+        className="text-primary font-medium  hover:text-blue-700 dark:hover:text-blue-300"
+      >
+        {row.original.nombre}
+      </Link>
+    ),
+    enableHiding: false,
+  },
+  {
+    accessorKey: "edad",
+    header: "Edad",
+    cell: ({ row }) => (
+      <div className="text-sm pl-1">
+        {row.original.edad}
+      </div>
+    ),
+  }, {
+    accessorKey: "patologia",
+    header: "Patología",
+    cell: ({ row }) => (
+      <div className="text-sm whitespace-normal break-words">
+        {row.original.patologia}
+      </div>
+    ),
+  },
+  {
+    accessorKey: "paqueteActivo",
+    header: "Paquete",
+    cell: ({ row }) => (
+      <div className="text-sm">
+        {row.original.paqueteActivo ? packageMap[row.original.paqueteActivo] : "Sin paquete"}
+      </div>
+    ),
+  },
+  {
+    accessorKey: "sesiones",
+    header: "Sesiones",
+    cell: ({ row }) => (
+      <div className="text-sm pl-1.5">
+        {row.original.sesiones}
+      </div>
+    ),
+  },
+
+  {
+    accessorKey: "estatusCliente",
+    header: "Estatus Cliente",
+    enableColumnFilter: true,
+    filterFn: (row, columnId, filterValue) => {
+      if (!filterValue) return true
+      return String(row.getValue(columnId)) === String(filterValue)
+    },
+    cell: ({ row }) => (
+      <>
+        {row.original.estatusCliente === "Activo" && (
+          <Badge variant="outline" className="gap-1.5 p-4 py-2 text-sm">
+            <IconCircleCheckFilled className="text-green-500 dark:text-emerald-400" />
+            Activo
+          </Badge>
+        )}
+        {row.original.estatusCliente === "Inactivo" && (
+          <Badge variant="outline" className="gap-1.5 p-4 py-2 text-sm bg-gray-50 text-black dark:bg-neutral-900 dark:text-white">
+            <IconX className="text-destructive dark:text-pink-400" />
+            Inactivo
+          </Badge>
+        )}
+      </>
+    ),
+  },
+  {
+    accessorKey: "estatusPaquete",
+    header: "Estatus Paquete",
+    cell: ({ row }) => (
+      <>
+        {row.original.estatusPaquete === "Activo" ? (
+          row.original.adeudo <= 0 ? (
+            <Badge
+              variant="outline" className="gap-1.5 p-4 py-2 text-sm">
+              <IconCircleCheckFilled className="text-blue-500 dark:text-cyan-400" />
+              Activo/Pagado
+            </Badge>
+          ) : (
+            <Badge
+              variant="outline"
+              className="gap-1.5 p-4 py-2 text-sm"
+            >
+              <IconCircleCheckFilled className="text-destructive dark:text-pink-500" />
+              Activo/Adeudo
+            </Badge>
+          )
+        ) : row.original.estatusPaquete === "Terminado" ? (
+          <Badge
+            variant="outline"
+            className="gap-1.5 p-4 py-2 text-sm"
+          >
+            <IconCircleCheckFilled />
+            Concluido
+          </Badge>
+        ) : (
+          <div className="text-sm text-muted-foreground pl-2">Sin paquete</div>
+        )}
+      </>
+    ),
+  },
+
+  {
+    accessorKey: "adeudo",
+    header: "Adeudo",
+    cell: ({ row }) => (
+      <div className={`${row.original.adeudo > 0
+        ? "text-red-500 dark:text-destructive text-lg font-semibold"
+        : row.original.adeudo < 0
+          ? "text-green-500 dark:text-emerald-400 text-lg font-semibold"
+          : "text-black dark:text-white"
+        }`}
+      >
+        {row.original.adeudo === 0
+          ? "Al corriente"
+          : `$${row.original.adeudo}`}
+      </div>
+
+    ),
+  },
+  {
+    accessorKey: "Cita",
+    header: "Próxima Cita",
+    cell: ({ row }) => {
+      const date = row.original.siguienteSesion
+
+      if (!date) return <div className="text-sm text-muted-foreground">No programada</div>
+
+      return (
+        <div className="text-sm">
+          <div className="">
+            {format(new Date(date), "dd 'de' MMMM", { locale: es })}
+          </div>
+          <span className="text-xs text-muted-foreground">
+            Cita {formatDistanceToNow(new Date(date), {
+              addSuffix: true,
+              locale: es,
+            })}
+          </span>
+
+        </div>
+      )
+    },
+  },
+  {
+    id: "actions",
+    cell: ({ row }) => <ClientActions id={row.original.id} />,
+  },
+
+]
