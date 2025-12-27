@@ -46,22 +46,22 @@ const packageNames: Record<string, string> = {
 export function ClientDetailView({ client, packages, payments, sessions }: ClientDetailViewProps) {
   const router = useRouter()
   const [activeTab, setActiveTab] = useState("info")
-  const [openDeleteClient, setOpenDeleteClient] = useState(false)
-  const [isDeletingClient, setIsDeletingClient] = useState(false)
+  // const [openDeleteClient, setOpenDeleteClient] = useState(false)
+  // const [isDeletingClient, setIsDeletingClient] = useState(false)
   const [openAddPackage, setOpenAddPackage] = useState(false)
 
-  async function onDeleteClient() {
-    setIsDeletingClient(true)
-    const res = await deleteClient(client.id)
+  // async function onDeleteClient() {
+  //   setIsDeletingClient(true)
+  //   const res = await deleteClient(client.id)
 
-    if (res.error) {
-      toast.error(res.error)
-      setIsDeletingClient(false)
-    } else {
-      toast.success("Cliente eliminado correctamente")
-      router.push("/dashboard")
-    }
-  }
+  //   if (res.error) {
+  //     toast.error(res.error)
+  //     setIsDeletingClient(false)
+  //   } else {
+  //     toast.success("Cliente eliminado correctamente")
+  //     router.push("/dashboard")
+  //   }
+  // }
 
   return (
     <div className="flex flex-col h-full">
@@ -90,10 +90,10 @@ export function ClientDetailView({ client, packages, payments, sessions }: Clien
           </div>
 
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-            <TabsList className="p-2 h-12 w-full md:max-w-md">
-              <TabsTrigger value="info" className="p-4">Información</TabsTrigger>
-              <TabsTrigger value="packages" className="p-4">Paquetes</TabsTrigger>
-              <TabsTrigger value="history" className="p-4">Historial</TabsTrigger>
+            <TabsList className="h-10 w-full md:max-w-md">
+              <TabsTrigger value="info">Información</TabsTrigger>
+              <TabsTrigger value="packages">Paquetes</TabsTrigger>
+              <TabsTrigger value="history">Historial</TabsTrigger>
             </TabsList>
 
             {/* TAB 1: Información */}

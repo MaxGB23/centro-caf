@@ -211,6 +211,7 @@ Atomizar SÍ es separar por intención.
 
 
 3. QUERIES MAS OPTIMIZADAS PARA FETCHING DE DATOS NECESARIOS, EN VEZ DE UN INITIAL DATA ENORME
+Si es necesario, hacer uso de zustand para evitar prop drilling.
 ❌ Anti-pattern
 getClientDetail()
 → trae cliente
