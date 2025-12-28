@@ -2,7 +2,8 @@
 
 import { useState } from "react"
 import { ArrowLeft, Plus } from "lucide-react"
-import { useQueryState } from "nuqs"
+import { useQueryStates } from "nuqs"
+import { clientDetailSearchParams } from "@/shared/lib/searchparams"
 
 import { Button } from "@/core/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/core/ui/tabs"
@@ -67,10 +68,12 @@ export function ClientDetailView({
   initialPackages,
   initialHistory
 }: ClientDetailViewProps) {
-  const [activeTab, setActiveTab] = useQueryState("tab", {
-    defaultValue: initialTab,
+  // NUQS State - Using shared robust parsers for navigation
+  const [{ tab: activeTab }, setQueryParams] = useQueryStates(clientDetailSearchParams, {
     shallow: false, // 🎯 Essential: triggers server re-render when tab changes
   })
+
+  const setActiveTab = (newTab: string) => setQueryParams({ tab: newTab as any });
   const [openAddPackage, setOpenAddPackage] = useState(false)
 
   return (

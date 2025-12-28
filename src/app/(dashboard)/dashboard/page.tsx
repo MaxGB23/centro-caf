@@ -6,17 +6,21 @@ import { redirect } from "next/navigation";
 import { getDashboardClientsBase } from "@/modules/clients/queries/get-dashboard-clients-base";
 import { getDashboardStats } from "@/modules/clients/queries/get-dashboard-data";
 
+import { dashboardCache } from "@/shared/lib/searchparams";
+
 export default async function Page({
   searchParams,
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-
+  // 🎯 Robust sanitization of URL params via NUQS cache
   const params = await searchParams;
-  const search = typeof params.search === "string" ? params.search : undefined;
-  const status = typeof params.status === "string" ? params.status : undefined;
-  const page = typeof params.page === "string" ? parseInt(params.page) : 1;
-  const pageSize = typeof params.pageSize === "string" ? parseInt(params.pageSize) : 6;
+  const { search: rawSearch, status, page: rawPage, pageSize: rawPageSize } = dashboardCache.parse(params);
+
+  // Sanitize numeric inputs and strings to prevent invalid states
+  const page = Math.max(1, rawPage);
+  const pageSize = Math.max(1, rawPageSize);
+  const search = rawSearch.trim();
 
   const session = await auth.api.getSession({
     headers: await headers(),

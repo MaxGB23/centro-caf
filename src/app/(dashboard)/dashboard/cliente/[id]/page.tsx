@@ -7,6 +7,8 @@ import { getClientPayments } from "@/modules/payments/queries/get-client-payment
 import { getClientSessions } from "@/modules/sessions/queries/get-client-sessions"
 import { getClientPackages } from "@/modules/packages/queries/get-client-packages"
 
+import { clientDetailCache } from "@/shared/lib/searchparams";
+
 export default async function Page({
   params,
   searchParams
@@ -23,7 +25,8 @@ export default async function Page({
   }
 
   const { id } = await params
-  const { tab = "info" } = await searchParams
+  // 🎯 Robust sanitization of URL params via NUQS cache
+  const { tab } = clientDetailCache.parse(await searchParams);
 
   // Fetch client base data (always needed for the header)
   const client = await getClientInfoData(id)
