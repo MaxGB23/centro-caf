@@ -137,16 +137,15 @@ export const columns: ColumnDef<Client>[] = [
               Activo/Adeudo
             </Badge>
           )
-        ) : row.original.estatusPaquete === "Terminado" ? (
+        ) : (
+          // <div className="text-sm text-muted-foreground pl-2">Sin paquete</div>
           <Badge
             variant="outline"
             className="gap-1.5 p-4 py-2 text-sm"
           >
             <IconCircleCheckFilled />
-            Concluido
+            Sin paquete
           </Badge>
-        ) : (
-          <div className="text-sm text-muted-foreground pl-2">Sin paquete</div>
         )}
       </>
     ),
