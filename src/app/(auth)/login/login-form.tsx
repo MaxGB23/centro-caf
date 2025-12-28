@@ -86,7 +86,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor="email" className="pl-1 gap-1">Correo Electrónico<span className="text-destructive">*</span></FieldLabel>
-                    <Input {...field} id="email" type="email" placeholder="Ingresa tu correo" className="py-6 focus-visible:ring-blue-300/60 dark:focus-visible:ring-white/70 dark:focus-visible:ring-1" />
+                    <Input {...field} id="email" type="email" placeholder="Ingresa tu correo" className="font-sans py-6 focus-visible:ring-blue-300/60 dark:focus-visible:ring-white/70 dark:focus-visible:ring-1" />
 
                     {fieldState.error ? (
                       <FieldError className="pl-1" errors={[fieldState.error]} />
@@ -106,7 +106,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor="password" className="pl-1 gap-1">Contraseña<span className="text-destructive">*</span></FieldLabel>
                     <Input {...field} id="password" type="password" placeholder="Ingresa tu contraseña"
-                      className="py-6 focus-visible:ring-blue-300/60 dark:focus-visible:ring-white/70 dark:focus-visible:ring-1" />
+                      className="font-sans py-6 focus-visible:ring-blue-300/60 dark:focus-visible:ring-white/70 dark:focus-visible:ring-1" />
                     {fieldState.error ? (
                       <FieldError className="pl-1" errors={[fieldState.error]} />
                     ) : (
@@ -118,13 +118,13 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
               />
               {/* ERROR GLOBAL */}
               {error && (
-                <div role="alert" className="text-sm text-center w-full bg-red-50 p-2 dark:bg-red-950 text-red-600 dark:text-red-200 rounded-lg">
+                <div role="alert" className="text-sm text-center w-full bg-red-50 p-2.5 dark:bg-destructive/50 text-red-600 dark:text-red-100 rounded-lg">
                   {error}
                 </div>
               )}
               {/* BOTONES */}
               <Field>
-                <LoadingButton type="submit" className="w-full" loading={loading}>
+                <LoadingButton type="submit" className="w-full py-5.5 font-sans" loading={loading}>
                   Iniciar sesión
                 </LoadingButton>
               </Field>
@@ -171,6 +171,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
               alt="Imagen de inicio de sesión Centro CAF Acámbaro"
               className="object-cover dark:brightness-[0.8]"
               fill
+              sizes="(min-width: 768px) 50vw"
             />
           </div>
         </CardContent>

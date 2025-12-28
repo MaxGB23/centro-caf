@@ -47,7 +47,7 @@ export const columns: ColumnDef<Client>[] = [
     header: "Nombre",
     cell: ({ row }) => (
       <Link
-        href={`/dashboard/cliente/${row.original.id}`}
+        href={`/dashboard/cliente/${row.original.id}`} prefetch={false}
         className="text-primary font-medium  hover:text-blue-700 dark:hover:text-blue-300"
       >
         {row.original.nombre}
