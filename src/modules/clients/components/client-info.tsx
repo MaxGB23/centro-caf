@@ -87,10 +87,9 @@ export function ClientInfo({ client }: ClientInfoProps) {
 
   async function onSubmitEditInfo(data: UpdateClientFormValues) {
     setIsUpdatingClient(true)
-    const toastId = toast.loading("Actualizando información")
-
+    // const toastId = toast.loading("Actualizando información")
     // Artificial delay for UX
-    await new Promise((resolve) => setTimeout(resolve, 500))
+    // await new Promise((resolve) => setTimeout(resolve, 500))
 
     const res = await updateClient({
       id: client.id,
@@ -104,7 +103,7 @@ export function ClientInfo({ client }: ClientInfoProps) {
     })
 
     setIsUpdatingClient(false)
-    toast.dismiss(toastId)
+    // toast.dismiss(toastId)
 
     if (res.error) {
       toast.error(res.error)

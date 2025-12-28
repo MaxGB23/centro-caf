@@ -71,9 +71,6 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
 
   const loading = form.formState.isSubmitting;
 
-
-
-
   return (
     <form
       onSubmit={form.handleSubmit(onSubmit)}
@@ -86,11 +83,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
           <p className="text-muted-foreground text-sm text-balance">
             Llena el siguiente formulario para crear un usuario
           </p>
-
-
-
         </div>
-        {/* <FieldSeparator>Llena el siguiente formulario</FieldSeparator> */}
 
         {/* NOMBRE */}
         <Controller
@@ -175,7 +168,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
         />
         {/* ERROR GLOBAL */}
         {error && (
-          <div role="alert" className="text-sm text-center w-full bg-red-50 p-2 dark:bg-red-950 text-red-600 dark:text-red-200 rounded-lg">
+          <div role="alert" className="text-sm text-center w-full bg-red-50 p-2.5 dark:bg-destructive/50 text-red-600 dark:text-red-100 rounded-lg">
             {error}
           </div>
         )}

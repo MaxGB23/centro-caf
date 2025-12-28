@@ -17,6 +17,8 @@ export function RegisterPage() {
           alt="Image"
           className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.8]"
           fill
+          sizes="(min-width: 768px) 50vw"
+
         />
       </div>
     </div>
