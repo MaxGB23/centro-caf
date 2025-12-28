@@ -23,16 +23,14 @@ import {
   useReactTable,
   VisibilityState,
 } from "@tanstack/react-table"
+import { useQueryStates } from "nuqs"
 import { Tabs, TabsContent } from "@/core/ui/tabs"
+import { dashboardSearchParams } from "@/shared/lib/searchparams"
 import { Client } from "./types"
 import { columns } from "./columns"
 import { TableToolbar } from "./components/table-toolbar"
 import { TableContent } from "./components/table-content"
 import { PaginationControls } from "./components/pagination-controls"
-
-import { useQueryState, parseAsInteger } from "nuqs"
-
-// ... imports
 
 export function DataTable({
   data: initialData,
@@ -49,11 +47,16 @@ export function DataTable({
     setData(initialData)
   }, [initialData])
 
-  // NUQS State
-  const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1).withOptions({ shallow: false }))
-  const [pageSize, setPageSize] = useQueryState("pageSize", parseAsInteger.withDefault(6).withOptions({ shallow: false }))
-  const [search] = useQueryState("search", { shallow: false })
-  const [status] = useQueryState("status", { shallow: false })
+  // NUQS State - Using shared robust parsers
+  const [queryParams, setQueryParams] = useQueryStates(dashboardSearchParams, {
+    shallow: false, // 🎯 Triggers server re-render on changes
+  });
+
+  const { page, pageSize, search, status } = queryParams;
+
+  // Helpers to update specific params while maintaining robust values
+  const setPage = (newPage: number) => setQueryParams({ page: Math.max(1, newPage) });
+  const setPageSize = (newPageSize: number) => setQueryParams({ pageSize: Math.max(1, newPageSize) });
 
   // Derived state for table
   const pagination = React.useMemo(
@@ -66,7 +69,7 @@ export function DataTable({
 
   const columnFilters = React.useMemo<ColumnFiltersState>(() => {
     const filters: ColumnFiltersState = []
-    if (search) filters.push({ id: "nombre", value: search })
+    if (search.trim()) filters.push({ id: "nombre", value: search.trim() })
     if (status) filters.push({ id: "estatusCliente", value: status })
     return filters
   }, [search, status])
@@ -74,16 +77,6 @@ export function DataTable({
   const [rowSelection, setRowSelection] = React.useState({})
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({})
   const [sorting, setSorting] = React.useState<SortingState>([])
-
-  // We invoke the hooks but rely on URL state effectively
-  // setColumnFilters is technically not used directly if we use URL, 
-  // but the table might call it if we don't override onColumnFiltersChange.
-  // We can just ignore internal table updates to filters if we want strict URL control,
-  // OR we implement onColumnFiltersChange to update URL.
-  // Given SearchFilter calls setFilterValue directly, we should wire that up.
-  // But SearchFilter is a child.
-  // Better approach: Let SearchFilter update URL directly.
-  // Here we just feed the state.
 
   const [openCreateClient, setOpenCreateClient] = React.useState(false)
 
@@ -114,11 +107,6 @@ export function DataTable({
     enableRowSelection: true,
     manualPagination: true,
     manualFiltering: true, // Server-side filtering
-    // manualSorting: true, // We are not doing server sorting yet in query, keep client sorting for visible page? Or disable?
-    // Query does not support sort params yet. Keep request scope: "Search, Filters, Pagination".
-    // Client sorting on current page data is acceptable or standard for partial implementations.
-    // But usually you want full server sort.
-    // For now, let's stick to scope.
     onRowSelectionChange: setRowSelection,
     onSortingChange: setSorting,
     onColumnVisibilityChange: setColumnVisibility,
@@ -136,9 +124,8 @@ export function DataTable({
         setPageSize(updater.pageSize);
       }
     },
-    // We don't wire onColumnFiltersChange because SearchFilter will be updated to use NUQS directly.
     getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(), // Still needed? If manualFiltering is true, this is skipped for rows but maybe used for facets?
+    getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFacetedRowModel: getFacetedRowModel(),

@@ -13,20 +13,20 @@ import {
 } from "@/core/ui/select"
 import { Client } from "../types"
 
+import { useQueryStates } from "nuqs"
+import { dashboardSearchParams } from "@/shared/lib/searchparams"
+
 interface SearchFilterProps {
   table: Table<Client>
 }
 
 export function SearchFilter({ table }: SearchFilterProps) {
-  const [search, setSearch] = useQueryState("search", {
-    shallow: false, // Ensure server sees the update? Or client side replace? 'shallow: false' means standard navigation (runs loaders). 'shallow: true' means only URL update.
-    // We want to trigger Server Components (fetching), so shallow: false is CORRECT (default is separate discussion, but for Next 14+ w/ NUQS, shallow: false triggers server components).
-    // Actually NUQS default is often shallow: true. Let's be explicit: shallow: false to trigger RSC refresh.
-    throttleMs: 500
-  })
-  const [status, setStatus] = useQueryState("status", { shallow: false })
-  const [, setPage] = useQueryState("page", parseAsInteger.withOptions({ shallow: false }))
+  // NUQS State - Using shared robust parsers
+  const [queryParams, setQueryParams] = useQueryStates(dashboardSearchParams, {
+    shallow: false, // 🎯 Triggers server re-render on changes
+  });
 
+  const { search, status } = queryParams;
   const [localSearch, setLocalSearch] = useState(search || "")
 
   // Sync local state with URL state if it changes externally
@@ -36,36 +36,40 @@ export function SearchFilter({ table }: SearchFilterProps) {
 
   const handleSearchChange = (value: string) => {
     setLocalSearch(value)
-    // Debounce logic is handled by nuqs throttleMs or we can do it manually.
-    // If throttleMs is set in useQueryState, setSearch is throttled.
-    // But for "debounce" (wait until stop typing), we usually need custom effect or library.
-    // Simple approach: just call setSearch and let throttle handle rate limiting, or use a timeout here.
-    // Let's use simple timeout to avoid excessive URL updates while typing.
   }
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (localSearch !== (search || "")) {
-        setSearch(localSearch || null)
-        setPage(1) // Reset to page 1 on search
+      // 🎯 Sanitize and update URL robustly
+      const trimmedSearch = localSearch.trim();
+      if (trimmedSearch !== (search || "")) {
+        setQueryParams({
+          search: trimmedSearch || null,
+          page: 1 // Reset to page 1 on search
+        })
       }
     }, 650)
     return () => clearTimeout(timer)
-  }, [localSearch, search, setSearch, setPage])
+  }, [localSearch, search, setQueryParams])
 
   const handleStatusChange = (value: string) => {
-    const newStatus = value === "all" ? null : value
-    setStatus(newStatus)
-    setPage(1) // Reset to page 1 on filter
+    // 🎯 Robust status update with type safety
+    setQueryParams({
+      status: value as any, // Cast to any to satisfy Zod enum type from parser
+      page: 1 // Reset to page 1 on filter
+    })
   }
 
   const clearFilters = () => {
-    setSearch(null)
-    setStatus(null)
-    setPage(1)
+    setQueryParams({
+      search: '',
+      status: 'all',
+      page: 1
+    })
   }
 
-  const hasFilters = !!search || !!status
+  // 🎯 hasFilters is true only if values are different from defaults
+  const hasFilters = (search && search.trim() !== '') || (status && status !== 'all')
 
   return (
     <div className="flex flex-1 items-center space-x-2">
