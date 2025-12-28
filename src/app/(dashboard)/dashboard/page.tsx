@@ -30,9 +30,9 @@ export default async function Page({
     getDashboardClientsBase({ page, pageSize, search, status }),
     getDashboardStats(),
   ]);
-  console.log('DASHBOARD PAGE RENDER', Date.now())
-  console.log("clientsData", clientsData);
-  console.log("stats", stats);
+  // console.log('DASHBOARD PAGE RENDER', Date.now())
+  // console.log("clientsData", clientsData);
+  // console.log("stats", stats);
 
   return (
     <div className="flex flex-1 flex-col">

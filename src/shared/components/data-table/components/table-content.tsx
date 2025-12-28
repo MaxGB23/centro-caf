@@ -77,7 +77,7 @@ export function TableContent({
                   colSpan={columns.length}
                   className="h-24 text-center"
                 >
-                  No hay clientes registrados.
+                  Sin resultados
                 </TableCell>
               </TableRow>
             )}
