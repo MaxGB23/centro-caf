@@ -80,57 +80,48 @@ export async function getDashboardClients() {
   });
 }
 
-import { unstable_cache } from "next/cache";
+export const getDashboardStats = async () => {
+  const now = new Date();
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const todayStart = new Date(now.setHours(0, 0, 0, 0));
+  const todayEnd = new Date(now.setHours(23, 59, 59, 999));
 
-export const getDashboardStats = unstable_cache(
-  async () => {
-    const now = new Date();
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    const todayStart = new Date(now.setHours(0, 0, 0, 0));
-    const todayEnd = new Date(now.setHours(23, 59, 59, 999));
+  const [clientCounts, monthlyEarnings, todaySessions] = await Promise.all([
+    // Consolidated client counts: 1 query instead of 2
+    prisma.client.groupBy({
+      by: ["status"],
+      _count: {
+        _all: true,
+      },
+    }),
+    prisma.payment.aggregate({
+      where: {
+        paymentDate: {
+          gte: startOfMonth,
+        },
+      },
+      _sum: {
+        amount: true,
+      },
+    }),
+    prisma.sessionRecord.count({
+      where: {
+        sessionDate: {
+          gte: todayStart,
+          lte: todayEnd,
+        },
+      },
+    }),
+  ]);
 
-    const [clientCounts, monthlyEarnings, todaySessions] = await Promise.all([
-      // Consolidated client counts: 1 query instead of 2
-      prisma.client.groupBy({
-        by: ["status"],
-        _count: {
-          _all: true,
-        },
-      }),
-      prisma.payment.aggregate({
-        where: {
-          paymentDate: {
-            gte: startOfMonth,
-          },
-        },
-        _sum: {
-          amount: true,
-        },
-      }),
-      prisma.sessionRecord.count({
-        where: {
-          sessionDate: {
-            gte: todayStart,
-            lte: todayEnd,
-          },
-        },
-      }),
-    ]);
+  // Calculate stats from the grouped result
+  const activeClients = clientCounts.find((c) => c.status === "Activo")?._count._all ?? 0;
+  const totalClients = clientCounts.reduce((sum, c) => sum + c._count._all, 0);
 
-    // Calculate stats from the grouped result
-    const activeClients = clientCounts.find((c) => c.status === "Activo")?._count._all ?? 0;
-    const totalClients = clientCounts.reduce((sum, c) => sum + c._count._all, 0);
-
-    return {
-      activeClients,
-      totalClients,
-      monthlyEarnings: monthlyEarnings._sum.amount ?? 0,
-      todaySessions,
-    };
-  },
-  ["dashboard-stats"],
-  {
-    tags: ["dashboard-stats"],
-    revalidate: 300, // 5 minutes
-  }
-);
+  return {
+    activeClients,
+    totalClients,
+    monthlyEarnings: monthlyEarnings._sum.amount ?? 0,
+    todaySessions,
+  };
+};

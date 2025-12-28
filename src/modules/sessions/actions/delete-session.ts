@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import prisma from "@/core/db/prisma";
 import { z } from "zod";
 
@@ -22,8 +22,6 @@ export async function deleteSession(data: z.infer<typeof deleteSessionSchema>) {
     });
 
     revalidatePath(`/dashboard/cliente/${result.data.clientId}`, "page");
-    revalidateTag(`client-${result.data.clientId}`);
-    revalidateTag("dashboard-stats");
 
     return { success: true };
   } catch (error) {

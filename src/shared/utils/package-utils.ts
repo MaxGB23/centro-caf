@@ -53,19 +53,21 @@ export function calculateSessionsCompleted(
 
 /**
  * Select the active package from a list of packages.
- * Returns the package with status "Activo", or the most recent package if none are active.
+ * Prioritizes packages with status "Activo", "Adeudo", or "Pagado" (anything not "Terminado").
+ * Assumes the list is already sorted by startDate desc.
  */
 export function selectActivePackage<
   T extends { status: string; startDate: Date }
 >(packages: T[]): T | null {
   if (packages.length === 0) return null;
   
-  // First, try to find a package with status "Activo"
-  const activePackage = packages.find((pkg) => pkg.status === "Activo");
-  if (activePackage) return activePackage;
+  // Try to find the most recent non-terminated package
+  const currentlyActive = packages.find((pkg) => pkg.status !== "Terminado");
+  if (currentlyActive) return currentlyActive;
   
-  // Otherwise, return the most recent package (packages should be sorted by startDate desc)
-  return packages[0] ?? null;
+  // If all are terminated, we don't return an "active" package
+  // This ensures the UI can show "No hay paquete activo" correctly.
+  return null;
 }
 
 /**

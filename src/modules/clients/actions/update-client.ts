@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import prisma from "@/core/db/prisma";
 import { z } from "zod";
 
@@ -40,8 +40,6 @@ export async function updateClient(data: z.infer<typeof updateClientSchema>) {
 
     revalidatePath(`/dashboard/cliente/${id}`);
     revalidatePath("/dashboard");
-    revalidateTag(`client-${id}`);
-    revalidateTag("dashboard-clients");
     
     return { success: true, client };
   } catch (error) {

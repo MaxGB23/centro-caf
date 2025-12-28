@@ -1,7 +1,8 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { ArrowLeft, Plus } from "lucide-react"
+import { useQueryState } from "nuqs"
 
 import { Button } from "@/core/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/core/ui/tabs"
@@ -36,6 +37,13 @@ interface ClientDetailViewProps {
       currentDebt: number
     } | null
   }
+  initialTab?: string
+  initialPackages?: any[] | null
+  initialHistory?: {
+    packages: any[]
+    payments: any[]
+    sessions: any[]
+  } | null
 }
 
 const packageNames: Record<string, string> = {
@@ -47,64 +55,23 @@ const packageNames: Record<string, string> = {
 };
 
 /**
- * Client Detail View - Respects fetching boundaries
+ * Client Detail View - Respects fetching boundaries via Server Components
  * 
- * - Tab "info": Data already loaded (client + activePackage)
- * - Tab "packages": Lazy loaded when tab is activated (client-side fetch)
- * - Tab "history": Lazy loaded when tab is activated (client-side fetch)
+ * - Tab "info": Data loaded in page-level fetch
+ * - Tab "packages": Data fetched on server when tab is active in URL
+ * - Tab "history": Data fetched on server when tab is active in URL
  */
-export function ClientDetailView({ client }: ClientDetailViewProps) {
-  const [activeTab, setActiveTab] = useState("info")
+export function ClientDetailView({
+  client,
+  initialTab = "info",
+  initialPackages,
+  initialHistory
+}: ClientDetailViewProps) {
+  const [activeTab, setActiveTab] = useQueryState("tab", {
+    defaultValue: initialTab,
+    shallow: false, // 🎯 Essential: triggers server re-render when tab changes
+  })
   const [openAddPackage, setOpenAddPackage] = useState(false)
-
-  // Lazy loading state for packages tab
-  const [packages, setPackages] = useState<any[] | null>(null)
-  const [loadingPackages, setLoadingPackages] = useState(false)
-
-  // Lazy loading state for history tab
-  const [historyData, setHistoryData] = useState<{
-    packages: any[]
-    payments: any[]
-    sessions: any[]
-  } | null>(null)
-  const [loadingHistory, setLoadingHistory] = useState(false)
-
-  // Fetch packages when tab is activated
-  useEffect(() => {
-    if (activeTab === "packages" && packages === null && !loadingPackages) {
-      setLoadingPackages(true)
-      fetch(`/api/clients/${client.id}/packages`)
-        .then(res => res.json())
-        .then(data => {
-          setPackages(data)
-          setLoadingPackages(false)
-        })
-        .catch(err => {
-          console.error("Error loading packages:", err)
-          setLoadingPackages(false)
-        })
-    }
-  }, [activeTab, packages, loadingPackages, client.id])
-
-  // Fetch history data when tab is activated
-  useEffect(() => {
-    if (activeTab === "history" && historyData === null && !loadingHistory) {
-      setLoadingHistory(true)
-      Promise.all([
-        fetch(`/api/clients/${client.id}/packages`).then(res => res.json()),
-        fetch(`/api/clients/${client.id}/payments`).then(res => res.json()),
-        fetch(`/api/clients/${client.id}/sessions`).then(res => res.json()),
-      ])
-        .then(([packages, payments, sessions]) => {
-          setHistoryData({ packages, payments, sessions })
-          setLoadingHistory(false)
-        })
-        .catch(err => {
-          console.error("Error loading history:", err)
-          setLoadingHistory(false)
-        })
-    }
-  }, [activeTab, historyData, loadingHistory, client.id])
 
   return (
     <div className="flex flex-col h-full">
@@ -151,7 +118,7 @@ export function ClientDetailView({ client }: ClientDetailViewProps) {
               </div>
             </TabsContent>
 
-            {/* TAB 2: Paquetes - Lazy loaded */}
+            {/* TAB 2: Paquetes - Server-side Lazy loaded */}
             <TabsContent value="packages" className="space-y-6">
               <div className="flex gap-6 md:flex-row flex-col justify-between">
                 <div>
@@ -164,11 +131,11 @@ export function ClientDetailView({ client }: ClientDetailViewProps) {
                 </Button>
               </div>
 
-              {loadingPackages ? (
+              {initialPackages ? (
+                <PackagesList clientId={client.id} packages={initialPackages} />
+              ) : (
                 <PackagesSkeleton />
-              ) : packages ? (
-                <PackagesList clientId={client.id} packages={packages} />
-              ) : null}
+              )}
 
               <CreatePackageDialog
                 clientId={client.id}
@@ -177,18 +144,18 @@ export function ClientDetailView({ client }: ClientDetailViewProps) {
               />
             </TabsContent>
 
-            {/* TAB 3: Historial - Lazy loaded */}
+            {/* TAB 3: Historial - Server-side Lazy loaded */}
             <TabsContent value="history" className="space-y-6">
-              {loadingHistory ? (
-                <HistorySkeleton />
-              ) : historyData ? (
+              {initialHistory ? (
                 <ClientHistory
                   clientId={client.id}
-                  packages={historyData.packages}
-                  payments={historyData.payments}
-                  sessions={historyData.sessions}
+                  packages={initialHistory.packages}
+                  payments={initialHistory.payments}
+                  sessions={initialHistory.sessions}
                 />
-              ) : null}
+              ) : (
+                <HistorySkeleton />
+              )}
             </TabsContent>
           </Tabs>
         </div>

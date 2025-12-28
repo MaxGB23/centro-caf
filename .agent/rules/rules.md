@@ -270,3 +270,36 @@ Se permite que **UNA** query responda varias preguntas si:
 
 **Nunca traer datos para UI que el usuario aún no puede ver.**
 
+## 18. Search, Filters & URL State (NUQS)
+
+- El estado de búsqueda y filtros debe vivir en la URL
+- Preferir NUQS para manejar query params
+- Evitar estado local para filtros persistentes
+
+❌ Prohibido:
+- Fetch en cada keypress
+- Estado de filtros solo en useState
+- Filtros no shareables
+
+✅ Obligatorio:
+- Fetch solo en:
+  - submit
+  - debounce controlado
+  - cambio explícito de URL param
+
+Beneficios:
+- Menos requests
+- Cache por URL
+- Navegación consistente
+- Mejor UX
+
+🧠 Regla de Oro de NUQS
+
+NUQS mueve estado, no datos.
+Si mueve datos → está mal usado.
+
+Data que depende de searchParams
+NO debe cachearse.
+
+La URL es el contrato.
+El server debe responder siempre con data fresca.
