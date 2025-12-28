@@ -49,7 +49,7 @@ export function SearchFilter({ table }: SearchFilterProps) {
         setSearch(localSearch || null)
         setPage(1) // Reset to page 1 on search
       }
-    }, 500)
+    }, 650)
     return () => clearTimeout(timer)
   }, [localSearch, search, setSearch, setPage])
 
