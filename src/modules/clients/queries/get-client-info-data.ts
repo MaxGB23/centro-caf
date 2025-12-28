@@ -21,99 +21,93 @@ import {
  * - Complete sessions list (only what's needed for active package summary)
  * - Complete payments list (only what's needed for debt calculation)
  */
-import { unstable_cache } from "next/cache";
-
 export const getClientInfoData = async (clientId: string) => {
-  return unstable_cache(
-    async () => {
-      const [client, debtAggregates] = await Promise.all([
-        // Query 1: Client data + Active/Most Recent Package
-        // We only fetch the most recent package to show in the summary.
-        // We do NOT fetch all historical packages/sessions here.
-        prisma.client.findUnique({
-          where: { id: clientId },
+  const [client, debtAggregates] = await Promise.all([
+    // Query 1: Client data + Active/Most Recent Package
+    // We only fetch the most recent package to show in the summary.
+    // We do NOT fetch all historical packages/sessions here.
+    prisma.client.findUnique({
+      where: { id: clientId },
+      include: {
+        packages: {
           include: {
-            packages: {
-              include: {
-                sessions: true,
-                payments: {
-                  select: {
-                    amount: true,
-                  },
-                },
+            sessions: {
+              select: {
+                status: true,
               },
-              orderBy: {
-                startDate: "desc",
+            },
+            payments: {
+              select: {
+                amount: true,
               },
-              take: 1, // Only get the most recent/active package
             },
           },
-        }),
+          orderBy: {
+            startDate: "desc",
+          },
+        },
+      },
+    }),
 
-        // Query 2 & 3: Consolidated Debt Aggregates
-        // We need the total debt across ALL packages, but we don't need the package objects.
-        // We fetch global matching sums.
-        Promise.all([
-          prisma.clientPackage.aggregate({
-            where: { clientId },
-            _sum: { totalPrice: true },
-          }),
-          prisma.payment.aggregate({
-            where: { clientPackage: { clientId } },
-            _sum: { amount: true },
-          }),
-        ]),
-      ]);
+    // Query 2 & 3: Consolidated Debt Aggregates
+    // We need the total debt across ALL packages, but we don't need the package objects.
+    // We fetch global matching sums.
+    Promise.all([
+      prisma.clientPackage.aggregate({
+        where: { clientId },
+        _sum: { totalPrice: true },
+      }),
+      prisma.payment.aggregate({
+        where: { clientPackage: { clientId } },
+        _sum: { amount: true },
+      }),
+    ]),
+  ]);
 
-      if (!client) return null;
+  if (!client) return null;
 
-      const [totalPriceAgg, totalPaidAgg] = debtAggregates;
-      const totalGlobalPrice = totalPriceAgg._sum.totalPrice ?? 0;
-      const totalGlobalPaid = totalPaidAgg._sum.amount ?? 0;
-      const totalDebt = totalGlobalPrice - totalGlobalPaid;
+  const [totalPriceAgg, totalPaidAgg] = debtAggregates;
+  const totalGlobalPrice = totalPriceAgg._sum.totalPrice ?? 0;
+  const totalGlobalPaid = totalPaidAgg._sum.amount ?? 0;
+  const totalDebt = totalGlobalPrice - totalGlobalPaid;
 
-      // The "active" package is simply the first one returned because we ordered by desc and took 1
-      const activePackage = client.packages[0] || null;
+  // The "active" package is determined by business logic: 
+  // prioritized "Activo" status, otherwise most recent.
+  const activePackage = selectActivePackage(client.packages);
 
-      const totalSessions = activePackage
-        ? getPackageSessionsTotal(activePackage.packageType)
-        : 0;
+  const totalSessions = activePackage
+    ? getPackageSessionsTotal(activePackage.packageType)
+    : 0;
 
-      const completedSessions = activePackage
-        ? calculateSessionsCompleted(activePackage.sessions)
-        : 0;
+  const completedSessions = activePackage
+    ? calculateSessionsCompleted(activePackage.sessions)
+    : 0;
 
-      // Debt for active/current package
-      const activePackageDebt = activePackage
-        ? calculatePackageDebt(activePackage.totalPrice, activePackage.payments)
-        : 0;
+  // Debt for active/current package
+  const activePackageDebt = activePackage
+    ? calculatePackageDebt(activePackage.totalPrice, activePackage.payments)
+    : 0;
 
-      return {
-        id: client.id,
-        name: client.name,
-        age: client.age,
-        email: client.email,
-        phone: client.phone,
-        patologia: client.pathology,
-        notes: client.notes,
-        status: client.status,
+  return {
+    id: client.id,
+    name: client.name,
+    age: client.age,
+    email: client.email,
+    phone: client.phone,
+    patologia: client.pathology,
+    notes: client.notes,
+    status: client.status,
 
-        totalDebt: totalDebt,
+    totalDebt: totalDebt,
 
-        activePackage: activePackage
-          ? {
-              id: activePackage.id,
-              type: activePackage.packageType,
-              sessionsRemaining: totalSessions - completedSessions,
-              sessionsTotal: totalSessions,
-              currentDebt: activePackageDebt,
-            }
-          : null,
-      };
-    },
-    ["client-info", clientId],
-    {
-      tags: [`client-${clientId}`, `client-info-${clientId}`],
-    }
-  )();
+    activePackage: activePackage
+      ? {
+          id: activePackage.id,
+          type: activePackage.packageType,
+          sessionsRemaining: totalSessions - completedSessions,
+          sessionsTotal: totalSessions,
+          currentDebt: activePackageDebt,
+        }
+      : null,
+  };
 };

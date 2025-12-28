@@ -6,7 +6,17 @@ import { redirect } from "next/navigation";
 import { getDashboardClientsBase } from "@/modules/clients/queries/get-dashboard-clients-base";
 import { getDashboardStats } from "@/modules/clients/queries/get-dashboard-data";
 
-export default async function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+
+  const params = await searchParams;
+  const search = typeof params.search === "string" ? params.search : undefined;
+  const status = typeof params.status === "string" ? params.status : undefined;
+  const page = typeof params.page === "string" ? parseInt(params.page) : 1;
+  const pageSize = typeof params.pageSize === "string" ? parseInt(params.pageSize) : 6;
 
   const session = await auth.api.getSession({
     headers: await headers(),
@@ -16,20 +26,27 @@ export default async function Page() {
     redirect("/login");
   }
 
-  const [data, stats] = await Promise.all([
-    getDashboardClientsBase(),
+  const [clientsData, stats] = await Promise.all([
+    getDashboardClientsBase({ page, pageSize, search, status }),
     getDashboardStats(),
   ]);
+  console.log('DASHBOARD PAGE RENDER', Date.now())
+  console.log("clientsData", clientsData);
+  console.log("stats", stats);
 
   return (
     <div className="flex flex-1 flex-col">
       <div className="@container/main flex flex-1 flex-col gap-2">
         <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-          <SectionCards data={data} stats={stats} />
+          <SectionCards stats={stats} />
           {/* <div className="px-4 lg:px-6">
                 <ChartAreaInteractive />
               </div> */}
-          <DataTable data={data} />
+          <DataTable
+            data={clientsData.data}
+            pageCount={clientsData.pageCount}
+            totalCount={clientsData.totalCount}
+          />
         </div>
       </div>
     </div>

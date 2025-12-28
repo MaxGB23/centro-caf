@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import prisma from "@/core/db/prisma";
 import { z } from "zod";
 
@@ -43,8 +43,6 @@ export async function createPackage(data: z.infer<typeof createPackageSchema>) {
 
     revalidatePath(`/dashboard/cliente/${result.data.clientId}`);
     revalidatePath(`/dashboard`);
-    revalidateTag(`client-${result.data.clientId}`);
-    revalidateTag("dashboard-clients");
     return { success: true, package: newPackage };
   } catch (error) {
     console.error("Error creating package:", error);

@@ -6,4 +6,4 @@ export const packageMap: Record<string, string> = {
   S20: "20 Sesiones",
 }
 
-export const PAGE_SIZES = [10, 20, 30, 40, 50]
+export const PAGE_SIZES = [6, 10, 15, 20]

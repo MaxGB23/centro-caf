@@ -22,17 +22,42 @@ import {
  * - All sessions (only pending ones for next session)
  * - Payments from non-active packages
  */
-import { unstable_cache } from "next/cache";
+interface GetDashboardClientsOptions {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  status?: string;
+}
 
-export const getDashboardClientsBase = unstable_cache(
-  async () => {
-    const clients = await prisma.client.findMany({
+export const getDashboardClientsBase = async (
+  options: GetDashboardClientsOptions = {}
+) => {
+  const { page = 1, pageSize = 5, search, status } = options;
+
+  const where: any = {};
+
+  if (search) {
+    where.name = { contains: search, mode: "insensitive" };
+  }
+
+  if (status && status !== "all") {
+    where.status = status;
+  }
+
+  // Calculate pagination
+  const skip = (page - 1) * pageSize;
+
+  const [totalCount, clients] = await Promise.all([
+    prisma.client.count({ where }),
+    prisma.client.findMany({
+      where,
       include: {
         packages: {
           where: {
             OR: [
               { status: "Activo" },
-              { status: "Adeudo" }
+              { status: "Adeudo" },
+              { status: "Pagado" }
             ]
           },
           include: {
@@ -56,62 +81,65 @@ export const getDashboardClientsBase = unstable_cache(
         },
       },
       orderBy: { createdAt: "desc" },
-    });
+      take: pageSize,
+      skip,
+    }),
+  ]);
 
-    return clients.map((client) => {
-      // Select active package using shared utility
-      const activePackage = selectActivePackage(client.packages);
+  const mappedClients = clients.map((client) => {
+    // Select active package using shared utility
+    const activePackage = selectActivePackage(client.packages);
 
-      const sessionsUsed = activePackage
-        ? calculateSessionsCompleted(activePackage.sessions)
-        : 0;
+    /* const sessionsUsed = activePackage
+      ? calculateSessionsCompleted(activePackage.sessions)
+      : 0;
 
-      const totalSessions = activePackage
-        ? getPackageSessionsTotal(activePackage.packageType)
-        : 0;
-      
-      const paid = activePackage
-        ? calculateTotalPaid(activePackage.payments)
-        : 0;
+    const totalSessions = activePackage
+      ? getPackageSessionsTotal(activePackage.packageType)
+      : 0; */
+    
+    const paid = activePackage
+      ? calculateTotalPaid(activePackage.payments)
+      : 0;
 
-      const adeudo = activePackage ? activePackage.totalPrice - paid : 0;
+    const adeudo = activePackage ? activePackage.totalPrice - paid : 0;
 
-      const nextSession = activePackage?.sessions.find(
-        (s) => s.status === "Pendiente"
-      );
+    const nextSession = activePackage?.sessions.find(
+      (s) => s.status === "Pendiente"
+    );
 
-      // Calculate UI status based on business logic
-      let estatusPaqueteUI: "Activo" | "Terminado" | null = null;
-      
-      if (activePackage) {
-        if (activePackage.status === "Terminado") {
-          estatusPaqueteUI = "Terminado";
-        } else {
-          // Everything else is considered "Activo"
-          estatusPaqueteUI = "Activo";
-        }
+    // Calculate UI status based on business logic
+    let estatusPaqueteUI: "Activo" | "Terminado" | null = null;
+    
+    if (activePackage) {
+      if (activePackage.status === "Terminado") {
+        estatusPaqueteUI = "Terminado";
+      } else {
+        // Everything else is considered "Activo"
+        estatusPaqueteUI = "Activo";
       }
+    }
 
-      return {
-        id: client.id,
-        nombre: client.name,
-        edad: client.age,
-        patologia: client.pathology,
-        paqueteActivo: activePackage?.packageType ?? null,
-        sesiones: formatSessionsString(
-          activePackage?.packageType ?? "",
-          activePackage?.sessions ?? []
-        ),
-        estatusCliente: client.status,
-        estatusPaquete: estatusPaqueteUI,
-        adeudo,
-        siguienteSesion: nextSession?.sessionDate ?? null,
-      };
-    });
-  },
-  ["dashboard-clients"],
-  {
-    tags: ["dashboard-clients"],
-    revalidate: 60, // 1 minute
-  }
-);
+    return {
+      id: client.id,
+      nombre: client.name,
+      edad: client.age,
+      patologia: client.pathology,
+      paqueteActivo: activePackage?.packageType ?? null,
+      sesiones: formatSessionsString(
+        activePackage?.packageType ?? "",
+        activePackage?.sessions ?? []
+      ),
+      estatusCliente: client.status,
+      estatusPaquete: estatusPaqueteUI,
+      adeudo,
+      siguienteSesion: nextSession?.sessionDate ?? null,
+    };
+  });
+
+  return {
+    data: mappedClients,
+    totalCount,
+    pageCount: Math.ceil(totalCount / pageSize),
+  };
+};

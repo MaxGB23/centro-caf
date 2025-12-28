@@ -11,7 +11,6 @@ import {
 } from "@/core/ui/card"
 
 interface SectionCardsProps {
-  data: any[]
   stats: {
     activeClients: number
     totalClients: number
@@ -20,7 +19,7 @@ interface SectionCardsProps {
   }
 }
 
-export function SectionCards({ data, stats }: SectionCardsProps) {
+export function SectionCards({ stats }: SectionCardsProps) {
   const formattedEarnings = new Intl.NumberFormat("es-MX", {
     style: "currency",
     currency: "MXN",
