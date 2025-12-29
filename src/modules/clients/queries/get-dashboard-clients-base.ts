@@ -74,6 +74,13 @@ export const getDashboardClientsBase = async (
               select: {
                 amount: true,
               }
+            },
+            _count: {
+              select: {
+                sessions: {
+                  where: { status: "Asistida" }
+                }
+              }
             }
           },
           orderBy: { startDate: "desc" },
@@ -126,10 +133,9 @@ export const getDashboardClientsBase = async (
       edad: client.age,
       patologia: client.pathology,
       paqueteActivo: activePackage?.packageType ?? null,
-      sesiones: formatSessionsString(
-        activePackage?.packageType ?? "",
-        activePackage?.sessions ?? []
-      ),
+      sesiones: activePackage 
+        ? `${activePackage._count.sessions} / ${getPackageSessionsTotal(activePackage.packageType)}`
+        : "0 / 0",
       estatusCliente: client.status,
       estatusPaquete: estatusPaqueteUI,
       adeudo,
