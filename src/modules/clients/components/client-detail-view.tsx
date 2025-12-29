@@ -18,6 +18,7 @@ import { Badge } from "@/core/ui/badge"
 import { formatCurrency } from "@/shared/utils/format"
 import Link from "next/link"
 import { Skeleton } from "@/core/ui/skeleton"
+import { useRouter } from "next/navigation"
 
 interface ClientDetailViewProps {
   client: {
@@ -73,6 +74,15 @@ export function ClientDetailView({
     shallow: false, // 🎯 Essential: triggers server re-render when tab changes
   })
 
+  const router = useRouter();
+  const handleBack = () => {
+    if (window.history.length > 2) {
+      router.back();
+    } else {
+      router.push("/dashboard");
+    }
+  };
+
   const setActiveTab = (newTab: string) => setQueryParams({ tab: newTab as any });
   const [openAddPackage, setOpenAddPackage] = useState(false)
 
@@ -82,10 +92,13 @@ export function ClientDetailView({
 
         <div className="px-2 space-y-6 xl:px-12">
           <div className="flex items-center">
-            <Link href="/dashboard" className="flex items-center gap-2 text-sm text-muted-foreground font-semibold hover:text-blue-500 dark:hover:text-blue-300">
+            <Button
+              variant="ghost"
+              onClick={handleBack}
+              className="flex items-center gap-2 text-sm text-muted-foreground font-semibold hover:bg-transparent! hover:text-blue-500 dark:hover:text-blue-300">
               <ArrowLeft className="size-3" />
-              <span className="">Volver a clientes</span>
-            </Link>
+              <span>Volver a clientes</span>
+            </Button>
           </div>
 
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
