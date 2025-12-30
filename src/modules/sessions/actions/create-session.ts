@@ -49,7 +49,7 @@ export async function createSession(data: z.infer<typeof createSessionSchema>) {
     // Validar que no se exceda el límite de sesiones
     if (currentSessionsCount >= maxSessions) {
       return { 
-        error: `No se pueden agregar más sesiones. El paquete ${clientPackage.packageType} permite un máximo de ${maxSessions} sesión(es).` 
+        error: `No se pueden agregar más sesiones. El paquete permite un máximo de ${maxSessions}.` 
       };
     }
 
@@ -63,7 +63,7 @@ export async function createSession(data: z.infer<typeof createSessionSchema>) {
     });
 
     revalidatePath(`/dashboard/cliente/${clientPackage.clientId}`);
-    revalidatePath("/dashboard");
+    // revalidatePath("/dashboard");
 
     return { success: true, session };
   } catch (error) {

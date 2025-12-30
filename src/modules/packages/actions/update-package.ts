@@ -46,7 +46,7 @@ export async function updatePackage(data: z.infer<typeof updatePackageSchema>) {
     });
 
     revalidatePath(`/dashboard/cliente/${clientId}`);
-    revalidatePath("/dashboard");
+    // revalidatePath("/dashboard");
 
     return { success: true, package: updatedPackage };
   } catch (error) {
