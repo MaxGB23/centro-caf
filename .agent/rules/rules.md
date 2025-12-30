@@ -11,9 +11,9 @@ El agente debe **cumplirlas siempre** al crear, modificar o sugerir código.
 - **NO modificar UI si el usuario no lo especifica**
 - El foco es **refactor, arquitectura y performance**
 
-Objetivo principal:
-👉 **Minimizar requests a DB y PaaS**
-👉 **Optimizar para free tiers**
+## Objetivo Principal
+👉 **Minimizar requests a DB y PaaS**  
+👉 **Optimizar para free tiers**  
 👉 **Preparar el código para React Server Components y cache futuro**
 
 ---
@@ -31,8 +31,8 @@ Las dependencias solo pueden ir **de afuera hacia adentro**.
 Nunca al revés.
 
 Si una dependencia viola esta regla:
-→ **refactorizar**
-→ **extraer a `shared` o `core`**
+→ **refactorizar**  
+→ **extraer a `shared` o `core`**  
 → **invertir la dependencia**
 
 ---
@@ -49,6 +49,9 @@ Ejemplos de preguntas válidas:
 - ¿Orquesta lógica?
 
 ❌ Un archivo **NO** debe responder 3–4 de estas a la vez.
+
+⚠️ Atomizar lógica **NO implica** atomizar requests.
+La atomización nunca debe aumentar llamadas a DB.
 
 ---
 
@@ -67,7 +70,7 @@ El refactor debe separar el archivo **por intención**, no por tipo técnico.
 
 ---
 
-## 4. Guías de Tamaño (No dogmáticas, pero fuertes)
+## 4. Guías de Tamaño (No dogmáticas)
 
 Estas métricas son **indicadores de alerta**, no dogmas.
 
@@ -83,7 +86,7 @@ Estas métricas son **indicadores de alerta**, no dogmas.
 
 ⚠️ Si se supera el límite:
 → evaluar atomización  
-→ justificar explícitamente si **NO** se divide  
+→ justificar explícitamente si **NO** se divide
 
 ---
 
@@ -101,125 +104,154 @@ Estas métricas son **indicadores de alerta**, no dogmas.
 
 ---
 
-## 6. Reglas de Fetching y Queries
+## 6. DRY (No Dogmático)
 
-### Principio
-Las queries deben traer **solo los datos necesarios**.
+DRY aplica a:
+- Reglas de negocio
+- Validaciones
+- Queries
+- Contratos de datos
 
-❌ **Anti-pattern (prohibido):**
-```ts
-getClientDetail()
-// Retorna todo el objeto cliente con relaciones profundas
-```
+DRY **NO** aplica a:
+- UI simple
+- Helpers triviales
+- Código experimental
+- Casos donde la abstracción reduce legibilidad
 
-✅ **Buen patrón (obligatorio):**
-```ts
-getClientBase()
-getClientPackages()
-getClientPayments()
-```
-
-**Beneficios de las queries pequeñas:**
-- Más fáciles de paginar.
-- Más fáciles de cachear.
-- Más fáciles de testear.
+❗ Repetir código corto es aceptable.  
+❌ Repetir conocimiento no lo es.
 
 ---
 
-## 7. Estado y Data Flow
+## 7. Types & Domain Contracts
+
+Los types representan **contratos**, no decoración.
+
+### Cuándo extraer un type
+- Se usa en **más de un archivo**.
+- Representa **dominio** (entidades, estados, params, inputs).
+- Se comparte entre server / client, queries / UI, validación / consumo.
+
+### Cuándo NO extraer un type
+- Props locales de un componente.
+- Types usados en un solo archivo.
+- Types acoplados a una implementación específica.
+
+### Organización
+- Preferir **co-location** (junto al dominio).
+- Evitar carpetas `/types` genéricas sin intención clara.
+- Un archivo de types representa **un concepto**, no muchos.
+
+Cuando un type puede inferirse desde Zod, **Zod es la fuente de verdad**.
+
+---
+
+## 8. Validación de Inputs (Server First)
+
+Todo input que:
+- Venga de la URL
+- Venga del usuario
+- Afecte queries o fetching
+
+**DEBE** validarse en el server antes de llegar a DB o lógica de negocio.
+
+### Reglas
+- Usar **Zod** como única fuente de verdad.
+- Validar antes de cualquier query o mutación.
+- En caso de input inválido:
+  - fallback a defaults seguros **o**
+  - error controlado (nunca crash).
+
+### Logging
+- Errores de validación:
+  - ✅ Solo en `development`
+  - ❌ Nunca en producción
+
+---
+
+## 9. Estado y Data Flow
 
 - Evitar `initialData` enormes.
-- Preferir múltiples queries específicas.
-- Usar **Zustand** solo si es estrictamente necesario para evitar *prop drilling*.
+- Preferir queries específicas.
+- Usar Zustand solo si evita *prop drilling* real.
 - Evitar estados globales innecesarios.
 
 ---
 
-## 8. Estado en URL y Escalabilidad
+## 10. Estado en URL y Escalabilidad
 
 - Preferir estado en URL (query strings).
-- Usar **nuqs** si es necesario.
-- Compatible con **React Server Components**.
-- Facilita la paginación, deep-linking y compartir navegación.
+- Usar **nuqs** solo para sincronización en cliente.
+- Compatible con React Server Components.
+
+❗ NUQS mueve estado, no datos.
+La validación real de searchParams **DEBE** hacerse con Zod en el server.
+
+❌ Prohibido:
+- Fetch en cada keypress
 
 ---
 
-## 9. Regla Final del Agente
+## 11. Server / Client Boundaries
 
-Si el agente detecta:
-- Violaciones arquitectónicas.
-- Archivos demasiado grandes.
-- Queries excesivas.
+- Fetching y validación:
+  - ✅ En Server Components o utilities de server.
+  - ❌ Nunca en Client Components.
 
-**DEBE proponer un refactor antes de agregar nueva funcionalidad.**
+- Client Components:
+  - Consumen datos ya validados.
+  - Manejan solo UI y estado local.
 
 ---
 
-## 10. Fetching Boundaries
+## 12. Fetching Boundaries
 
 Una query solo puede traer datos necesarios para renderizar la UI visible en el momento del request.
 
-- ❌ **Prohibido:**
-  - Fetching para tabs no visibles.
-  - Fetching para modales cerrados.
-  - Fetching para posibles interacciones futuras.
-  - Fetching "por si acaso".
+❌ **Prohibido**:
+- Fetching para tabs no visibles.
+- Fetching para modales cerrados.
+- Fetching para posibles interacciones futuras.
+- Fetching "por si acaso".
 
-- ✅ **Obligatorio:**
-  - Cada tab, ruta o sección debe ser responsable de su propio fetching.
-  - El `page root` solo puede traer data compartida y visible inicialmente.
+✅ **Obligatorio**:
+- Cada tab o sección maneja su propio fetching.
+- El page root solo trae data visible inicialmente.
+
   - **Excepción:** Si una tab es visible por defecto, su data se considera visible inicialmente y puede ser fetcheada en el `page root`.
 
 ---
 
-## 11. Paginación
+## 13. Paginación
 
 La paginación debe ser **REAL**.
 
-- ❌ **Prohibido:**
-  - Traer todos los registros y paginar en memoria.
-  - Traer relaciones completas en queries paginadas.
-  - `includes` profundos en queries paginadas.
+❌ Prohibido:
+- Traer todos los registros y paginar en memoria.
+- Traer relaciones completas en queries paginadas.
+- `includes` profundos en queries paginadas.
 
-- ✅ **Obligatorio:**
+✅ Obligatorio:
   - `limit` / `offset` o `cursor` en la query.
   - Traer solo la página solicitada.
   - Queries pequeñas y específicas (Metadata de paginación como `counts`, `totalPages`, `hasNextPage` **NO** es overfetching).
 
 ---
 
-## 12. Lazy Fetching
+## 14. Query Contracts
 
-La data que no es visible inicialmente:
-- ❌ **NO** debe ser fetcheada en el `page root`.
-- ✅ **DEBE** ser fetcheada de forma diferida.
-
-**Ejemplos:**
-- Tabs secundarias.
-- Acordeones cerrados.
-- Modales cerrados.
-- Tooltips.
-
----
-
-## 13. Query Contracts
-
-Cada query debe declarar claramente:
+Cada query debe declarar:
 - Qué datos trae.
 - Para qué intención existe.
 - Qué **NO** trae.
 
-**Ejemplo (`getClientPackagesBase`):**
-- **Trae:** paquetes base paginados.
-- **NO trae:** sessions, payments.
-
 Si una query necesita más datos:
 - Crear una nueva query.
-- **NO** extender la existente.
+- ❌ NO extender la existente.
 
 ---
 
-## 14. Overfetching
+## 15. Overfetching
 
 El overfetching es una violación arquitectónica crítica.
 
@@ -228,34 +260,28 @@ Si una query:
 - Trae relaciones no visibles.
 - Trae datos no paginados.
 
-**El agente DEBE:**
-- Proponer refactor.
-- **NO** agregar funcionalidad nueva.
+El agente **DEBE** proponer refactor antes de agregar funcionalidad.
 
 ---
 
-## 15. Cache Readiness
+## 16. Cache Readiness
 
-Las queries deben ser diseñadas para ser cacheables:
-- Inputs explícitos (IDs, pagination params).
+Diseñar queries para ser cacheables:
+- Inputs explícitos.
 - Sin efectos colaterales.
-- Sin dependencia implícita de estado global.
-- Data estable y pequeña.
+- Data pequeña y estable.
 
-❌ **No implementar cache components hasta que:**
-- Las queries estén atomizadas.
-- Los boundaries de fetching estén claros.
+❌ No implementar cache hasta que los boundaries estén claros.
 
 ---
 
-## 16. Request Cohesion (Optimización Free Tier)
+## 17. Request Cohesion (Free Tier Optimization)
 
 La atomización lógica **NO** implica atomización de requests.
 
-### Principio
-Se permite que **UNA** query responda varias preguntas si:
-- Pertenecen a la misma vista.
-- Se renderizan simultáneamente.
+Se permite una sola query si:
+- Los datos pertenecen a la misma vista.
+- Se renderizan juntos.
 - No rompen los fetching boundaries.
 - No introducen overfetching.
 
@@ -266,40 +292,18 @@ Se permite que **UNA** query responda varias preguntas si:
 
 ---
 
-## 17. Regla de Oro
+## 18. Regla de Oro
 
 **Nunca traer datos para UI que el usuario aún no puede ver.**
 
-## 18. Search, Filters & URL State (NUQS)
+---
 
-- El estado de búsqueda y filtros debe vivir en la URL
-- Preferir NUQS para manejar query params
-- Evitar estado local para filtros persistentes
+## 19. Regla Final del Agente
 
-❌ Prohibido:
-- Fetch en cada keypress
-- Estado de filtros solo en useState
-- Filtros no shareables
+Si el agente detecta:
+- Violaciones arquitectónicas
+- Overfetching
+- Queries innecesarias
 
-✅ Obligatorio:
-- Fetch solo en:
-  - submit
-  - debounce controlado
-  - cambio explícito de URL param
+**DEBE proponer refactor antes de agregar nueva funcionalidad.**
 
-Beneficios:
-- Menos requests
-- Cache por URL
-- Navegación consistente
-- Mejor UX
-
-🧠 Regla de Oro de NUQS
-
-NUQS mueve estado, no datos.
-Si mueve datos → está mal usado.
-
-Data que depende de searchParams
-NO debe cachearse.
-
-La URL es el contrato.
-El server debe responder siempre con data fresca.

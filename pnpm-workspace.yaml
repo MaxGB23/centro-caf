@@ -2,3 +2,5 @@ ignoredBuiltDependencies:
   - '@prisma/engines'
   - esbuild
   - prisma
+
+minimumReleaseAge: 1440
