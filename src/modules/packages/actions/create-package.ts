@@ -42,7 +42,7 @@ export async function createPackage(data: z.infer<typeof createPackageSchema>) {
     });
 
     revalidatePath(`/dashboard/cliente/${result.data.clientId}`);
-    revalidatePath(`/dashboard`);
+    // revalidatePath(`/dashboard`);
     return { success: true, package: newPackage };
   } catch (error) {
     console.error("Error creating package:", error);

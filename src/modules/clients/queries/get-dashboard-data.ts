@@ -85,7 +85,7 @@ export const getDashboardStats = async () => {
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const todayStart = new Date(now.setHours(0, 0, 0, 0));
   const todayEnd = new Date(now.setHours(23, 59, 59, 999));
-
+  // console.log("start",startOfMonth, "today", todayStart, "end", todayEnd, "now", now);
   const [clientCounts, monthlyEarnings, todaySessions] = await Promise.all([
     // Consolidated client counts: 1 query instead of 2
     prisma.client.groupBy({

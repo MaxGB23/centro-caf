@@ -39,8 +39,8 @@ export async function updateClient(data: z.infer<typeof updateClientSchema>) {
     });
 
     revalidatePath(`/dashboard/cliente/${id}`);
-    revalidatePath("/dashboard");
-    
+    // revalidatePath("/dashboard");
+
     return { success: true, client };
   } catch (error) {
     console.error("Error updating client:", error);
