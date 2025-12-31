@@ -17,9 +17,9 @@ import { passwordSchema } from "@/core/validation"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { authClient } from "@/core/auth/auth-client";
-import { toast } from "sonner"
 import { LoadingButton } from "@/shared/components/ui/loading-button"
-import { erroresES } from "@/core/auth/auth-errors";
+import { mapAuthError } from "@/core/auth/auth-errors";
+import { authToasts } from "@/core/auth/auth-toasts";
 
 
 const signUpSchema = z
@@ -54,17 +54,22 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
 
   async function onSubmit(values: SignUpValues) {
     setError(null);
+    const toastId = authToasts.loading("Registrando usuario...");
 
     const { error } = await authClient.signUp.email({
       email: values.email,
       password: values.password,
       name: values.name,
     });
+
+    authToasts.dismiss(toastId);
+
     if (error?.code) {
-      toast.error("Por favor intenta de nuevo.");
-      setError(erroresES[error.code] || "Por favor intenta de nuevo.");
+      const message = mapAuthError(error.code);
+      setError(message);
+      authToasts.error(message);
     } else {
-      toast.success("Usuario registrado con éxito!");
+      authToasts.success("Usuario registrado con éxito!");
       router.push("/dashboard");
     }
   }

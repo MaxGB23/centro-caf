@@ -11,9 +11,9 @@ import { Controller, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useState } from "react"
-import { toast } from "sonner"
 import { LoadingButton } from "@/shared/components/ui/loading-button";
-import { erroresES } from "@/core/auth/auth-errors";
+import { mapAuthError } from "@/core/auth/auth-errors";
+import { authToasts } from "@/core/auth/auth-toasts";
 import Image from "next/image"
 
 const signInSchema = z.object({
@@ -47,7 +47,10 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
     setError(null);
     setLoading(true);
 
-    const toastId = toast.loading("Iniciando sesión")
+    const safeRedirect =
+      redirect?.startsWith("/") ? redirect : "/dashboard";
+
+    const toastId = authToasts.loading("Iniciando sesión")
 
     const { error } = await authClient.signIn.email({
       email,
@@ -56,14 +59,15 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
     });
 
     setLoading(false);
-    toast.dismiss(toastId)
+    authToasts.dismiss(toastId)
 
     if (error?.code) {
-      setError(erroresES[error.code] || "Por favor intenta de nuevo.");
-      toast.error("Por favor intenta de nuevo.")
+      const message = mapAuthError(error.code);
+      setError(message);
+      authToasts.error(message);
     } else {
-      toast.success("Bienvenido de nuevo!");
-      router.push(redirect ?? "/dashboard");
+      authToasts.success("Bienvenido de nuevo!");
+      router.push(safeRedirect);
     }
   }
 
@@ -111,6 +115,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
                       <FieldError className="pl-1" errors={[fieldState.error]} />
                     ) : (
                       <FieldDescription className="pl-1">
+
                       </FieldDescription>
                     )}
                   </Field>

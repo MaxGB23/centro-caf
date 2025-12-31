@@ -76,18 +76,23 @@ export type ClientDetailParams = z.infer<typeof clientDetailParamsSchema>;
 // ========================================
 
 /**
- * Validates dashboard search params with Zod
+ * Generic search params validator
  * 
- * Server-side validation to prevent invalid params from reaching DB queries.
- * Falls back to defaults on validation failure and logs errors in dev mode.
+ * Reusable helper that validates URL params with any Zod schema.
+ * Handles param conversion, validation, error logging, and fallback to defaults.
  * 
  * @param searchParams - Raw searchParams from Next.js page props
+ * @param schema - Zod schema to validate against
+ * @param schemaName - Name of schema for logging (e.g., 'dashboardParams')
  * @returns Validated and sanitized params with guaranteed defaults
  */
-export function validateDashboardParams(
-  searchParams: { [key: string]: string | string[] | undefined }
-): DashboardParams {
+function validateSearchParams<T extends z.ZodTypeAny>(
+  searchParams: { [key: string]: string | string[] | undefined },
+  schema: T,
+  schemaName: string
+): z.infer<T> {
   // Convert URLSearchParams-like object to plain object
+  // Handle array values by taking the first element
   const rawParams = Object.fromEntries(
     Object.entries(searchParams).map(([key, value]) => [
       key,
@@ -95,22 +100,48 @@ export function validateDashboardParams(
     ])
   );
 
-  const result = dashboardParamsSchema.safeParse(rawParams);
+  const result = schema.safeParse(rawParams);
 
   if (!result.success) {
-    // Log validation errors in development
+    // Log validation errors in development for debugging
     if (process.env.NODE_ENV === 'development') {
-      console.warn('[validateDashboardParams] Invalid params:', {
+      console.warn(`[validate${schemaName}] Invalid params:`, {
         raw: rawParams,
         errors: result.error.flatten(),
       });
     }
 
-    // Return defaults on validation failure
-    return dashboardParamsSchema.parse({});
+    // Return defaults on validation failure (safe fallback)
+    return schema.parse({});
   }
 
   return result.data;
+}
+
+/**
+ * Validates dashboard search params with Zod
+ * 
+ * Server-side validation to prevent invalid params from reaching DB queries.
+ * Falls back to defaults on validation failure and logs errors in dev mode.
+ * 
+ * @param searchParams - Raw searchParams from Next.js page props
+ * @returns Validated and sanitized params with guaranteed defaults
+ * 
+ * @example
+ * ```typescript
+ * const params = await searchParams;
+ * const { page, status } = validateDashboardParams(params);
+ * // page and status are guaranteed to be valid
+ * ```
+ */
+export function validateDashboardParams(
+  searchParams: { [key: string]: string | string[] | undefined }
+): DashboardParams {
+  return validateSearchParams(
+    searchParams,
+    dashboardParamsSchema,
+    'DashboardParams'
+  );
 }
 
 /**
@@ -121,34 +152,22 @@ export function validateDashboardParams(
  * 
  * @param searchParams - Raw searchParams from Next.js page props
  * @returns Validated and sanitized params with guaranteed defaults
+ * 
+ * @example
+ * ```typescript
+ * const params = await searchParams;
+ * const { tab } = validateClientDetailParams(params);
+ * // tab is guaranteed to be 'info' | 'packages' | 'history'
+ * ```
  */
 export function validateClientDetailParams(
   searchParams: { [key: string]: string | string[] | undefined }
 ): ClientDetailParams {
-  // Convert URLSearchParams-like object to plain object
-  const rawParams = Object.fromEntries(
-    Object.entries(searchParams).map(([key, value]) => [
-      key,
-      Array.isArray(value) ? value[0] : value,
-    ])
+  return validateSearchParams(
+    searchParams,
+    clientDetailParamsSchema,
+    'ClientDetailParams'
   );
-
-  const result = clientDetailParamsSchema.safeParse(rawParams);
-
-  if (!result.success) {
-    // Log validation errors in development
-    if (process.env.NODE_ENV === 'development') {
-      console.warn('[validateClientDetailParams] Invalid params:', {
-        raw: rawParams,
-        errors: result.error.flatten(),
-      });
-    }
-
-    // Return defaults on validation failure
-    return clientDetailParamsSchema.parse({});
-  }
-
-  return result.data;
 }
 
 // ========================================
