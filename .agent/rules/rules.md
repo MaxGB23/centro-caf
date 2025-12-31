@@ -1,12 +1,16 @@
 ---
-trigger: always_on
+trigger: model_decision
+description: Apply when working on architecture, refactors, data fetching, server components, queries, performance-sensitive logic, or anything that could impact DB usage, scalability, or long-term maintainability. Skip for simple UI or copy changes.
 ---
 
 # Architectural & Refactor Rules
 
-Este documento define reglas **OBLIGATORIAS** de arquitectura, refactorización y fetching.
-El agente debe **cumplirlas siempre** al crear, modificar o sugerir código.
-
+Este documento define reglas OBLIGATORIAS cuando se trabaja en:
+- arquitectura
+- refactors
+- fetching
+- lógica server
+- performance o DB
 - **Usar siempre pnpm**
 - **NO modificar UI si el usuario no lo especifica**
 - El foco es **refactor, arquitectura y performance**
@@ -143,6 +147,30 @@ Los types representan **contratos**, no decoración.
 - Un archivo de types representa **un concepto**, no muchos.
 
 Cuando un type puede inferirse desde Zod, **Zod es la fuente de verdad**.
+
+### 7.1 Prohibición de `any` en Contratos de Datos
+
+❌ Está prohibido usar `any` en:
+- Props que cruzan Server → Client
+- Resultados de queries
+- Inputs/outputs de server actions
+- Estructuras que representen dominio (clientes, pagos, sesiones, etc.)
+
+Estos lugares representan **contratos**, no implementación interna.
+
+✅ Alternativas permitidas:
+- Types explícitos por intención (no modelos completos de DB)
+- `unknown` como solución temporal (requiere validación antes de uso)
+- Types inferidos desde Zod (`z.infer<typeof schema>`)
+
+⚠️ `any` solo es aceptable en:
+- Código experimental o temporal
+- Prototipos locales
+- Legacy claramente marcado para refactor
+
+📌 Regla de oro:
+Repetir tipos es aceptable.  
+Perder contratos de datos no lo es.
 
 ---
 

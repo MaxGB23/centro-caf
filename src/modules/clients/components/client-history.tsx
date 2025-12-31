@@ -42,7 +42,7 @@ export function ClientHistory({ clientId, packages, payments, sessions }: Client
         <div className="flex gap-4 items-center">
           <div>
             <Select value={historyFilterId} onValueChange={setHistoryFilterId}>
-              <SelectTrigger className="w-[280px]">
+              <SelectTrigger className="w-[280px] hover:bg-gray-50 dark:bg-neutral-800">
                 <SelectValue placeholder="Filtrar por paquete" />
               </SelectTrigger>
               <SelectContent>

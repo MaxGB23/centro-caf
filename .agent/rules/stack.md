@@ -1,5 +1,6 @@
 ---
-trigger: always_on
+trigger: model_decision
+description: Apply when choosing libraries, APIs, patterns, or implementations that depend on framework or dependency versions. Provides stack awareness to avoid incompatible or outdated solutions.
 ---
 
 ## Stack Context (Source of Truth)
