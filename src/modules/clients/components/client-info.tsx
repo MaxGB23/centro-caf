@@ -114,7 +114,7 @@ export function ClientInfo({ client }: ClientInfoProps) {
   }
 
   return (
-    <Card>
+    <Card className="h-full">
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
           <CardTitle>Datos del cliente</CardTitle>

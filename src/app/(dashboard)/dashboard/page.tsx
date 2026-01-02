@@ -30,18 +30,17 @@ export default async function Page({
     getDashboardClientsBase({ page, pageSize, search, status }),
     getDashboardStats(),
   ]);
+  console.log("Fecha y hora actual", new Date().toLocaleString());
+  console.log("Fecha y hora actual del paas", Date.now());
   // console.log('DASHBOARD PAGE RENDER', Date.now())
   // console.log("clientsData", clientsData);
-  // console.log("stats", stats);
+  // console.log("stats render", stats);
 
   return (
     <div className="flex flex-1 flex-col">
       <div className="@container/main flex flex-1 flex-col gap-2">
         <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
           <SectionCards stats={stats} />
-          {/* <div className="px-4 lg:px-6">
-                <ChartAreaInteractive />
-              </div> */}
           <DataTable
             data={clientsData.data}
             pageCount={clientsData.pageCount}

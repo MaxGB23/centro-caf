@@ -8,6 +8,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/cor
 import { Label } from "@/core/ui/label"
 
 import { CreatePackageDialog } from "@/modules/packages/components/create-package-dialog"
+import { CreatePaymentDialog } from "@/modules/payments/components/create-payment-dialog"
+import { CreateSessionDialog } from "@/modules/sessions/components/create-session-dialog"
 import { packageNames } from "@/shared/constants/packages"
 import { formatCurrency } from "@/shared/utils/format"
 
@@ -20,27 +22,56 @@ interface ClientSummaryProps {
       sessionsRemaining: number
       sessionsTotal: number
       currentDebt: number
+      nextSessionDate: Date | null
     } | null
   }
 }
 
 export function ClientSummary({ client }: ClientSummaryProps) {
   const [openAddPackage, setOpenAddPackage] = useState(false)
+  const [openAddPayment, setOpenAddPayment] = useState(false)
+  const [openAddSession, setOpenAddSession] = useState(false)
 
   return (
-    <div className="space-y-6">
-      <Card>
+    <div>
+      <Card className={client.activePackage ? "h-full" : ""}>
         <CardHeader>
-          <CardTitle>Resumen</CardTitle>
+          <CardTitle>Resumen del paquete</CardTitle>
           <CardDescription>Estado actual del cliente</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-7">
+        <CardContent className="space-y-6">
           {client.activePackage ? (
             <>
               <div>
                 <Label className="text-muted-foreground text-sm">Paquete actual</Label>
                 <p className="font-semibold text-lg mt-1">
                   {packageNames[client.activePackage.type] || client.activePackage.type}
+                </p>
+              </div>
+              <div>
+                <Label className="text-muted-foreground text-sm">Próxima sesión</Label>
+                <p className="font-semibold text-lg mt-1">
+                  {client.activePackage.nextSessionDate ? (() => {
+                    const sessionDate = new Date(client.activePackage.nextSessionDate);
+                    const now = new Date();
+                    const isOverdue = sessionDate < now;
+
+                    return (
+                      <span className={`capitalize ${isOverdue ? 'text-destructive' : 'text-blue-500 dark:text-blue-300'}`}>
+                        {sessionDate.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'short' })}
+                        <span className="font-normal text-base text-muted-foreground ml-2">
+                          ({sessionDate.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })})
+                        </span>
+                        {isOverdue && (
+                          <span className="block font-medium mt-1">
+                            No asistida
+                          </span>
+                        )}
+                      </span>
+                    );
+                  })() : (
+                    <span className="text-destructive text-base">Sin programar</span>
+                  )}
                 </p>
               </div>
               <div>
@@ -53,7 +84,7 @@ export function ClientSummary({ client }: ClientSummaryProps) {
               </div>
               <div>
                 <Label className="text-muted-foreground text-sm">Adeudo actual</Label>
-                <p className={`font-semibold text-lg mt-1 ${client.activePackage.currentDebt > 0 ? "text-destructive" : "text-green-600"}`}>
+                <p className={`font-semibold text-lg mt-1 ${client.activePackage.currentDebt > 0 ? "text-destructive" : "text-green-600 dark:text-green-400"}`}>
                   {formatCurrency(client.activePackage.currentDebt)}
                 </p>
               </div>
@@ -62,10 +93,24 @@ export function ClientSummary({ client }: ClientSummaryProps) {
             <div className="text-muted-foreground">No hay paquete activo</div>
           )}
 
-          <Button className="w-full" onClick={() => setOpenAddPackage(true)}>
-            <Plus className="h-4 w-4 mr-2" />
-            Agregar paquete
-          </Button>
+          <div className="space-y-4">
+            {client.activePackage && (
+              <div className="grid grid-cols-2 gap-2">
+                <Button variant="outline" className="w-full" onClick={() => setOpenAddPayment(true)}>
+                  <DollarSign className="h-4 w-4 mr-2" />
+                  Pago
+                </Button>
+                <Button variant="outline" className="w-full" onClick={() => setOpenAddSession(true)}>
+                  <CalendarCheck className="h-4 w-4 mr-2" />
+                  Sesión
+                </Button>
+              </div>
+            )}
+            <Button className="w-full" onClick={() => setOpenAddPackage(true)}>
+              <Plus className="h-4 w-4 mr-2" />
+              {client.activePackage ? "Paquete adicional" : "Nuevo paquete"}
+            </Button>
+          </div>
         </CardContent>
       </Card>
 
@@ -73,6 +118,18 @@ export function ClientSummary({ client }: ClientSummaryProps) {
         clientId={client.id}
         open={openAddPackage}
         onOpenChange={setOpenAddPackage}
+      />
+
+      <CreatePaymentDialog
+        packageId={client.activePackage?.id || null}
+        open={openAddPayment}
+        onOpenChange={setOpenAddPayment}
+      />
+
+      <CreateSessionDialog
+        packageId={client.activePackage?.id || null}
+        open={openAddSession}
+        onOpenChange={setOpenAddSession}
       />
     </div>
   )

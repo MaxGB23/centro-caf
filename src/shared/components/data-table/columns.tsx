@@ -158,7 +158,7 @@ export const columns: ColumnDef<Client>[] = [
       <div className={`${row.original.adeudo > 0
         ? "text-red-500 dark:text-destructive text-lg font-semibold"
         : row.original.adeudo < 0
-          ? "text-green-500 dark:text-emerald-400 text-lg font-semibold"
+          ? "text-blue-500 dark:text-blue-300 text-lg font-semibold"
           : "text-black dark:text-white"
         }`}
       >

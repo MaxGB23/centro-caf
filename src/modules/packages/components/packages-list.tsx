@@ -72,10 +72,11 @@ export function PackagesList({ clientId, packages }: PackagesListProps) {
             <TableRow key={pkg.id}>
               <TableCell className="font-medium p-6">{packageNames[pkg.type] || pkg.type}</TableCell>
               <TableCell>{formatCurrency(pkg.cost)}</TableCell>
-              <TableCell className="text-green-600 dark:text-green-400">
+              <TableCell className="text-green-600 dark:text-green-400 font-semibold">
                 {formatCurrency(pkg.paid)}
               </TableCell>
-              <TableCell className={pkg.debt > 0 ? "text-destructive" : ""}>
+              {/* add font medium */}
+              <TableCell className={pkg.debt > 0 ? "text-destructive font-medium" : "font-medium text-blue-500 dark:text-blue-300"}>
                 {formatCurrency(pkg.debt)}
               </TableCell>
               <TableCell>
@@ -163,7 +164,7 @@ export function PackagesList({ clientId, packages }: PackagesListProps) {
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
-                      className="text-red-600 focus:text-red-600"
+                      className="text-destructive"
                       onClick={() => {
                         setSelectedPackage(pkg)
                         setOpenDeletePackage(true)

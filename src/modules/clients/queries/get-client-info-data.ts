@@ -34,6 +34,7 @@ export const getClientInfoData = async (clientId: string) => {
             sessions: {
               select: {
                 status: true,
+                sessionDate: true,
               },
             },
             payments: {
@@ -83,6 +84,14 @@ export const getClientInfoData = async (clientId: string) => {
     ? calculateSessionsCompleted(activePackage.sessions)
     : 0;
 
+  // Next session: earliest pending session (matches DataTable logic)
+  // We don't filter by date here - the UI will show if it's overdue
+  const nextSession = activePackage
+    ? activePackage.sessions
+        .filter(s => s.status === "Pendiente" && s.sessionDate)
+        .sort((a, b) => (a.sessionDate?.getTime() ?? 0) - (b.sessionDate?.getTime() ?? 0))[0]
+    : null;
+
   // Debt for active/current package
   const activePackageDebt = activePackage
     ? calculatePackageDebt(activePackage.totalPrice, activePackage.payments)
@@ -107,6 +116,7 @@ export const getClientInfoData = async (clientId: string) => {
           sessionsRemaining: totalSessions - completedSessions,
           sessionsTotal: totalSessions,
           currentDebt: activePackageDebt,
+          nextSessionDate: nextSession?.sessionDate || null,
         }
       : null,
   };

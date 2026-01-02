@@ -172,6 +172,38 @@ Estos lugares representan **contratos**, no implementación interna.
 Repetir tipos es aceptable.  
 Perder contratos de datos no lo es.
 
+### 7.2 Prohibición de Modelos de Dominio Inline en Props
+
+❌ Está prohibido definir **estructuras de dominio complejas inline** en:
+- Props de componentes
+- Interfaces locales de vistas
+- Firmas de funciones que consumen datos del server
+
+Ejemplos prohibidos:
+- Objetos profundamente anidados definidos directamente en `Props`
+- Types que replican la forma de la DB dentro de componentes
+- Props que exponen relaciones completas (`client.packages.payments.sessions`)
+- Interfaces grandes que describen entidades completas dentro de la UI
+
+📌 Regla:
+Si un type representa **datos que vienen del server**,  
+👉 **NO** debe definirse inline en el componente.
+
+✅ En su lugar:
+- Extraer un type por **intención** (ej. `ClientDetail`, `ClientSummary`, `ClientHistory`)
+- Ubicarlo junto a la query o dominio correspondiente
+- Limitar el shape estrictamente a lo que la UI necesita
+
+⚠️ Excepciones permitidas:
+- Props puramente de UI
+- Objetos pequeños (1 nivel, 3–4 campos máximo)
+- Uso estrictamente local sin semántica de dominio
+
+🎯 Objetivo:
+Evitar acoplar la UI a la forma interna de la DB o queries  
+y mantener contratos de datos claros, explícitos y evolutivos.
+
+
 ---
 
 ## 8. Validación de Inputs (Server First)
@@ -335,3 +367,35 @@ Si el agente detecta:
 
 **DEBE proponer refactor antes de agregar nueva funcionalidad.**
 
+---
+
+## 20. HTML Semántico (No Dogmático)
+
+El HTML semántico es parte de la arquitectura del markup.
+
+### Obligatorio en:
+- Layouts y páginas
+- Formularios
+- Listados, tablas y navegación
+- Componentes estructurales compartidos
+
+### Reglas básicas:
+- Usar `<header>`, `<main>`, `<nav>`, `<section>`, `<footer>` cuando aplique
+- Usar `<button>` para acciones (no `<div>` clickeable)
+- Usar `<a>` solo para navegación real
+- Formularios con `<form>`, `<label>`, `<fieldset>` cuando corresponda
+- Inputs con `id` + `label`
+
+❌ Prohibido:
+- `<div>` para acciones interactivas
+- Click handlers en elementos no interactivos sin rol
+- Estructuras grandes sin semántica (`div soup`)
+
+⚠️ No dogmático:
+- No refactorizar solo por semántica si no hay cambio funcional
+- Componentes pequeños puramente visuales pueden usar `<div>`
+
+🎯 Objetivo:
+- Accesibilidad por defecto
+- Menos deuda de UI
+- Markup más legible y mantenible

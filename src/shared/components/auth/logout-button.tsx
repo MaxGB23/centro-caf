@@ -36,7 +36,7 @@ export function LogoutButton() {
       variant="destructive"
       onClick={handleLogout}
       loading={loading}
-      className="w-full dark:bg-destructive/80 "
+      className="w-full"
     >
       Cerrar Sesión
     </LoadingButton>

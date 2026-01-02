@@ -37,6 +37,7 @@ interface ClientDetailViewProps {
       sessionsRemaining: number
       sessionsTotal: number
       currentDebt: number
+      nextSessionDate: Date | null
     } | null
   }
   initialTab?: string
@@ -88,14 +89,14 @@ export function ClientDetailView({
 
   return (
     <div className="flex flex-col h-full">
-      <main className="flex-1 overflow-auto p-6 ">
+      <main className="flex-1 overflow-auto p-6 pt-4 ">
 
-        <div className="px-2 space-y-6 xl:px-12">
+        <div className="px-2 space-y-4 xl:px-12">
           <div className="flex items-center">
             <Button
               variant="ghost"
               onClick={handleBack}
-              className="flex items-center gap-2 text-sm text-muted-foreground font-semibold hover:bg-transparent! hover:text-blue-500 dark:hover:text-blue-300">
+              className="flex items-center gap-2 text-sm text-muted-foreground font-semibold p-0! hover:bg-transparent! hover:text-blue-500 dark:hover:text-blue-300">
               <ArrowLeft className="size-3" />
               <span>Volver a clientes</span>
             </Button>
@@ -103,13 +104,13 @@ export function ClientDetailView({
 
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-              <h1 className="text-3xl font-bold tracking-tight">{client.name}</h1>
-              <p className="text-muted-foreground mt-1">{client.patologia}</p>
+              <h1 className="text-3xl font-bold tracking-tight mb-4">{client.name}</h1>
+              {/* <p className="text-muted-foreground mt-1">{client.patologia}</p> */}
             </div>
             <div className="flex flex-wrap gap-4 md:flex-row md:gap-2 ">
               <Badge className="px-4 py-2" variant={client.status === "Activo" ? "default" : "secondary"}>Paciente {client.status}</Badge>
               {client.totalDebt > 0 && (
-                <Badge className="px-4 py-2" variant="destructive">Adeudo: {formatCurrency(client.totalDebt)}</Badge>
+                <Badge className="px-4 py-2" variant="destructive">Adeudo total: {formatCurrency(client.totalDebt)}</Badge>
               )}
               {client.activePackage && <Badge className="px-4 py-2" variant="default">Paquete de {packageNames[client.activePackage.type] || client.activePackage.type}</Badge>}
             </div>
@@ -124,13 +125,11 @@ export function ClientDetailView({
 
             {/* TAB 1: Información - Data already loaded */}
             <TabsContent value="info" className="space-y-6">
-              <div className="grid gap-6 md:grid-cols-3">
+              <div className="grid gap-6 md:grid-cols-3 ">
                 <div className="md:col-span-2">
                   <ClientInfo client={client} />
                 </div>
-                <div className="space-y-6">
-                  <ClientSummary client={client} />
-                </div>
+                <ClientSummary client={client} />
               </div>
             </TabsContent>
 

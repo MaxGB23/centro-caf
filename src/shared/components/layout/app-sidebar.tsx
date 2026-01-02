@@ -67,8 +67,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       //   icon: IconPlayerPlay,
       // },
       {
-        title: "Analíticas (Próximamente)",
-        url: "#",
+        title: "Analíticas",
+        url: "/dashboard/analiticas",
         icon: IconChartBar,
       },
       // {

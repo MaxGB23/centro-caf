@@ -101,8 +101,6 @@ export function NavUser({
             <DropdownMenuSeparator />
             <DropdownMenuItem>
               <LogoutButton />
-              <IconLogout />
-              Cerrar Sesión
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
