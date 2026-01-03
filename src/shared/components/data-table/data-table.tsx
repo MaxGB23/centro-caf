@@ -31,6 +31,7 @@ import { columns } from "./columns"
 import { TableToolbar } from "./components/table-toolbar"
 import { TableContent } from "./components/table-content"
 import { PaginationControls } from "./components/pagination-controls"
+import { useColumnVisibilityPersistence } from "./hooks/use-table-persistence"
 
 export function DataTable({
   data: initialData,
@@ -75,7 +76,9 @@ export function DataTable({
   }, [search, status])
 
   const [rowSelection, setRowSelection] = React.useState({})
-  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({})
+  // const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({})
+  const [columnVisibility, setColumnVisibility] = useColumnVisibilityPersistence("clients-table-columns", {})
+
   const [sorting, setSorting] = React.useState<SortingState>([])
 
   const [openCreateClient, setOpenCreateClient] = React.useState(false)
