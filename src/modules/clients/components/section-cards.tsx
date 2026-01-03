@@ -25,20 +25,9 @@ export function SectionCards({ stats }: SectionCardsProps) {
     currency: "MXN",
   }).format(stats.monthlyEarnings)
 
-  const motivationalQuotes = [
-    "Cada sesión es un paso hacia el bienestar.",
-    "Tu dedicación transforma vidas.",
-    "El éxito es la suma de pequeños esfuerzos diarios.",
-    "Céntrate en el progreso, no en la perfección.",
-    "Inspirando salud y equilibrio cada día.",
-    "La paciencia y la perseverancia son la clave del éxito.",
-    "Tu bienestar es tu mayor riqueza."
-  ];
-
-  const todayQuote = motivationalQuotes[new Date().getDate() % motivationalQuotes.length];
-
   return (
-    <div className="*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:shadow-xs lg:px-6 @lg/main:grid-cols-2 @5xl/main:grid-cols-4">
+    <div className="*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:shadow-xs lg:px-6 @lg/main:grid-cols-2 @5xl/main:grid-cols-3">
+
       <Card className="@container/card">
         <CardHeader>
           {/* Clients.estatus Cliente: Activo */}
@@ -67,7 +56,7 @@ export function SectionCards({ stats }: SectionCardsProps) {
           {/* Sumatoria de Clients.precioSesiones */}
           <CardDescription>Ganancias del mes</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            {formattedEarnings}
+            {formattedEarnings} MXN
           </CardTitle>
           <CardAction>
             <Badge variant="outline">
@@ -85,46 +74,47 @@ export function SectionCards({ stats }: SectionCardsProps) {
           </div>
         </CardFooter>
       </Card>
-
-      <Card className="@container/card">
-        <CardHeader>
-          {/* Sesiones para hoy */}
+      <Card className="@container/card col-span-1 @lg/main:col-span-2 @5xl/main:col-span-1 transition-all">
+        <CardHeader className="relative @lg/main:flex @lg/main:flex-col @lg/main:items-center @lg/main:text-center @5xl/main:grid @5xl/main:items-start @5xl/main:text-left">
           <CardDescription>Sesiones para hoy</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            {stats.todaySessions} {stats.todaySessions === 1 ? 'Sesión' : 'Sesiones'} para hoy
+            {stats.todaySessions} {stats.todaySessions === 1 ? 'Sesión' : 'Sesiones'} Hoy
           </CardTitle>
-          <CardAction>
+          <CardAction className="@lg/main:absolute @lg/main:top-0 @lg/main:right-6 @5xl/main:static">
             <Badge variant="outline">
               <IconUser />
               {stats.todaySessions}
             </Badge>
           </CardAction>
         </CardHeader>
-        <CardFooter className="flex-col items-start gap-1.5 text-sm">
+        <CardFooter className="flex-col items-start gap-1.5 text-sm @lg/main:items-center @5xl/main:items-start">
           <div className="line-clamp-1 flex gap-2 font-medium">
             Sesiones programadas <IconTrendingUp className="size-4" />
           </div>
           <div className="text-muted-foreground">Revisar agenda</div>
         </CardFooter>
       </Card>
-      <Card className="@container/card">
-        <CardHeader>
-          <CardDescription>Mensaje del día</CardDescription>
-          <CardTitle className="text-2xl font-medium tracking-tight mt-1 leading-tight">
-            "{todayQuote}"
-          </CardTitle>
-          <CardAction>
-            <Badge variant="outline" className="text-primary border-primary/20">
-              Inspiración
-            </Badge>
-          </CardAction>
-        </CardHeader>
-        <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="text-muted-foreground italic">
-            Centro CAF Acámbaro
-          </div>
-        </CardFooter>
-      </Card>
+      {/* <Card className="@container/card">
+          <CardHeader>
+            <CardDescription>Mensaje del día</CardDescription>
+            <CardTitle className="text-xl font-medium tracking-tight mt-1 leading-tight @[350px]/card:text-2xl">
+              "{todayQuote}"
+            </CardTitle>
+            <CardAction>
+              <Badge variant="outline" className="text-primary border-primary/20">
+                Inspiración
+              </Badge>
+            </CardAction>
+          </CardHeader>
+          <CardFooter className="flex-col items-start gap-1.5 text-sm">
+            <div className="line-clamp-1 flex gap-2 font-medium">
+              Mantente motivado <IconTrendingUp className="size-4" />
+            </div>
+            <div className="text-muted-foreground">
+              Centro CAF Acámbaro
+            </div>
+          </CardFooter>
+        </Card> */}
     </div>
   )
 }

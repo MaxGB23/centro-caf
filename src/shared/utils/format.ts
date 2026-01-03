@@ -2,21 +2,106 @@ export const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(amount)
 }
 
+/**
+ * Basic date formatting using CDMX timezone (default for the business).
+ */
 export const formatDate = (date: Date | string | null) => {
   if (!date) return "—"
   return new Date(date).toLocaleDateString('es-MX', {
     year: 'numeric',
     month: 'short',
-    day: 'numeric'
+    day: 'numeric',
+    timeZone: 'America/Mexico_City'
   })
 }
 
+/**
+ * Basic time formatting using CDMX timezone.
+ */
 export const formatTime = (date: Date | string | null) => {
   if (!date) return "—"
   return new Date(date).toLocaleTimeString('es-MX', {
     hour: '2-digit',
-    minute: '2-digit'
+    minute: '2-digit',
+    timeZone: 'America/Mexico_City'
   })
+}
+
+/**
+ * Formats a session date in CDMX timezone with weekday.
+ * Example: "sábado, 3 de ene"
+ */
+export const formatSessionDate = (date: Date | string | null) => {
+  if (!date) return "—"
+  return new Date(date).toLocaleDateString('es-MX', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'America/Mexico_City'
+  })
+}
+
+/**
+ * Formats a session time in CDMX timezone.
+ * Example: "10:30"
+ */
+export const formatSessionTime = (date: Date | string | null) => {
+  if (!date) return "—"
+  return new Date(date).toLocaleTimeString('es-MX', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'America/Mexico_City'
+  })
+}
+
+/**
+ * Formats a session time in CDMX timezone using 12h format.
+ * Example: "10:30 a. m."
+ */
+export const formatSessionTime12h = (date: Date | string | null) => {
+  if (!date) return "—"
+  return new Date(date).toLocaleTimeString('es-MX', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+    timeZone: 'America/Mexico_City'
+  })
+}
+export const formatSessionDateFull = (date: Date | string | null) => {
+  if (!date) return "—"
+
+  const d = new Date(date)
+
+  const weekday = d.toLocaleDateString('es-MX', {
+    weekday: 'long',
+    timeZone: 'America/Mexico_City',
+  })
+
+  const day = d.toLocaleDateString('es-MX', {
+    day: 'numeric',
+    timeZone: 'America/Mexico_City',
+  })
+
+  const month = d.toLocaleDateString('es-MX', {
+    month: 'long',
+    timeZone: 'America/Mexico_City',
+  })
+
+  return `${weekday} ${day} ${month}`
+}
+
+/**
+ * Formats a session time for HTML input (HH:mm) in CDMX timezone.
+ */
+export const formatSessionTimeInput = (date: Date | string | null) => {
+  if (!date) return "00:00"
+  // Note: we use hour12: false and slice(0, 5) to get HH:mm
+  return new Date(date).toLocaleTimeString('es-MX', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'America/Mexico_City'
+  }).slice(0, 5)
 }
 
 // Display helper for dates that should be treated as absolute Dates (UTC Midnight)
@@ -32,11 +117,20 @@ export const formatUTCDate = (date: Date | string | null) => {
 }
 
 /**
- * Formats a month based on the current date or a specific date.
+ * Aliases for clarity in domain usage
+ */
+export const formatPaymentDate = formatUTCDate
+export const formatPackageDate = formatUTCDate
+
+/**
+ * Formats a month based on the current date or a specific date in CDMX.
  * Useful for titles like "Ganancias de [Mes]"
  */
 export const formatCurrentMonth = () => {
-  return new Date().toLocaleDateString('es-MX', { month: 'long' })
+  return new Date().toLocaleDateString('es-MX', { 
+    month: 'long',
+    timeZone: 'America/Mexico_City'
+  })
 }
 
 /**

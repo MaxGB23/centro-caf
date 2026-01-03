@@ -18,7 +18,7 @@ import { EditPaymentDialog } from "@/modules/payments/components/edit-payment-di
 import { DeletePaymentDialog } from "@/modules/payments/components/delete-payment-dialog"
 
 import { packageNames } from "@/shared/constants/packages"
-import { formatCurrency, formatUTCDate } from "@/shared/utils/format"
+import { formatCurrency, formatPaymentDate } from "@/shared/utils/format"
 
 interface PaymentsListProps {
   clientId: string
@@ -67,7 +67,7 @@ export function PaymentsList({ clientId, payments }: PaymentsListProps) {
                 <TableCell>
                   <div className="flex items-center gap-2 p-2">
                     <Calendar className="h-4 w-4 text-muted-foreground" />
-                    {formatUTCDate(payment.date)}
+                    {formatPaymentDate(payment.date)}
                   </div>
                 </TableCell>
                 <TableCell className="font-semibold text-green-600 dark:text-green-400">

@@ -8,7 +8,7 @@ import { HistorySummary } from "./history-summary"
 import { PaymentsList } from "@/modules/payments/components/payments-list"
 import { SessionsList } from "@/modules/sessions/components/sessions-list"
 import { packageNames } from "@/shared/constants/packages"
-import { formatUTCDate } from "@/shared/utils/format"
+import { formatPackageDate } from "@/shared/utils/format"
 
 interface ClientHistoryProps {
   clientId: string
@@ -49,7 +49,7 @@ export function ClientHistory({ clientId, packages, payments, sessions }: Client
                 <SelectItem value="all">Todos los paquetes</SelectItem>
                 {packages.map(pkg => (
                   <SelectItem key={pkg.id} value={pkg.id}>
-                    {packageNames[pkg.type] || pkg.type} - {formatUTCDate(pkg.startDate)}
+                    {packageNames[pkg.type] || pkg.type} - {formatPackageDate(pkg.startDate)}
                   </SelectItem>
                 ))}
               </SelectContent>

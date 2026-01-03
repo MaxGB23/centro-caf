@@ -211,7 +211,7 @@ export function ChartBarMultiple({ className, chartData }: ChartBarMultipleProps
                   const [, , dStr] = value.split("-")
                   const day = parseInt(dStr, 10)
                   const month = formatChartMonth(value)
-                  return day <= 15 ? `1ª Q. ${month}` : `2ª Q. ${month}`
+                  return day <= 15 ? `1ª Q ${month}` : `2ª Q ${month}`
                 }
                 // For 30d (weekly) or default
                 return formatChartDate(value)

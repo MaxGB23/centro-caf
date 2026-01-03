@@ -23,7 +23,7 @@ import { EditPackageDialog } from "@/modules/packages/components/edit-package-di
 import { DeletePackageDialog } from "@/modules/packages/components/delete-package-dialog"
 
 import { packageNames } from "@/shared/constants/packages"
-import { formatCurrency, formatUTCDate } from "@/shared/utils/format"
+import { formatCurrency, formatPackageDate } from "@/shared/utils/format"
 
 interface PackagesListProps {
   clientId: string
@@ -82,7 +82,7 @@ export function PackagesList({ clientId, packages }: PackagesListProps) {
               <TableCell>
                 {pkg.sessionsCompleted} / {pkg.sessionsTotal}
               </TableCell>
-              <TableCell>{formatUTCDate(pkg.startDate)}</TableCell>
+              <TableCell>{formatPackageDate(pkg.startDate)}</TableCell>
               <TableCell>
                 <div className="flex gap-2">
                   {pkg.status === "Activo" && (

@@ -28,6 +28,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { updateSession } from "@/modules/sessions/actions/update-session"
 import { formatToLocalInputDate, getLocalDateInputValue } from "@/shared/utils/date-helpers"
 
+import { formatSessionTimeInput } from "@/shared/utils/format"
+
 interface EditSessionDialogProps {
   session: {
     id: string
@@ -64,7 +66,7 @@ export function EditSessionDialog({ session, clientId, open, onOpenChange }: Edi
       const dateObj = new Date(session.date || new Date())
       editSessionForm.reset({
         sessionDate: formatToLocalInputDate(dateObj),
-        sessionTime: dateObj.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false }).slice(0, 5),
+        sessionTime: formatSessionTimeInput(dateObj),
         status: session.status as "Pendiente" | "Asistida" | "Cancelada",
       })
     }

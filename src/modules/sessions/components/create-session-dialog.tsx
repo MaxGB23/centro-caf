@@ -27,6 +27,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 import { createSession } from "@/modules/sessions/actions/create-session"
 import { getLocalDateInputValue } from "@/shared/utils/date-helpers"
+import { formatSessionTimeInput } from "@/shared/utils/format"
 
 interface CreateSessionDialogProps {
   packageId: string | null
@@ -49,7 +50,7 @@ export function CreateSessionDialog({ packageId, open, onOpenChange }: CreateSes
     resolver: zodResolver(createSessionSchema),
     defaultValues: {
       sessionDate: getLocalDateInputValue(),
-      sessionTime: new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false }).slice(0, 5),
+      sessionTime: formatSessionTimeInput(new Date()),
       status: "Asistida",
     },
   })

@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDashboardClientsBase } from "@/modules/clients/queries/get-dashboard-clients-base";
 import { getDashboardStats } from "@/modules/clients/queries/get-dashboard-data";
+import { MotivationalQuote } from "@/shared/components/motivational-quote";
 
 import { validateDashboardParams } from "@/shared/lib/searchparams";
 
@@ -30,15 +31,12 @@ export default async function Page({
     getDashboardClientsBase({ page, pageSize, search, status }),
     getDashboardStats(),
   ]);
-  console.log("Fecha y hora actual", new Date().toLocaleString());
-  // console.log('DASHBOARD PAGE RENDER', Date.now())
-  // console.log("clientsData", clientsData);
-  // console.log("stats render", stats);
 
   return (
     <div className="flex flex-1 flex-col">
       <div className="@container/main flex flex-1 flex-col gap-2">
         <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
+          <MotivationalQuote />
           <SectionCards stats={stats} />
           <DataTable
             data={clientsData.data}
@@ -48,6 +46,5 @@ export default async function Page({
         </div>
       </div>
     </div>
-
   )
 }
