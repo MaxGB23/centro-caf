@@ -67,7 +67,7 @@ export function CreateClientDialog({ open, onOpenChange }: CreateClientDialogPro
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
           <IconPlus />
-          <span className="hidden lg:inline">Agregar Cliente</span>
+          <span>Agregar Cliente</span>
         </Button>
       </DialogTrigger>
       <DialogContent>

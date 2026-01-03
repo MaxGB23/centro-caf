@@ -21,8 +21,7 @@ export function ColumnVisibilityDropdown({ table }: ColumnVisibilityDropdownProp
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm">
           <IconLayoutColumns />
-          <span className="hidden lg:inline">Columnas</span>
-          <span className="lg:hidden">Columnas</span>
+          <span>Columnas</span>
           <IconChevronDown />
         </Button>
       </DropdownMenuTrigger>
