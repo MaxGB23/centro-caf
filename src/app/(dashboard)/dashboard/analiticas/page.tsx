@@ -1,5 +1,4 @@
-import { getAnalyticsData } from "@/modules/clients/queries/get-analytics-data";
-import { getAnalyticsChartData } from "@/modules/clients/queries/get-analytics-chart-data";
+import { getAnalyticsBaseStats } from "@/modules/clients/queries/get-analytics-data";
 import { AnalyticsView } from "@/modules/clients/components/analytics-view";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -14,10 +13,7 @@ export default async function AnalyticsPage() {
     redirect("/login")
   }
 
-  const [stats, chartData] = await Promise.all([
-    getAnalyticsData(),
-    getAnalyticsChartData()
-  ]);
+  const stats = await getAnalyticsBaseStats();
 
-  return <AnalyticsView stats={stats} chartData={chartData} />;
+  return <AnalyticsView initialStats={stats} />;
 }

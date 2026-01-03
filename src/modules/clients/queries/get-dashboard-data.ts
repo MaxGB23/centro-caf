@@ -87,14 +87,9 @@ export const getDashboardStats = async () => {
   // Ensure "Start of Month" follows CDMX logic
   const { start: startOfMonth } = getCDMXMonthRange();
   // console.log("start",startOfMonth, "today", todayStart, "end", todayEnd);
-  const [clientCounts, monthlyEarnings, todaySessions] = await Promise.all([
+  const [monthlyEarnings, todaySessions] = await Promise.all([
     // Consolidated client counts: 1 query instead of 2
-    prisma.client.groupBy({
-      by: ["status"],
-      _count: {
-        _all: true,
-      },
-    }),
+
     prisma.payment.aggregate({
       where: {
         paymentDate: {
@@ -115,13 +110,23 @@ export const getDashboardStats = async () => {
     }),
   ]);
 
-  // Calculate stats from the grouped result
-  const activeClients = clientCounts.find((c) => c.status === "Activo")?._count._all ?? 0;
-  const totalClients = clientCounts.reduce((sum, c) => sum + c._count._all, 0);
+  // Determine "Active Clients" based on strict rule: At least 1 session in the current month (CDMX range)
+  const activeClientsCount = await prisma.$queryRaw<{ count: bigint }[]>`
+    SELECT COUNT(DISTINCT cp."clientId") as count
+    FROM "session_records" s
+    JOIN "client_packages" cp ON s."clientPackageId" = cp.id
+    WHERE s."sessionDate" >= ${startOfMonth}
+      -- "Active in a period" -> usually means "Active This Month". 
+      -- If I use startOfMonth, I capture anyone who had a session since the 1st.
+      AND s."sessionDate" IS NOT NULL
+  `;
+
+  // Get total clients separately
+  const totalClientsCount = await prisma.client.count();
 
   return {
-    activeClients,
-    totalClients,
+    activeClients: Number(activeClientsCount[0].count),
+    totalClients: totalClientsCount,
     monthlyEarnings: monthlyEarnings._sum.amount ?? 0,
     todaySessions,
   };

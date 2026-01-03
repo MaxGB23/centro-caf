@@ -2,11 +2,12 @@ import prisma from "@/core/db/prisma";
 
 import { getCDMXLast3MonthsRange, getCDMXMonthRange } from "@/shared/utils/date-helpers";
 
-export const getAnalyticsData = async () => {
+// Basic stats for quick dashboard/analytics overview
+export const getAnalyticsBaseStats = async () => {
   const { start: startOfMonth } = getCDMXMonthRange();
   const { start: startOfThreeMonthsAgo } = getCDMXLast3MonthsRange();
 
-  const [monthlyEarnings, threeMonthsEarnings, historicalEarnings] = await Promise.all([
+  const [monthlyEarnings, threeMonthsEarnings] = await Promise.all([
     // Monthly Earnings
     prisma.payment.aggregate({
       where: {
@@ -30,18 +31,124 @@ export const getAnalyticsData = async () => {
         amount: true,
       },
     }),
-
-    // Historical earnings (total of all payments)
-    prisma.payment.aggregate({
-      _sum: {
-        amount: true,
-      },
-    }),
   ]);
 
   return {
     monthlyEarnings: monthlyEarnings._sum.amount ?? 0,
     threeMonthsEarnings: threeMonthsEarnings._sum.amount ?? 0,
-    historicalEarnings: historicalEarnings._sum.amount ?? 0,
   };
 };
+
+// Costly query: Run only on demand
+export const getHistoricalAnalytics = async () => {
+  const historicalEarnings = await prisma.payment.aggregate({
+    _sum: {
+      amount: true,
+    },
+  });
+  
+  return {
+    historicalEarnings: historicalEarnings._sum.amount ?? 0,
+  };
+}
+
+// Helper to get SQL grouping logic
+// RangeType: 'week' | 'fortnight' | 'month' (day is implicit fallback if needed, but not requested for main logic)
+export const getGroupedAnalyticsData = async (
+  startDate: Date, 
+  endDate: Date, 
+  grouping: 'week' | 'fortnight' | 'month'
+) => {
+  
+  // 1. Define Date Projection for Sessions (CDMX)
+  // We use a CTE or direct replacement. 
+  // CDMX Timestamp: "sessionDate" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Mexico_City'
+  
+  let dateProjectionSession = "";
+  let dateProjectionPayment = "";
+  
+  if (grouping === 'week') {
+    // Mondays as start of week
+    dateProjectionSession = `TO_CHAR(DATE_TRUNC('week', "sessionDate" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Mexico_City'), 'YYYY-MM-DD')`
+    dateProjectionPayment = `TO_CHAR(DATE_TRUNC('week', "paymentDate"), 'YYYY-MM-DD')`
+  } else if (grouping === 'month') {
+    dateProjectionSession = `TO_CHAR(DATE_TRUNC('month', "sessionDate" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Mexico_City'), 'YYYY-MM-DD')`
+    dateProjectionPayment = `TO_CHAR(DATE_TRUNC('month', "paymentDate"), 'YYYY-MM-DD')`
+  } else if (grouping === 'fortnight') {
+    // 1-15 -> 01, 16-end -> 16
+    dateProjectionSession = `
+      CASE 
+        WHEN EXTRACT(DAY FROM ("sessionDate" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Mexico_City')) <= 15 
+        THEN TO_CHAR("sessionDate" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Mexico_City', 'YYYY-MM-01')
+        ELSE TO_CHAR("sessionDate" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Mexico_City', 'YYYY-MM-16')
+      END
+    `
+    // Payments are pure dates
+    dateProjectionPayment = `
+      CASE 
+        WHEN EXTRACT(DAY FROM "paymentDate") <= 15 
+        THEN TO_CHAR("paymentDate", 'YYYY-MM-01')
+        ELSE TO_CHAR("paymentDate", 'YYYY-MM-16')
+      END
+    `
+  }
+
+  // 1. Get raw data for Active Clients
+  // Rule: COUNT(DISTINCT c."clientId")
+  // Rule: sessionDate IS NOT NULL
+  const clientsQuery = `
+    SELECT
+      ${dateProjectionSession} as date,
+      COUNT(DISTINCT c."clientId") as count
+    FROM "session_records" s
+    JOIN "client_packages" c ON s."clientPackageId" = c.id
+    WHERE s."sessionDate" >= $1
+      AND s."sessionDate" <= $2
+      AND s."sessionDate" IS NOT NULL
+    GROUP BY 1
+    ORDER BY 1 ASC
+  `;
+
+  // 2. Get raw data for Earnings
+  // Rule: SUM("amount")
+  const earningsQuery = `
+    SELECT
+      ${dateProjectionPayment} as date,
+      SUM("amount") as amount
+    FROM "payments"
+    WHERE "paymentDate" >= $1
+      AND "paymentDate" <= $2
+    GROUP BY 1
+    ORDER BY 1 ASC
+  `;
+
+  // Execute in parallel
+  const [clientsData, earningsData] = await Promise.all([
+    prisma.$queryRawUnsafe<{ date: string; count: bigint }[]>(clientsQuery, startDate, endDate),
+    prisma.$queryRawUnsafe<{ date: string; amount: bigint }[]>(earningsQuery, startDate, endDate)
+  ]);
+
+  // 3. Merge
+  const combinedData = new Map<string, { date: string; ganancias: number; pacientes: number }>();
+  
+  // Initialize with all dates found in either set to ensure continuity if data exists
+  const allDates = new Set([...clientsData.map(d => d.date), ...earningsData.map(d => d.date)]);
+  
+  allDates.forEach(date => {
+     combinedData.set(date, { date, ganancias: 0, pacientes: 0 });
+  });
+
+  clientsData.forEach((item) => {
+    if (combinedData.has(item.date)) {
+        combinedData.get(item.date)!.pacientes = Number(item.count);
+    }
+  });
+
+  earningsData.forEach((item) => {
+    if (combinedData.has(item.date)) {
+        combinedData.get(item.date)!.ganancias = Number(item.amount); // Convert BigInt
+    }
+  });
+
+  return Array.from(combinedData.values()).sort((a, b) => a.date.localeCompare(b.date));
+}

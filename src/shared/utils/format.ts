@@ -157,3 +157,44 @@ export const formatChartMonth = (dateString: string) => {
   const date = new Date(y, m - 1, d)
   return date.toLocaleDateString('es-MX', { month: 'short' })
 }
+
+
+
+/**
+ * Formats a Chart Label Date (YYYY-MM-DD) to a Date Range "dd-dd MMM" or "dd MMM - dd MMM".
+ * Solves ambiguity for weeks spanning across months.
+ * Input is assumed to be the Start Date (Monday) of the week.
+ */
+export const formatChartWeek = (dateString: string) => {
+  const [y, m, d] = dateString.split('-').map(Number)
+  if (!y || !m || !d) return dateString
+  
+  // Start date (Mon). Use noon to avoid timezone shift issues.
+  const start = new Date(y, m - 1, d, 12, 0, 0)
+  
+  // End date (Sun) = Start + 6 days
+  const end = new Date(start)
+  end.setDate(end.getDate() + 6)
+
+  const startMonth = start.toLocaleDateString('es-MX', { month: 'short' })
+  const endMonth = end.toLocaleDateString('es-MX', { month: 'short' })
+  
+  // Remove trailing dots if any (some browsers might add 'ene.') and capitalize
+  const cleanMonth = (mon: string) => {
+    const c = mon.replace('.', '')
+    return c.charAt(0).toUpperCase() + c.slice(1)
+  }
+
+  const sM = cleanMonth(startMonth)
+  const eM = cleanMonth(endMonth)
+
+  const startDay = start.getDate()
+  const endDay = end.getDate()
+
+  if (sM === eM) {
+    return `${startDay}-${endDay} ${sM}`
+  }
+  return `${startDay} ${sM}-${endDay} ${eM}`
+}
+
+

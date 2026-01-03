@@ -1,6 +1,6 @@
 "use client"
 
-import { formatChartDate, formatChartMonth } from "@/shared/utils/format"
+import { formatChartDate, formatChartMonth, formatChartWeek } from "@/shared/utils/format"
 
 import * as React from "react"
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
@@ -47,18 +47,17 @@ const chartConfig = {
   },
 } satisfies ChartConfig
 
+import { getChartDataAction } from "@/modules/clients/actions/get-chart-data-action"
+
 interface ChartBarMultipleProps {
   className?: string
-  chartData: {
-    date: string;
-    ganancias: number;
-    pacientes: number;
-  }[];
 }
 
-export function ChartBarMultiple({ className, chartData }: ChartBarMultipleProps) {
+export function ChartBarMultiple({ className }: ChartBarMultipleProps) {
   const isMobile = useIsMobile()
-  const [timeRange, setTimeRange] = React.useState("90d")
+  const [timeRange, setTimeRange] = React.useState("30d")
+  const [data, setData] = React.useState<{ date: string; ganancias: number; pacientes: number }[]>([])
+  const [loading, setLoading] = React.useState(false)
 
   React.useEffect(() => {
     if (isMobile) {
@@ -66,95 +65,28 @@ export function ChartBarMultiple({ className, chartData }: ChartBarMultipleProps
     }
   }, [isMobile])
 
-  const chartDataProcessed = React.useMemo(() => {
-    const data = chartData.filter((item) => {
-      const date = new Date(item.date)
-      const referenceDate = new Date()
-      let daysToSubtract = 90
-      if (timeRange === "30d") {
-        daysToSubtract = 30
-      } else if (timeRange === "90d") {
-        daysToSubtract = 90
-      } else if (timeRange === "365d") {
-        daysToSubtract = 365
+  React.useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true)
+      const days = timeRange === "30d" ? 30 : timeRange === "90d" ? 90 : 365
+      try {
+        const result = await getChartDataAction(days)
+        setData(result)
+      } catch (error) {
+        console.error("Chart fetch failed", error)
+      } finally {
+        setLoading(false)
       }
-      const startDate = new Date(referenceDate)
-      startDate.setDate(startDate.getDate() - daysToSubtract)
-      return date >= startDate
-    })
-
-    if (timeRange === "365d") {
-      const monthlyData: Record<string, { ganancias: number; pacientes: number; date: string }> = {}
-      data.forEach((item) => {
-        // Parse "YYYY-MM-DD" directly to avoid UTC shifts
-        const [yStr, mStr] = item.date.split("-")
-        const key = `${yStr}-${mStr}` // YYYY-MM
-        if (!monthlyData[key]) {
-          monthlyData[key] = { ganancias: 0, pacientes: 0, date: `${key}-01` }
-        }
-        monthlyData[key].ganancias += item.ganancias
-        monthlyData[key].pacientes += item.pacientes
-      })
-      return Object.values(monthlyData).sort((a, b) => a.date.localeCompare(b.date))
-    } else if (timeRange === "90d") {
-      // Aggregate by fortnight (quincenas)
-      const fortnightlyData: Record<string, { ganancias: number; pacientes: number; date: string }> = {}
-      data.forEach(item => {
-        // Parse date string manually
-        const [yStr, mStr, dStr] = item.date.split("-")
-        const day = parseInt(dStr, 10)
-
-        const fortnightType = day <= 15 ? '01' : '16'
-        const key = `${yStr}-${mStr}-${fortnightType}`
-
-        if (!fortnightlyData[key]) {
-          fortnightlyData[key] = { ganancias: 0, pacientes: 0, date: key }
-        }
-        fortnightlyData[key].ganancias += item.ganancias
-        fortnightlyData[key].pacientes += item.pacientes
-      })
-      return Object.values(fortnightlyData).sort((a, b) => a.date.localeCompare(b.date))
-    } else if (timeRange === "30d") {
-      // Aggregate by week
-      const weeklyData: Record<string, { ganancias: number; pacientes: number; date: string }> = {}
-      data.forEach(item => {
-        const [yStr, mStr, dStr] = item.date.split("-")
-        const y = parseInt(yStr, 10)
-        const m = parseInt(mStr, 10) - 1 // 0-indexed
-        const d = parseInt(dStr, 10)
-
-        // Use local time construction
-        const date = new Date(y, m, d)
-
-        const day = date.getDay()
-        const diff = date.getDate() - day + (day === 0 ? -6 : 1) // adjust when day is sunday (make Monday start)
-
-        const monday = new Date(date)
-        monday.setDate(diff)
-
-        // Format manually to YYYY-MM-DD
-        const monY = monday.getFullYear()
-        const monM = String(monday.getMonth() + 1).padStart(2, "0")
-        const monD = String(monday.getDate()).padStart(2, "0")
-
-        const key = `${monY}-${monM}-${monD}`
-
-        if (!weeklyData[key]) {
-          weeklyData[key] = { ganancias: 0, pacientes: 0, date: key }
-        }
-        weeklyData[key].ganancias += item.ganancias
-        weeklyData[key].pacientes += item.pacientes
-      })
-      return Object.values(weeklyData).sort((a, b) => a.date.localeCompare(b.date))
     }
-
-    return data
+    fetchData()
   }, [timeRange])
+
+  const chartDataProcessed = data
 
   return (
     <Card className={`flex flex-col ${className}`}>
       <CardHeader>
-        <CardTitle>Total de Ganancias y Pacientes</CardTitle>
+        <CardTitle>Total de Ganancias y Pacientes Activos</CardTitle>
         <CardDescription>
           Analíticas comparativas del periodo seleccionado
         </CardDescription>
@@ -179,14 +111,14 @@ export function ChartBarMultiple({ className, chartData }: ChartBarMultipleProps
               <SelectValue placeholder="Periodo" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
-              <SelectItem value="365d" className="rounded-lg">
-                1 año
+              <SelectItem value="30d" className="rounded-lg">
+                30 días
               </SelectItem>
               <SelectItem value="90d" className="rounded-lg">
                 3 meses
               </SelectItem>
-              <SelectItem value="30d" className="rounded-lg">
-                30 días
+              <SelectItem value="365d" className="rounded-lg">
+                1 año
               </SelectItem>
             </SelectContent>
           </Select>
@@ -214,7 +146,7 @@ export function ChartBarMultiple({ className, chartData }: ChartBarMultipleProps
                   return day <= 15 ? `1ª Q ${month}` : `2ª Q ${month}`
                 }
                 // For 30d (weekly) or default
-                return formatChartDate(value)
+                return formatChartWeek(value)
               }}
             />
             <YAxis

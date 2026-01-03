@@ -1,6 +1,6 @@
 "use client"
 
-import { formatChartDate } from "@/shared/utils/format"
+import { formatChartDate, formatChartMonth } from "@/shared/utils/format"
 
 import * as React from "react"
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
@@ -32,7 +32,7 @@ import {
   ToggleGroupItem,
 } from "@/core/ui/toggle-group"
 
-import { chartData } from "@/modules/clients/data/chart-data"
+// import { chartData } from "@/modules/clients/data/chart-data"
 
 export const description = "An interactive area chart"
 
@@ -55,9 +55,14 @@ const chartConfig = {
   },
 } satisfies ChartConfig
 
+import { getChartDataAction } from "@/modules/clients/actions/get-chart-data-action"
+
+// ...
+
 export function ChartAreaInteractive() {
   const isMobile = useIsMobile()
   const [timeRange, setTimeRange] = React.useState("30d")
+  const [data, setData] = React.useState<{ date: string; ganancias: number; pacientes: number }[]>([])
 
   React.useEffect(() => {
     if (isMobile) {
@@ -65,21 +70,24 @@ export function ChartAreaInteractive() {
     }
   }, [isMobile])
 
-  const filteredData = chartData.filter((item) => {
-    const date = new Date(item.date)
-    const referenceDate = new Date("2024-06-30")
-    let daysToSubtract = 30
-    if (timeRange === "30d") {
-      daysToSubtract = 30
-    } else if (timeRange === "90d") {
-      daysToSubtract = 90
-    } else if (timeRange === "365d") {
-      daysToSubtract = 365
+  React.useEffect(() => {
+    const fetchData = async () => {
+      let days = 30
+      if (timeRange === "90d") days = 90
+      if (timeRange === "365d") days = 365
+
+      try {
+        const result = await getChartDataAction(days)
+        setData(result)
+      } catch (error) {
+        console.error("Failed to fetch chart data", error)
+      }
     }
-    const startDate = new Date(referenceDate)
-    startDate.setDate(startDate.getDate() - daysToSubtract)
-    return date >= startDate
-  })
+    fetchData()
+  }, [timeRange])
+
+  // filteredData is now just data
+  const filteredData = data
 
   return (
     <Card className="@container/card">
@@ -164,7 +172,12 @@ export function ChartAreaInteractive() {
               axisLine={false}
               tickMargin={8}
               minTickGap={32}
-              tickFormatter={(value) => formatChartDate(value)}
+              tickFormatter={(value) => {
+                if (timeRange === "365d") {
+                  return formatChartMonth(value)
+                }
+                return formatChartDate(value)
+              }}
             />
             <ChartTooltip
               cursor={false}
