@@ -27,6 +27,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/core/ui/textarea"
 
 import { createPayment } from "@/modules/payments/actions/create-payment"
+import { getLocalDateInputValue, parseDateOnly } from "@/shared/utils/date-helpers"
 
 interface CreatePaymentDialogProps {
   packageId: string | null
@@ -50,7 +51,7 @@ export function CreatePaymentDialog({ packageId, open, onOpenChange }: CreatePay
     resolver: zodResolver(createPaymentSchema),
     defaultValues: {
       amount: 0,
-      paymentDate: new Date().toISOString().split('T')[0],
+      paymentDate: getLocalDateInputValue(),
       method: "Efectivo",
       notes: "",
     },
@@ -63,7 +64,7 @@ export function CreatePaymentDialog({ packageId, open, onOpenChange }: CreatePay
     const res = await createPayment({
       packageId: packageId,
       amount: Number(data.amount),
-      paymentDate: new Date(data.paymentDate),
+      paymentDate: parseDateOnly(data.paymentDate),
       method: data.method as "Efectivo" | "Otro",
       notes: data.notes,
     })

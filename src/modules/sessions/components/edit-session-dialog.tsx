@@ -26,6 +26,7 @@ import { Label } from "@/core/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/core/ui/select"
 
 import { updateSession } from "@/modules/sessions/actions/update-session"
+import { formatToLocalInputDate, getLocalDateInputValue } from "@/shared/utils/date-helpers"
 
 interface EditSessionDialogProps {
   session: {
@@ -52,7 +53,7 @@ export function EditSessionDialog({ session, clientId, open, onOpenChange }: Edi
   const editSessionForm = useForm<SessionFormValues>({
     resolver: zodResolver(updateSessionSchema),
     defaultValues: {
-      sessionDate: new Date().toISOString().split('T')[0],
+      sessionDate: getLocalDateInputValue(),
       sessionTime: "00:00",
       status: "Asistida",
     },
@@ -62,7 +63,7 @@ export function EditSessionDialog({ session, clientId, open, onOpenChange }: Edi
     if (session && open) {
       const dateObj = new Date(session.date || new Date())
       editSessionForm.reset({
-        sessionDate: dateObj.toISOString().split('T')[0],
+        sessionDate: formatToLocalInputDate(dateObj),
         sessionTime: dateObj.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false }).slice(0, 5),
         status: session.status as "Pendiente" | "Asistida" | "Cancelada",
       })

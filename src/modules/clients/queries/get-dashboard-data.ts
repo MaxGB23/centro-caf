@@ -6,6 +6,7 @@ import {
   calculateTotalPaid,
   formatSessionsString,
 } from "@/shared/utils/package-utils";
+import { getCDMXDailyRange, getCDMXMonthRange } from "@/shared/utils/date-helpers";
 
 /**
  * Fetch all clients with their packages for the dashboard.
@@ -80,12 +81,12 @@ export async function getDashboardClients() {
   });
 }
 
+
 export const getDashboardStats = async () => {
-  const now = new Date();
-  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  const todayStart = new Date(now.setHours(0, 0, 0, 0));
-  const todayEnd = new Date(now.setHours(23, 59, 59, 999));
-  // console.log("start",startOfMonth, "today", todayStart, "end", todayEnd, "now", now);
+  const { start: todayStart, end: todayEnd } = getCDMXDailyRange();
+  // Ensure "Start of Month" follows CDMX logic
+  const { start: startOfMonth } = getCDMXMonthRange();
+  // console.log("start",startOfMonth, "today", todayStart, "end", todayEnd);
   const [clientCounts, monthlyEarnings, todaySessions] = await Promise.all([
     // Consolidated client counts: 1 query instead of 2
     prisma.client.groupBy({

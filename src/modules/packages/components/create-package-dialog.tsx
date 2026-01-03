@@ -29,6 +29,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 import { createPackage } from "@/modules/packages/actions/create-package"
 import { packageCosts } from "@/shared/constants/packages"
+import { getLocalDateInputValue, parseDateOnly } from "@/shared/utils/date-helpers"
 
 interface CreatePackageDialogProps {
   clientId: string
@@ -56,7 +57,7 @@ export function CreatePackageDialog({ clientId, open, onOpenChange }: CreatePack
       clientId: clientId,
       packageType: "S1",
       totalPrice: packageCosts["S1"],
-      startDate: new Date().toISOString().split('T')[0],
+      startDate: getLocalDateInputValue(),
     },
   })
 
@@ -74,7 +75,7 @@ export function CreatePackageDialog({ clientId, open, onOpenChange }: CreatePack
       clientId: data.clientId,
       packageType: data.packageType,
       totalPrice: Number(data.totalPrice),
-      startDate: new Date(data.startDate),
+      startDate: parseDateOnly(data.startDate),
     }
 
     const res = await createPackage(formattedData)
@@ -88,7 +89,7 @@ export function CreatePackageDialog({ clientId, open, onOpenChange }: CreatePack
         clientId: clientId,
         packageType: "S1",
         totalPrice: packageCosts["S1"],
-        startDate: new Date().toISOString().split('T')[0],
+        startDate: getLocalDateInputValue(),
       })
       onOpenChange(false)
     }

@@ -26,6 +26,7 @@ import { Label } from "@/core/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/core/ui/select"
 
 import { createSession } from "@/modules/sessions/actions/create-session"
+import { getLocalDateInputValue } from "@/shared/utils/date-helpers"
 
 interface CreateSessionDialogProps {
   packageId: string | null
@@ -47,7 +48,7 @@ export function CreateSessionDialog({ packageId, open, onOpenChange }: CreateSes
   const sessionForm = useForm<SessionFormValues>({
     resolver: zodResolver(createSessionSchema),
     defaultValues: {
-      sessionDate: new Date().toISOString().split('T')[0],
+      sessionDate: getLocalDateInputValue(),
       sessionTime: new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false }).slice(0, 5),
       status: "Asistida",
     },

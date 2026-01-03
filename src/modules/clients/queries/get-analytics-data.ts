@@ -1,13 +1,10 @@
 import prisma from "@/core/db/prisma";
 
+import { getCDMXLast3MonthsRange, getCDMXMonthRange } from "@/shared/utils/date-helpers";
+
 export const getAnalyticsData = async () => {
-  const now = new Date();
-  
-  // Start of current month
-  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  
-  // Start of 3 months ago
-  const startOfThreeMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 2, 1);
+  const { start: startOfMonth } = getCDMXMonthRange();
+  const { start: startOfThreeMonthsAgo } = getCDMXLast3MonthsRange();
 
   const [monthlyEarnings, threeMonthsEarnings, historicalEarnings] = await Promise.all([
     // Monthly Earnings

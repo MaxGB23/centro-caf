@@ -91,7 +91,7 @@ export function SectionCards({ stats }: SectionCardsProps) {
           {/* Sesiones para hoy */}
           <CardDescription>Sesiones para hoy</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            {stats.todaySessions} {stats.todaySessions === 1 ? 'Sesión' : 'Sesiones'} Hoy
+            {stats.todaySessions} {stats.todaySessions === 1 ? 'Sesión' : 'Sesiones'} para hoy
           </CardTitle>
           <CardAction>
             <Badge variant="outline">

@@ -31,7 +31,6 @@ export default async function Page({
     getDashboardStats(),
   ]);
   console.log("Fecha y hora actual", new Date().toLocaleString());
-  console.log("Fecha y hora actual del paas", Date.now());
   // console.log('DASHBOARD PAGE RENDER', Date.now())
   // console.log("clientsData", clientsData);
   // console.log("stats render", stats);

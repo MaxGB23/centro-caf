@@ -1,5 +1,5 @@
 import { Card, CardHeader, CardTitle, CardContent } from "@/core/ui/card";
-import { formatCurrency } from "@/shared/utils/format";
+import { formatCurrency, formatCurrentMonth } from "@/shared/utils/format";
 import { Calendar, TrendingUp, History } from "lucide-react";
 import { ChartAreaInteractive } from "@/modules/clients/components/chart-area-interactive";
 import { ChartBarMultiple } from "@/modules/clients/components/chart-bar-multiple";
@@ -35,7 +35,7 @@ export function AnalyticsView({ stats, chartData }: AnalyticsViewProps) {
           <Card className="h-full">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium">
-                Ganancias del mes {new Date().toLocaleDateString('es-MX', { month: 'long' })}
+                Ganancias del mes {formatCurrentMonth()}
               </CardTitle>
               <Calendar className="h-4 w-4 text-muted-foreground" />
             </CardHeader>

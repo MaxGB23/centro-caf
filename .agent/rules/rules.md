@@ -20,6 +20,8 @@ Este documento define reglas OBLIGATORIAS cuando se trabaja en:
 👉 **Optimizar para free tiers**  
 👉 **Preparar el código para React Server Components y cache futuro**
 
+
+
 ---
 
 ## 1. Reglas de Importación entre Capas
@@ -399,3 +401,5 @@ El HTML semántico es parte de la arquitectura del markup.
 - Accesibilidad por defecto
 - Menos deuda de UI
 - Markup más legible y mantenible
+
+---

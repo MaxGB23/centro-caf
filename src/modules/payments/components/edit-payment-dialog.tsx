@@ -27,6 +27,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/core/ui/textarea"
 
 import { updatePayment } from "@/modules/payments/actions/update-payment"
+import { formatToUTCInputDate, getLocalDateInputValue, parseDateOnly } from "@/shared/utils/date-helpers"
 
 interface EditPaymentDialogProps {
   payment: {
@@ -57,7 +58,7 @@ export function EditPaymentDialog({ payment, clientId, open, onOpenChange }: Edi
     resolver: zodResolver(updatePaymentSchema),
     defaultValues: {
       amount: 0,
-      paymentDate: new Date().toISOString().split('T')[0],
+      paymentDate: getLocalDateInputValue(),
       method: "Efectivo",
       notes: "",
     },
@@ -67,7 +68,7 @@ export function EditPaymentDialog({ payment, clientId, open, onOpenChange }: Edi
     if (payment && open) {
       editPaymentForm.reset({
         amount: payment.amount,
-        paymentDate: new Date(payment.date).toISOString().split('T')[0],
+        paymentDate: formatToUTCInputDate(payment.date),
         method: payment.method as "Efectivo" | "Otro",
         notes: payment.notes || "",
       })
@@ -81,7 +82,7 @@ export function EditPaymentDialog({ payment, clientId, open, onOpenChange }: Edi
     const res = await updatePayment({
       paymentId: payment.id,
       amount: Number(data.amount),
-      paymentDate: new Date(data.paymentDate),
+      paymentDate: parseDateOnly(data.paymentDate),
       method: data.method as "Efectivo" | "Otro",
       notes: data.notes,
       clientId: clientId,

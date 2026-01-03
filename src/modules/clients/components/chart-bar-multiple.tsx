@@ -1,5 +1,7 @@
 "use client"
 
+import { formatChartDate, formatChartMonth } from "@/shared/utils/format"
+
 import * as React from "react"
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
 
@@ -203,19 +205,16 @@ export function ChartBarMultiple({ className, chartData }: ChartBarMultipleProps
               tickMargin={10}
               axisLine={false}
               tickFormatter={(value) => {
-                const date = new Date(value)
                 if (timeRange === "365d") {
-                  return date.toLocaleDateString("es-MX", { month: "short" })
+                  return formatChartMonth(value)
                 } else if (timeRange === "90d") {
-                  const day = date.getDate()
-                  const month = date.toLocaleDateString("es-MX", { month: "short" })
+                  const [, , dStr] = value.split("-")
+                  const day = parseInt(dStr, 10)
+                  const month = formatChartMonth(value)
                   return day <= 15 ? `1ª Q. ${month}` : `2ª Q. ${month}`
                 }
                 // For 30d (weekly) or default
-                return date.toLocaleDateString("es-MX", {
-                  month: "short",
-                  day: "numeric",
-                })
+                return formatChartDate(value)
               }}
             />
             <YAxis
