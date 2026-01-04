@@ -21,6 +21,7 @@ interface AnalyticsViewProps {
 export function AnalyticsView({ initialStats, initialChartData }: AnalyticsViewProps) {
   const [historicalEarnings, setHistoricalEarnings] = useState<number | null>(null);
   const [loadingHistorical, setLoadingHistorical] = useState(false);
+  const [chartKey, setChartKey] = useState(0);
 
   const fetchHistorical = async () => {
     setLoadingHistorical(true);
@@ -41,13 +42,15 @@ export function AnalyticsView({ initialStats, initialChartData }: AnalyticsViewP
   const handleRefreshBase = () => {
     startTransitionBase(async () => {
       await revalidateAnalyticsBaseStats();
-      router.refresh();
+      setChartKey((prev) => prev + 1);
+      // router.refresh();
     });
   };
 
   const handleRefreshHist = () => {
     startTransitionHist(async () => {
       await revalidateHistoricalAnalytics();
+      setChartKey((prev) => prev + 1);
       await fetchHistorical();
     });
   };
@@ -62,7 +65,7 @@ export function AnalyticsView({ initialStats, initialChartData }: AnalyticsViewP
       <div className="grid gap-4 grid-cols-1 md:grid-cols-10 ">
         {/* Left side */}
         <div className="md:col-span-7">
-          <ChartBarMultiple initialData={initialChartData} />
+          <ChartBarMultiple key={chartKey} initialData={initialChartData} />
         </div>
 
         {/* Right side */}

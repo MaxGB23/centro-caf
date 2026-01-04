@@ -33,6 +33,7 @@ export async function getHistoricalAnalyticsAction() {
 
 export async function revalidateAnalyticsBaseStats() {
   revalidateTag('analytics-base-stats', { expire: 0 })
+  revalidateTag('analytics-grouped-data', { expire: 0 })
 }
 
 export async function revalidateHistoricalAnalytics() {

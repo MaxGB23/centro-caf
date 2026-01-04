@@ -46,7 +46,7 @@ export const getAnalyticsBaseStats = unstable_cache(
     };
   },
   ['analytics-base-stats'],
-  { revalidate: 3600, tags: ['analytics-base-stats'] }
+  { revalidate: 7200, tags: ['analytics-base-stats'] }
 );
 
 // Costly query: Run only on demand
@@ -170,6 +170,6 @@ export const getGroupedAnalyticsData = unstable_cache(
   return Array.from(combinedData.values()).sort((a, b) => a.date.localeCompare(b.date));
   },
   ['analytics-grouped-data'],
-  { revalidate: 3600, tags: ['analytics-grouped-data'] }
+  { revalidate: 7200, tags: ['analytics-grouped-data'] }
 );
 

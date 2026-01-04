@@ -61,6 +61,12 @@ export function ChartBarMultiple({ className, initialData }: ChartBarMultiplePro
   const [loading, setLoading] = React.useState(false)
 
   React.useEffect(() => {
+    if (initialData) {
+      setData(initialData)
+    }
+  }, [initialData])
+
+  React.useEffect(() => {
     if (isMobile) {
       setTimeRange("30d")
     }
