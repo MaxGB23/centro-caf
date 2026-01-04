@@ -5,8 +5,10 @@ import { formatCurrency, formatCurrentMonth } from "@/shared/utils/format";
 import { Calendar, TrendingUp, History, RefreshCcw } from "lucide-react";
 import { ChartBarMultiple } from "@/modules/clients/components/chart-bar-multiple";
 import { useState } from "react";
-import { getHistoricalAnalyticsAction } from "@/modules/clients/actions/get-chart-data-action";
+import { getHistoricalAnalyticsAction, revalidateAnalyticsBaseStats, revalidateHistoricalAnalytics } from "@/modules/clients/actions/get-chart-data-action";
 import { Button } from "@/core/ui/button";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 
 interface AnalyticsViewProps {
   initialStats: {
@@ -32,6 +34,24 @@ export function AnalyticsView({ initialStats, initialChartData }: AnalyticsViewP
     }
   };
 
+  const router = useRouter();
+  const [isPendingBase, startTransitionBase] = useTransition();
+  const [isPendingHist, startTransitionHist] = useTransition();
+
+  const handleRefreshBase = () => {
+    startTransitionBase(async () => {
+      await revalidateAnalyticsBaseStats();
+      router.refresh();
+    });
+  };
+
+  const handleRefreshHist = () => {
+    startTransitionHist(async () => {
+      await revalidateHistoricalAnalytics();
+      await fetchHistorical();
+    });
+  };
+
   return (
     <div className="flex flex-col gap-6 p-4 lg:p-6">
       <div className="flex flex-col gap-2 px-2">
@@ -52,7 +72,20 @@ export function AnalyticsView({ initialStats, initialChartData }: AnalyticsViewP
               <CardTitle className="text-sm font-medium">
                 Ganancias de {formatCurrentMonth()}
               </CardTitle>
-              <Calendar className="h-4 w-4 text-muted-foreground" />
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={handleRefreshBase}
+                  disabled={isPendingBase}
+                  className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                  title="Actu alizar datos"
+                >
+                  <RefreshCcw className={`h-3 w-3 ${isPendingBase ? 'animate-spin' : ''}`} />
+                  <span className="sr-only">Actualizar</span>
+                </Button>
+                <Calendar className="h-4 w-4 text-muted-foreground" />
+              </div>
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold mb-4">{formatCurrency(initialStats.monthlyEarnings)}</div>
@@ -67,7 +100,20 @@ export function AnalyticsView({ initialStats, initialChartData }: AnalyticsViewP
               <CardTitle className="text-sm font-medium">
                 Últimos 3 meses
               </CardTitle>
-              <TrendingUp className="h-4 w-4 text-muted-foreground" />
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={handleRefreshBase}
+                  disabled={isPendingBase}
+                  className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                  title="Actualizar datos"
+                >
+                  <RefreshCcw className={`h-3 w-3 ${isPendingBase ? 'animate-spin' : ''}`} />
+                  <span className="sr-only">Actualizar</span>
+                </Button>
+                <TrendingUp className="h-4 w-4 text-muted-foreground" />
+              </div>
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold mb-4">{formatCurrency(initialStats.threeMonthsEarnings)}</div>
@@ -82,7 +128,22 @@ export function AnalyticsView({ initialStats, initialChartData }: AnalyticsViewP
               <CardTitle className="text-sm font-medium">
                 Histórico total
               </CardTitle>
-              <History className="h-4 w-4 text-muted-foreground" />
+              <div className="flex items-center gap-2">
+                {historicalEarnings !== null && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={handleRefreshHist}
+                    disabled={isPendingHist || loadingHistorical}
+                    className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                    title="Recalcular histórico"
+                  >
+                    <RefreshCcw className={`h-3 w-3 ${(isPendingHist || loadingHistorical) ? 'animate-spin' : ''}`} />
+                    <span className="sr-only">Recalcular</span>
+                  </Button>
+                )}
+                <History className="h-4 w-4 text-muted-foreground" />
+              </div>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
               {historicalEarnings !== null ? (

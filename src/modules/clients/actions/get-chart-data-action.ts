@@ -1,5 +1,7 @@
 'use server'
 
+import { revalidateTag } from "next/cache";
+
 import { getGroupedAnalyticsData, getHistoricalAnalytics } from "@/modules/clients/queries/get-analytics-data"
 import { getCDMXDailyRange } from "@/shared/utils/date-helpers"
 
@@ -27,4 +29,12 @@ export async function getChartDataAction(days: number) {
 
 export async function getHistoricalAnalyticsAction() {
   return await getHistoricalAnalytics()
+}
+
+export async function revalidateAnalyticsBaseStats() {
+  revalidateTag('analytics-base-stats', { expire: 0 })
+}
+
+export async function revalidateHistoricalAnalytics() {
+  revalidateTag('analytics-historical', { expire: 0 })
 }
