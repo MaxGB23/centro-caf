@@ -89,19 +89,19 @@ export function SearchFilter({ table }: SearchFilterProps) {
             value={status || "all"}
             onValueChange={handleStatusChange}
           >
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="lg:w-[130px]">
               <IconFilter className="mr-2 h-4 w-4" />
               <SelectValue placeholder="Filtrar por estatus" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todos</SelectItem>
-              <SelectItem value="Activo">Cliente Activo</SelectItem>
-              <SelectItem value="Inactivo">Cliente Inactivo</SelectItem>
+              <SelectItem value="Activo">Activo</SelectItem>
+              <SelectItem value="Inactivo">Inactivo</SelectItem>
             </SelectContent>
           </Select>
           {hasFilters && (
             <Button
-              variant="ghost"
+              variant="outline"
               onClick={clearFilters}
               className="h-8 px-2 lg:px-3"
             >

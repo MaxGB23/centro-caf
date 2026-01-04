@@ -4,7 +4,7 @@ import { SidebarInset, SidebarProvider } from "@/core/ui/sidebar";
 import type { ReactNode } from "react";
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
-  return <div>
+  return (
     <SidebarProvider
       style={
         {
@@ -19,6 +19,5 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         {children}
       </SidebarInset>
     </SidebarProvider>
-
-  </div>;
+  );
 }
