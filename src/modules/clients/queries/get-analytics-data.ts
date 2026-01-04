@@ -1,9 +1,12 @@
 import prisma from "@/core/db/prisma";
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 
 import { getCDMXLast3MonthsRange, getCDMXMonthRange } from "@/shared/utils/date-helpers";
 
 // Basic stats for quick dashboard/analytics overview
-export const getAnalyticsBaseStats = async () => {
+// Cached per request to allow reusing in multiple components
+export const getAnalyticsBaseStats = cache(async () => {
   const { start: startOfMonth } = getCDMXMonthRange();
   const { start: startOfThreeMonthsAgo } = getCDMXLast3MonthsRange();
 
@@ -37,24 +40,30 @@ export const getAnalyticsBaseStats = async () => {
     monthlyEarnings: monthlyEarnings._sum.amount ?? 0,
     threeMonthsEarnings: threeMonthsEarnings._sum.amount ?? 0,
   };
-};
+});
 
 // Costly query: Run only on demand
-export const getHistoricalAnalytics = async () => {
-  const historicalEarnings = await prisma.payment.aggregate({
-    _sum: {
-      amount: true,
-    },
-  });
-  
-  return {
-    historicalEarnings: historicalEarnings._sum.amount ?? 0,
-  };
-}
+// Cached in Data Cache for 1 hour to reduce expensive aggregations
+export const getHistoricalAnalytics = unstable_cache(
+  async () => {
+    const historicalEarnings = await prisma.payment.aggregate({
+      _sum: {
+        amount: true,
+      },
+    });
+    
+    return {
+      historicalEarnings: historicalEarnings._sum.amount ?? 0,
+    };
+  },
+  ['analytics-historical'],
+  { revalidate: 3600, tags: ['analytics-historical'] }
+);
 
 // Helper to get SQL grouping logic
 // RangeType: 'week' | 'fortnight' | 'month' (day is implicit fallback if needed, but not requested for main logic)
-export const getGroupedAnalyticsData = async (
+// Cached per request
+export const getGroupedAnalyticsData = cache(async (
   startDate: Date, 
   endDate: Date, 
   grouping: 'week' | 'fortnight' | 'month'
@@ -81,7 +90,7 @@ export const getGroupedAnalyticsData = async (
         WHEN EXTRACT(DAY FROM ("sessionDate" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Mexico_City')) <= 15 
         THEN TO_CHAR("sessionDate" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Mexico_City', 'YYYY-MM-01')
         ELSE TO_CHAR("sessionDate" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Mexico_City', 'YYYY-MM-16')
-      END
+        END
     `
     // Payments are pure dates
     dateProjectionPayment = `
@@ -151,4 +160,5 @@ export const getGroupedAnalyticsData = async (
   });
 
   return Array.from(combinedData.values()).sort((a, b) => a.date.localeCompare(b.date));
-}
+});
+

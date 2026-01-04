@@ -51,12 +51,13 @@ import { getChartDataAction } from "@/modules/clients/actions/get-chart-data-act
 
 interface ChartBarMultipleProps {
   className?: string
+  initialData?: { date: string; ganancias: number; pacientes: number }[]
 }
 
-export function ChartBarMultiple({ className }: ChartBarMultipleProps) {
+export function ChartBarMultiple({ className, initialData }: ChartBarMultipleProps) {
   const isMobile = useIsMobile()
   const [timeRange, setTimeRange] = React.useState("30d")
-  const [data, setData] = React.useState<{ date: string; ganancias: number; pacientes: number }[]>([])
+  const [data, setData] = React.useState<{ date: string; ganancias: number; pacientes: number }[]>(initialData || [])
   const [loading, setLoading] = React.useState(false)
 
   React.useEffect(() => {
@@ -66,6 +67,19 @@ export function ChartBarMultiple({ className }: ChartBarMultipleProps) {
   }, [isMobile])
 
   React.useEffect(() => {
+    // Skip fetch if we have initialData and we are on the default range (30d)
+    // AND the data hasn't been changed yet (e.g. first render)
+    // Actually, simpler logic: if timeRange is 30d and we *have* data (which might be initial), 
+    // we technically don't need to refetch unless we think it's stale. 
+    // But since this runs on mount, we want to prevent the mount fetch.
+
+    // NOTE: This useEffect runs on mount (timeRange='30d'). 
+    // If we passed initialData, we don't want to re-fetch "30d" immediately.
+
+    if (timeRange === "30d" && initialData && data === initialData) {
+      return
+    }
+
     const fetchData = async () => {
       setLoading(true)
       const days = timeRange === "30d" ? 30 : timeRange === "90d" ? 90 : 365

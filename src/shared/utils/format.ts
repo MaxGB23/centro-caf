@@ -192,9 +192,9 @@ export const formatChartWeek = (dateString: string) => {
   const endDay = end.getDate()
 
   if (sM === eM) {
-    return `${startDay}-${endDay} ${sM}`
+    return `${startDay} - ${endDay} ${sM}`
   }
-  return `${startDay} ${sM}-${endDay} ${eM}`
+  return `${startDay} ${sM} - ${endDay} ${eM}`
 }
 
 

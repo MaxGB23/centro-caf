@@ -13,9 +13,10 @@ interface AnalyticsViewProps {
     monthlyEarnings: number;
     threeMonthsEarnings: number;
   };
+  initialChartData: { date: string; ganancias: number; pacientes: number }[];
 }
 
-export function AnalyticsView({ initialStats }: AnalyticsViewProps) {
+export function AnalyticsView({ initialStats, initialChartData }: AnalyticsViewProps) {
   const [historicalEarnings, setHistoricalEarnings] = useState<number | null>(null);
   const [loadingHistorical, setLoadingHistorical] = useState(false);
 
@@ -41,7 +42,7 @@ export function AnalyticsView({ initialStats }: AnalyticsViewProps) {
       <div className="grid gap-4 grid-cols-1 md:grid-cols-6 ">
         {/* Left side */}
         <div className="md:col-span-4">
-          <ChartBarMultiple className="" />
+          <ChartBarMultiple initialData={initialChartData} />
         </div>
 
         {/* Right side */}
@@ -98,7 +99,7 @@ export function AnalyticsView({ initialStats }: AnalyticsViewProps) {
                   {loadingHistorical ? 'Calculando...' : 'Calcular histórico'}
                 </Button>
               )}
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted-foreground mt-4">
                 Total acumulado desde el inicio
               </p>
             </CardContent>
