@@ -1,6 +1,6 @@
 "use client"
 
-import { formatChartDate, formatChartMonth, formatChartWeek } from "@/shared/utils/format"
+import { formatChartDate, formatChartMonth, formatChartWeek, formatChartQuincena } from "@/shared/utils/format"
 
 import * as React from "react"
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
@@ -154,10 +154,7 @@ export function ChartBarMultiple({ className, initialData }: ChartBarMultiplePro
                 if (timeRange === "365d") {
                   return formatChartMonth(value)
                 } else if (timeRange === "90d") {
-                  const [, , dStr] = value.split("-")
-                  const day = parseInt(dStr, 10)
-                  const month = formatChartMonth(value)
-                  return day <= 15 ? `1ª Q ${month}` : `2ª Q ${month}`
+                  return formatChartQuincena(value)
                 }
                 // For 30d (weekly) or default
                 return formatChartWeek(value)

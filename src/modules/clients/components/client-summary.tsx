@@ -102,7 +102,6 @@ export function ClientSummary({ client }: ClientSummaryProps) {
                   <DollarSign className="h-4 w-4 mr-2" />
                   <span className="hidden lg:block">Pago</span>
                 </Button>
-                {/* dosable si no hay sesiones restantes */}
                 <Button variant="outline" className="w-full" onClick={() => setOpenAddSession(true)} disabled={client.activePackage.sessionsRemaining === 0}>
                   <CalendarCheck className="h-4 w-4 mr-2" />
                   {client.activePackage.sessionsRemaining <= 0 ? (

@@ -198,3 +198,23 @@ export const formatChartWeek = (dateString: string) => {
 }
 
 
+
+/**
+ * Formats a Chart Label Date (YYYY-MM-DD) to a Quincena Range.
+ * Input is usually YYYY-MM-01 or YYYY-MM-16.
+ */
+export const formatChartQuincena = (dateString: string) => {
+  const [y, m, d] = dateString.split('-').map(Number)
+  if (!y || !m || !d) return dateString
+  
+  const date = new Date(y, m - 1, d, 12, 0, 0)
+  const monthName = date.toLocaleDateString('es-MX', { month: 'short' }).replace('.', '')
+  const month = monthName.charAt(0).toUpperCase() + monthName.slice(1)
+
+  if (d <= 15) {
+    return `01-15 ${month}`
+  } else {
+    const lastDay = new Date(y, m, 0).getDate()
+    return `16-${lastDay} ${month}`
+  }
+}

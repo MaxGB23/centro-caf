@@ -39,14 +39,14 @@ export function AnalyticsView({ initialStats, initialChartData }: AnalyticsViewP
         <p className="text-muted-foreground">Resumen financiero y métricas de crecimiento</p>
       </div>
 
-      <div className="grid gap-4 grid-cols-1 md:grid-cols-6 ">
+      <div className="grid gap-4 grid-cols-1 md:grid-cols-10 ">
         {/* Left side */}
-        <div className="md:col-span-4">
+        <div className="md:col-span-7">
           <ChartBarMultiple initialData={initialChartData} />
         </div>
 
         {/* Right side */}
-        <div className="grid grid-cols-1 md:col-span-2 gap-4 w-full">
+        <div className="md:col-span-3 grid grid-cols-1 gap-4 w-full">
           <Card className="h-full">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium">
@@ -72,7 +72,7 @@ export function AnalyticsView({ initialStats, initialChartData }: AnalyticsViewP
             <CardContent>
               <div className="text-2xl font-bold mb-4">{formatCurrency(initialStats.threeMonthsEarnings)}</div>
               <p className="text-xs text-muted-foreground">
-                Ingresos del trimestre (90 días)
+                Ingresos del trimestre
               </p>
             </CardContent>
           </Card>
@@ -91,16 +91,16 @@ export function AnalyticsView({ initialStats, initialChartData }: AnalyticsViewP
                 <Button
                   variant="outline"
                   size="sm"
-                  className="w-full flex items-center gap-2"
+                  className="flex items-center gap-2 bg-blue-400 text-white dark:bg-indigo-500"
                   onClick={fetchHistorical}
                   disabled={loadingHistorical}
                 >
                   <RefreshCcw className={`h-4 w-4 ${loadingHistorical ? 'animate-spin' : ''}`} />
-                  {loadingHistorical ? 'Calculando...' : 'Calcular histórico'}
+                  {loadingHistorical ? 'Calculando...' : 'Calcular'}
                 </Button>
               )}
-              <p className="text-xs text-muted-foreground mt-4">
-                Total acumulado desde el inicio
+              <p className="text-xs text-muted-foreground mt-3">
+                Ganancias totales
               </p>
             </CardContent>
           </Card>

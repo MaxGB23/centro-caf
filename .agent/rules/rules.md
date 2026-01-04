@@ -403,3 +403,17 @@ El HTML semántico es parte de la arquitectura del markup.
 - Markup más legible y mantenible
 
 ---
+## Server-Only Boundaries
+
+Todo archivo que:
+
+- Acceda a Prisma o DB
+- Use variables de entorno privadas
+- Contenga lógica de analytics
+- Use `"use cache"`
+- Defina queries o cálculos críticos
+
+**DEBE** incluir en la primera línea:
+
+```ts
+import 'server-only'

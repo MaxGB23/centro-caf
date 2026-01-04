@@ -177,18 +177,21 @@ export const columns: ColumnDef<Client>[] = [
 
       if (!date) return <div className="text-sm text-muted-foreground">No programada</div>
 
+      const sessionDate = new Date(date)
+      const isOverdue = sessionDate < new Date()
+
       return (
         <div className="text-sm">
           <div className="">
-            {format(new Date(date), "dd 'de' MMMM", { locale: es })}
+            {format(sessionDate, "dd 'de' MMMM", { locale: es })}
           </div>
-          <span className="text-xs text-muted-foreground">
-            Cita {formatDistanceToNow(new Date(date), {
-              addSuffix: true,
+          <span className={`text-xs ${isOverdue ? "text-destructive font-medium" : "text-blue-600 dark:text-blue-300 font-medium"}`}>
+            {isOverdue ? "Atrasada " : "Cita en "}
+            {formatDistanceToNow(sessionDate, {
+              addSuffix: false, // We added prefix manually for better control or just rely on addSuffix
               locale: es,
             })}
           </span>
-
         </div>
       )
     },

@@ -5,42 +5,47 @@ import { unstable_cache } from "next/cache";
 import { getCDMXLast3MonthsRange, getCDMXMonthRange } from "@/shared/utils/date-helpers";
 
 // Basic stats for quick dashboard/analytics overview
-// Cached per request to allow reusing in multiple components
-export const getAnalyticsBaseStats = cache(async () => {
-  const { start: startOfMonth } = getCDMXMonthRange();
-  const { start: startOfThreeMonthsAgo } = getCDMXLast3MonthsRange();
+// Basic stats for quick dashboard/analytics overview
+// Cached in Data Cache for 15 minutes to reduce load
+export const getAnalyticsBaseStats = unstable_cache(
+  async () => {
+    const { start: startOfMonth } = getCDMXMonthRange();
+    const { start: startOfThreeMonthsAgo } = getCDMXLast3MonthsRange();
 
-  const [monthlyEarnings, threeMonthsEarnings] = await Promise.all([
-    // Monthly Earnings
-    prisma.payment.aggregate({
-      where: {
-        paymentDate: {
-          gte: startOfMonth,
+    const [monthlyEarnings, threeMonthsEarnings] = await Promise.all([
+      // Monthly Earnings
+      prisma.payment.aggregate({
+        where: {
+          paymentDate: {
+            gte: startOfMonth,
+          },
         },
-      },
-      _sum: {
-        amount: true,
-      },
-    }),
-    
-    // Last 3 Months Earnings
-    prisma.payment.aggregate({
-      where: {
-        paymentDate: {
-          gte: startOfThreeMonthsAgo,
+        _sum: {
+          amount: true,
         },
-      },
-      _sum: {
-        amount: true,
-      },
-    }),
-  ]);
+      }),
+      
+      // Last 3 Months Earnings
+      prisma.payment.aggregate({
+        where: {
+          paymentDate: {
+            gte: startOfThreeMonthsAgo,
+          },
+        },
+        _sum: {
+          amount: true,
+        },
+      }),
+    ]);
 
-  return {
-    monthlyEarnings: monthlyEarnings._sum.amount ?? 0,
-    threeMonthsEarnings: threeMonthsEarnings._sum.amount ?? 0,
-  };
-});
+    return {
+      monthlyEarnings: monthlyEarnings._sum.amount ?? 0,
+      threeMonthsEarnings: threeMonthsEarnings._sum.amount ?? 0,
+    };
+  },
+  ['analytics-base-stats'],
+  { revalidate: 900, tags: ['analytics-base-stats'] }
+);
 
 // Costly query: Run only on demand
 // Cached in Data Cache for 1 hour to reduce expensive aggregations
@@ -62,12 +67,13 @@ export const getHistoricalAnalytics = unstable_cache(
 
 // Helper to get SQL grouping logic
 // RangeType: 'week' | 'fortnight' | 'month' (day is implicit fallback if needed, but not requested for main logic)
-// Cached per request
-export const getGroupedAnalyticsData = cache(async (
-  startDate: Date, 
-  endDate: Date, 
-  grouping: 'week' | 'fortnight' | 'month'
-) => {
+// Cached in Data Cache for 15 minutes
+export const getGroupedAnalyticsData = unstable_cache(
+  async (
+    startDate: Date, 
+    endDate: Date, 
+    grouping: 'week' | 'fortnight' | 'month'
+  ) => {
   
   // 1. Define Date Projection for Sessions (CDMX)
   // We use a CTE or direct replacement. 
@@ -160,5 +166,8 @@ export const getGroupedAnalyticsData = cache(async (
   });
 
   return Array.from(combinedData.values()).sort((a, b) => a.date.localeCompare(b.date));
-});
+  },
+  ['analytics-grouped-data'],
+  { revalidate: 900, tags: ['analytics-grouped-data'] }
+);
 

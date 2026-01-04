@@ -1,6 +1,7 @@
 import { Separator } from "@/core/ui/separator"
 import { SidebarTrigger } from "@/core/ui/sidebar"
 import { ThemeToggle } from "@/shared/components/theme/theme-toggle"
+import { MotivationalQuoteCompact } from "../motivational-quote"
 
 export function SiteHeader() {
   return (
@@ -11,7 +12,9 @@ export function SiteHeader() {
           orientation="vertical"
           className="mx-2 data-[orientation=vertical]:h-4"
         />
-        <h1 className="text-base font-medium hidden lg:block">Dashboard Centro CAF Acámbaro</h1>
+        <div className="hidden lg:block">
+          <MotivationalQuoteCompact className=" opacity-70 dark:opacity-90" />
+        </div>
         <h1 className="text-base font-medium lg:hidden">Centro CAF Acámbaro</h1>
         <div className="ml-auto flex items-center gap-2">
           <ThemeToggle />
