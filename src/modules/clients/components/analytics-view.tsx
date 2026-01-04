@@ -91,7 +91,7 @@ export function AnalyticsView({ initialStats, initialChartData }: AnalyticsViewP
                 <Button
                   variant="outline"
                   size="sm"
-                  className="flex items-center gap-2 bg-blue-400 text-white dark:bg-indigo-500"
+                  className="flex items-center gap-2 bg-blue-400 hover:bg-blue-500 hover:text-white text-white dark:bg-indigo-500 dark:hover:bg-indigo-600 "
                   onClick={fetchHistorical}
                   disabled={loadingHistorical}
                 >

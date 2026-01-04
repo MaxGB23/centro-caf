@@ -85,13 +85,14 @@ export async function getDashboardClients() {
 export const getDashboardStats = async () => {
   const { start: todayStart, end: todayEnd } = getCDMXDailyRange();
   // Ensure "Start of Month" follows CDMX logic
-  const { start: startOfMonth } = getCDMXMonthRange();
+  const { start: startOfMonth, end: endOfMonth } = getCDMXMonthRange();
   
   const [monthlyEarnings, todaySessions, activeClientsCount, totalClientsCount] = await Promise.all([
     prisma.payment.aggregate({
       where: {
         paymentDate: {
           gte: startOfMonth,
+          lte: endOfMonth,
         },
       },
       _sum: {

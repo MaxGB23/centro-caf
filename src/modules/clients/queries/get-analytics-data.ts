@@ -9,8 +9,8 @@ import { getCDMXLast3MonthsRange, getCDMXMonthRange } from "@/shared/utils/date-
 // Cached in Data Cache for 15 minutes to reduce load
 export const getAnalyticsBaseStats = unstable_cache(
   async () => {
-    const { start: startOfMonth } = getCDMXMonthRange();
-    const { start: startOfThreeMonthsAgo } = getCDMXLast3MonthsRange();
+    const { start: startOfMonth, end: endOfMonth } = getCDMXMonthRange();
+    const { start: startOfThreeMonthsAgo, end: endOfThreeMonthsAgo } = getCDMXLast3MonthsRange();
 
     const [monthlyEarnings, threeMonthsEarnings] = await Promise.all([
       // Monthly Earnings
@@ -18,6 +18,7 @@ export const getAnalyticsBaseStats = unstable_cache(
         where: {
           paymentDate: {
             gte: startOfMonth,
+            lte: endOfMonth,
           },
         },
         _sum: {
@@ -30,6 +31,7 @@ export const getAnalyticsBaseStats = unstable_cache(
         where: {
           paymentDate: {
             gte: startOfThreeMonthsAgo,
+            lte: endOfThreeMonthsAgo,
           },
         },
         _sum: {
