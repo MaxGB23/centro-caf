@@ -25,7 +25,7 @@ interface PaginationControlsProps {
 
 export function PaginationControls({ table }: PaginationControlsProps) {
   return (
-    <div className="flex items-center justify-between px-4">
+    <div className="flex items-center px-4">
       <div className="text-muted-foreground hidden flex-1 text-sm lg:flex">
         {table.getFilteredSelectedRowModel().rows.length} de{" "}
         {table.getFilteredRowModel().rows.length} seleccionados.

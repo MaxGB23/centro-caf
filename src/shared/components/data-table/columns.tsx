@@ -185,7 +185,7 @@ export const columns: ColumnDef<Client>[] = [
           <div className="">
             {format(sessionDate, "dd 'de' MMMM", { locale: es })}
           </div>
-          <span className={`text-xs ${isOverdue ? "text-destructive font-medium" : "text-blue-600 dark:text-blue-300 font-medium"}`}>
+          <span className={`text-xs ${isOverdue ? "text-destructive/70 dark:text-destructive font-medium" : "text-muted-foreground"}`}>
             {isOverdue ? "Atrasada " : "Cita en "}
             {formatDistanceToNow(sessionDate, {
               addSuffix: false, // We added prefix manually for better control or just rely on addSuffix

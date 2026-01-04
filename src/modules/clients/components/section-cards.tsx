@@ -26,7 +26,7 @@ export function SectionCards({ stats }: SectionCardsProps) {
   }).format(stats.monthlyEarnings)
 
   return (
-    <div className="*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:shadow-xs lg:px-6 @lg/main:grid-cols-2 @5xl/main:grid-cols-3">
+    <div className="*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:shadow-xs lg:px-6 @lg/main:grid-cols-2 @3xl/main:grid-cols-3">
 
       <Card className="@container/card">
         <CardHeader>
@@ -74,20 +74,20 @@ export function SectionCards({ stats }: SectionCardsProps) {
           </div>
         </CardFooter>
       </Card>
-      <Card className="@container/card col-span-1 @lg/main:col-span-2 @5xl/main:col-span-1 transition-all">
-        <CardHeader className="relative @lg/main:flex @lg/main:flex-col @lg/main:items-center @lg/main:text-center @5xl/main:grid @5xl/main:items-start @5xl/main:text-left">
+      <Card className="@container/card col-span-1 @lg/main:col-span-2 @3xl/main:col-span-1 transition-all">
+        <CardHeader className="relative @lg/main:flex @lg/main:flex-col @lg/main:items-center @lg/main:text-center @3xl/main:grid @3xl/main:items-start @3xl/main:text-left">
           <CardDescription>Sesiones para hoy</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
             {stats.todaySessions} {stats.todaySessions === 1 ? 'Sesión' : 'Sesiones'} Hoy
           </CardTitle>
-          <CardAction className="@lg/main:absolute @lg/main:top-0 @lg/main:right-6 @5xl/main:static">
+          <CardAction className="@lg/main:absolute @lg/main:top-0 @lg/main:right-6 @3xl/main:static">
             <Badge variant="outline">
               <IconUser />
               {stats.todaySessions}
             </Badge>
           </CardAction>
         </CardHeader>
-        <CardFooter className="flex-col items-start gap-1.5 text-sm @lg/main:items-center @5xl/main:items-start">
+        <CardFooter className="flex-col items-start gap-1.5 text-sm @lg/main:items-center @3xl/main:items-start">
           <div className="line-clamp-1 flex gap-2 font-medium">
             Sesiones programadas <IconTrendingUp className="size-4" />
           </div>
