@@ -40,14 +40,26 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/core/ui/sidebar"
+
+import { usePathname } from "next/navigation";
 
 import { authClient } from "@/core/auth/auth-client"
 import Link from "next/link";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
+
   const { data: session } = authClient.useSession()
+  const pathname = usePathname()
+  const { isMobile, setOpenMobile } = useSidebar()
+
+  React.useEffect(() => {
+    if (isMobile) {
+      setOpenMobile(false)
+    }
+  }, [pathname, isMobile, setOpenMobile])
 
   const navData = {
     user: {
