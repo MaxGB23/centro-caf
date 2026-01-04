@@ -56,7 +56,7 @@ export function ClientActions({ id }: { id: string }) {
             onSelect={() => setShowDeleteDialog(true)}
           >
             <IconTrash className="mr-2 h-4 w-4 text-destructive" />
-            <span>Eliminar</span>
+            Eliminar
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

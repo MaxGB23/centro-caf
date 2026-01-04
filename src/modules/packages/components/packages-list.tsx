@@ -170,7 +170,7 @@ export function PackagesList({ clientId, packages }: PackagesListProps) {
                         setOpenDeletePackage(true)
                       }}
                     >
-                      <Trash2 className="mr-2 h-4 w-4" />
+                      <Trash2 className="mr-2 h-4 w-4 text-destructive" />
                       Eliminar paquete
                     </DropdownMenuItem>
                   </DropdownMenuContent>

@@ -126,7 +126,7 @@ export function SessionsList({ clientId, sessions }: SessionsListProps) {
                           setOpenDeleteSession(true)
                         }}
                       >
-                        <Trash2 className="mr-2 h-4 w-4" />
+                        <Trash2 className="mr-2 h-4 w-4 text-destructive" />
                         Eliminar sesión
                       </DropdownMenuItem>
                     </DropdownMenuContent>
