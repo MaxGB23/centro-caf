@@ -5,9 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDashboardClientsBase } from "@/modules/clients/queries/get-dashboard-clients-base";
 import { getDashboardStats } from "@/modules/clients/queries/get-dashboard-data";
-
 import { validateDashboardParams } from "@/shared/lib/searchparams";
-import { MotivationalQuoteCard } from "@/shared/components/motivational-quote";
 
 export default async function Page({
   searchParams,
