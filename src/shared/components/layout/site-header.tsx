@@ -12,10 +12,10 @@ export function SiteHeader() {
           orientation="vertical"
           className="mx-2 data-[orientation=vertical]:h-4"
         />
-        <div className="hidden lg:block">
+        <div className="hidden md:block">
           <MotivationalQuoteCompact className=" opacity-70 dark:opacity-90" />
         </div>
-        <h1 className="text-base font-medium lg:hidden">Centro CAF Acámbaro</h1>
+        <h1 className="text-base font-medium md:hidden">Centro CAF Acámbaro</h1>
         <div className="ml-auto flex items-center gap-2">
           <ThemeToggle />
         </div>

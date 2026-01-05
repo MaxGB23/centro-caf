@@ -105,13 +105,13 @@ export function EditPackageDialog({ package: pkg, clientId, open, onOpenChange }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <form onSubmit={editPackageForm.handleSubmit(onSubmitEditPackage)}>
-          <DialogHeader>
+      <DialogContent scrollable>
+        <form onSubmit={editPackageForm.handleSubmit(onSubmitEditPackage)} className="flex flex-col h-full overflow-hidden">
+          <DialogHeader className="p-6 pb-2">
             <DialogTitle>Editar paquete</DialogTitle>
             <DialogDescription>Modificar los detalles del paquete</DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
+          <div className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
             <FieldGroup>
               <Controller
                 control={editPackageForm.control}
@@ -173,7 +173,7 @@ export function EditPackageDialog({ package: pkg, clientId, open, onOpenChange }
               />
             </FieldGroup>
           </div>
-          <DialogFooter>
+          <DialogFooter className="p-6 pt-2">
             <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>Cancelar</Button>
             <Button type="submit" disabled={isEditingPackage}>
               {isEditingPackage ? "Guardando..." : "Guardar cambios"}

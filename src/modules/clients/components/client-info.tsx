@@ -127,15 +127,15 @@ export function ClientInfo({ client }: ClientInfoProps) {
               Editar
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl">
-            <form onSubmit={editInfoForm.handleSubmit(onSubmitEditInfo)}>
-              <DialogHeader>
+          <DialogContent scrollable>
+            <form onSubmit={editInfoForm.handleSubmit(onSubmitEditInfo)} className="flex flex-col h-full overflow-hidden">
+              <DialogHeader className="p-6 pb-2">
                 <DialogTitle>Editar información del cliente</DialogTitle>
                 <DialogDescription>
                   Actualiza los datos personales y médicos del cliente
                 </DialogDescription>
               </DialogHeader>
-              <div className="grid gap-4 py-4">
+              <div className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
                 <FieldGroup>
                   <Controller
                     control={editInfoForm.control}
@@ -236,7 +236,7 @@ export function ClientInfo({ client }: ClientInfoProps) {
                   />
                 </FieldGroup>
               </div>
-              <DialogFooter className="mt-4">
+              <DialogFooter className="p-6 pt-2">
                 <Button variant="outline" type="button" onClick={() => setOpenEditInfo(false)}>
                   Cancelar
                 </Button>

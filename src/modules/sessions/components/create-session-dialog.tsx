@@ -81,13 +81,13 @@ export function CreateSessionDialog({ packageId, open, onOpenChange }: CreateSes
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <form onSubmit={sessionForm.handleSubmit(onSubmitSession)}>
-          <DialogHeader>
+      <DialogContent scrollable>
+        <form onSubmit={sessionForm.handleSubmit(onSubmitSession)} className="flex flex-col h-full overflow-hidden">
+          <DialogHeader className="p-6 pb-2">
             <DialogTitle>Agregar sesión</DialogTitle>
             <DialogDescription>Registrar asistencia a una sesión</DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
+          <div className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
             <FieldGroup>
               <div className="grid grid-cols-2 gap-4">
                 <Controller
@@ -135,7 +135,7 @@ export function CreateSessionDialog({ packageId, open, onOpenChange }: CreateSes
               />
             </FieldGroup>
           </div>
-          <DialogFooter>
+          <DialogFooter className="p-6 pt-2">
             <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>Cancelar</Button>
             <Button type="submit" disabled={isCreatingSession}>
               {isCreatingSession ? "Guardando..." : "Guardar sesión"}

@@ -70,15 +70,15 @@ export function CreateClientDialog({ open, onOpenChange }: CreateClientDialogPro
           <span>Agregar Cliente</span>
         </Button>
       </DialogTrigger>
-      <DialogContent>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
-          <DialogHeader>
+      <DialogContent scrollable>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full overflow-hidden">
+          <DialogHeader className="p-6 pb-2">
             <DialogTitle>Agregar nuevo cliente</DialogTitle>
             <DialogDescription>
               Ingresa los datos del nuevo cliente para registrarlo en el sistema.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
+          <div className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
             <FieldGroup>
               <Controller
                 name="name"
@@ -175,7 +175,7 @@ export function CreateClientDialog({ open, onOpenChange }: CreateClientDialogPro
               />
             </FieldGroup>
           </div>
-          <DialogFooter>
+          <DialogFooter className="p-6 pt-2">
             <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>

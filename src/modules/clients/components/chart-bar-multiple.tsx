@@ -106,9 +106,13 @@ export function ChartBarMultiple({ className, initialData }: ChartBarMultiplePro
   return (
     <Card className={`flex flex-col ${className}`}>
       <CardHeader>
-        <CardTitle>Total de Ganancias y Pacientes Activos</CardTitle>
-        <CardDescription>
+        <CardTitle className="hidden md:block">Ganancias y Pacientes Activos</CardTitle>
+        <CardTitle className="md:hidden">Ganancias y Pacientes</CardTitle>
+        <CardDescription className="hidden md:block">
           Analíticas comparativas del periodo seleccionado
+        </CardDescription>
+        <CardDescription className="md:hidden">
+          Analíticas por periodo
         </CardDescription>
         <CardAction>
           <ToggleGroup

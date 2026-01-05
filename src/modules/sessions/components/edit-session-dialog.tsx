@@ -98,13 +98,13 @@ export function EditSessionDialog({ session, clientId, open, onOpenChange }: Edi
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <form onSubmit={editSessionForm.handleSubmit(onSubmitEditSession)}>
-          <DialogHeader>
+      <DialogContent scrollable>
+        <form onSubmit={editSessionForm.handleSubmit(onSubmitEditSession)} className="flex flex-col h-full overflow-hidden">
+          <DialogHeader className="p-6 pb-2">
             <DialogTitle>Editar sesión</DialogTitle>
             <DialogDescription>Modificar los detalles de la sesión</DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
+          <div className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
             <FieldGroup>
               <div className="grid grid-cols-2 gap-4">
                 <Controller
@@ -152,7 +152,7 @@ export function EditSessionDialog({ session, clientId, open, onOpenChange }: Edi
               />
             </FieldGroup>
           </div>
-          <DialogFooter>
+          <DialogFooter className="p-6 pt-2">
             <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>Cancelar</Button>
             <Button type="submit" disabled={isEditingSession}>
               {isEditingSession ? "Guardando..." : "Guardar cambios"}

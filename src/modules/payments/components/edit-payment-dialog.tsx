@@ -99,13 +99,13 @@ export function EditPaymentDialog({ payment, clientId, open, onOpenChange }: Edi
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <form onSubmit={editPaymentForm.handleSubmit(onSubmitEditPayment)}>
-          <DialogHeader>
+      <DialogContent scrollable>
+        <form onSubmit={editPaymentForm.handleSubmit(onSubmitEditPayment)} className="flex flex-col h-full overflow-hidden">
+          <DialogHeader className="p-6 pb-2">
             <DialogTitle>Editar pago</DialogTitle>
             <DialogDescription>Modificar los detalles del pago</DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
+          <div className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
             <FieldGroup>
               <Controller
                 control={editPaymentForm.control}
@@ -166,7 +166,7 @@ export function EditPaymentDialog({ payment, clientId, open, onOpenChange }: Edi
               />
             </FieldGroup>
           </div>
-          <DialogFooter>
+          <DialogFooter className="p-6 pt-2">
             <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>Cancelar</Button>
             <Button type="submit" disabled={isEditingPayment}>
               {isEditingPayment ? "Guardando..." : "Guardar cambios"}
