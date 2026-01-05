@@ -185,12 +185,12 @@ export const columns: ColumnDef<Client>[] = [
           <div className="">
             {format(sessionDate, "dd 'de' MMMM", { locale: es })}
           </div>
-          <span className={`text-xs ${isOverdue ? "text-destructive/70 dark:text-rose-400 font-medium" : "text-blue-500/85 dark:text-blue-300 font-medium"}`}>
+          <span className={`text-xs ${isOverdue ? "font-medium text-destructive/70 dark:text-destructive dark:brightness-120" : "font-medium text-blue-500/85 dark:text-blue-300"}`}>
             {isOverdue ? "Atrasada " : "Cita en "}
             {formatDistanceToNow(sessionDate, {
-              addSuffix: false, // We added prefix manually for better control or just rely on addSuffix
+              addSuffix: false,
               locale: es,
-            })}
+            }).replace("alrededor de ", "")}
           </span>
         </div>
       )
