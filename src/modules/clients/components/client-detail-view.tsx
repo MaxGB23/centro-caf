@@ -88,8 +88,8 @@ export function ClientDetailView({
   const [openAddPackage, setOpenAddPackage] = useState(false)
 
   return (
-    <div className="flex flex-col h-full">
-      <main className="flex-1 overflow-auto p-6 pt-4 ">
+    <div className="flex flex-col">
+      <div className="p-6 pt-4 ">
 
         <div className="px-2 space-y-3 xl:px-12">
           <div className="flex items-center">
@@ -174,7 +174,7 @@ export function ClientDetailView({
             </TabsContent>
           </Tabs>
         </div>
-      </main>
+      </div>
     </div>
   )
 }
