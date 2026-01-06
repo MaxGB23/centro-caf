@@ -67,7 +67,7 @@ export const columns: ColumnDef<Client>[] = [
     accessorKey: "patologia",
     header: "Patología",
     cell: ({ row }) => (
-      <div className="text-sm whitespace-normal break-words">
+      <div className="text-sm whitespace-normal wrap-break-word">
         {row.original.patologia}
       </div>
     ),
