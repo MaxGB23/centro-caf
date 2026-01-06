@@ -76,23 +76,24 @@ export function EditSessionDialog({ session, clientId, open, onOpenChange }: Edi
     if (!session) return
     setIsEditingSession(true)
 
-    // Combine date and time
-    const dateTimeString = `${data.sessionDate}T${data.sessionTime}:00`
-    const sessionDate = new Date(dateTimeString)
+    try {
+      // Combine date and time
+      const dateTimeString = `${data.sessionDate}T${data.sessionTime}:00`
+      const sessionDate = new Date(dateTimeString)
 
-    const res = await updateSession({
-      sessionId: session.id,
-      sessionDate: sessionDate,
-      status: data.status as "Pendiente" | "Asistida" | "Cancelada",
-      clientId: clientId,
-    })
+      await updateSession({
+        sessionId: session.id,
+        sessionDate: sessionDate,
+        status: data.status as "Pendiente" | "Asistida" | "Cancelada",
+        clientId: clientId,
+      })
 
-    setIsEditingSession(false)
-    if (res.error) {
-      toast.error(res.error)
-    } else {
       toast.success("Sesión actualizada correctamente")
       onOpenChange(false)
+    } catch (error: any) {
+      toast.error(error.message || "Error al actualizar la sesión")
+    } finally {
+      setIsEditingSession(false)
     }
   }
 

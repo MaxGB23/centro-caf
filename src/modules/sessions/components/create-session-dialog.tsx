@@ -59,23 +59,24 @@ export function CreateSessionDialog({ packageId, open, onOpenChange }: CreateSes
     if (!packageId) return
     setIsCreatingSession(true)
 
-    // Combine date and time
-    const dateTimeString = `${data.sessionDate}T${data.sessionTime}:00`
-    const sessionDate = new Date(dateTimeString)
+    try {
+      // Combine date and time
+      const dateTimeString = `${data.sessionDate}T${data.sessionTime}:00`
+      const sessionDate = new Date(dateTimeString)
 
-    const res = await createSession({
-      packageId: packageId,
-      sessionDate: sessionDate,
-      status: data.status as "Pendiente" | "Asistida" | "Cancelada",
-    })
+      await createSession({
+        packageId: packageId,
+        sessionDate: sessionDate,
+        status: data.status as "Pendiente" | "Asistida" | "Cancelada",
+      })
 
-    setIsCreatingSession(false)
-    if (res.error) {
-      toast.error(res.error)
-    } else {
       toast.success("Sesión registrada correctamente")
       sessionForm.reset()
       onOpenChange(false)
+    } catch (error: any) {
+      toast.error(error.message || "Error al registrar la sesión")
+    } finally {
+      setIsCreatingSession(false)
     }
   }
 

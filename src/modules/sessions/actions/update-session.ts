@@ -12,11 +12,15 @@ const updateSessionSchema = z.object({
   clientId: z.string().uuid(),
 });
 
+import { validateEditorOrAdmin } from "@/core/auth/guards";
+
 export async function updateSession(data: z.infer<typeof updateSessionSchema>) {
+  await validateEditorOrAdmin();
+
   const result = updateSessionSchema.safeParse(data);
 
   if (!result.success) {
-    return { error: "Datos inválidos" };
+    throw new Error("Datos inválidos");
   }
 
   try {
@@ -32,9 +36,9 @@ export async function updateSession(data: z.infer<typeof updateSessionSchema>) {
 
     revalidatePath(`/dashboard/cliente/${clientId}`);
 
-    return { success: true, session };
+    return session;
   } catch (error) {
     console.error("Error updating session:", error);
-    return { error: "Error al actualizar la sesión" };
+    throw new Error("Error al actualizar la sesión");
   }
 }

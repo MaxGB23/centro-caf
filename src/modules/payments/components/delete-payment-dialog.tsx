@@ -29,14 +29,14 @@ export function DeletePaymentDialog({ paymentId, clientId, open, onOpenChange }:
     if (!paymentId) return
     setIsDeletingPayment(true)
 
-    const res = await deletePayment({ paymentId: paymentId, clientId: clientId })
-
-    setIsDeletingPayment(false)
-    if (res.error) {
-      toast.error(res.error)
-    } else {
+    try {
+      await deletePayment({ paymentId: paymentId, clientId: clientId })
       toast.success("Pago eliminado correctamente")
       onOpenChange(false)
+    } catch (error: any) {
+      toast.error(error.message || "Error al eliminar el pago")
+    } finally {
+      setIsDeletingPayment(false)
     }
   }
 

@@ -71,19 +71,17 @@ export function CreatePackageDialog({ clientId, open, onOpenChange }: CreatePack
 
   async function onSubmitPackage(data: PackageFormValues) {
     setIsCreatingPackage(true)
-    const formattedData = {
-      clientId: data.clientId,
-      packageType: data.packageType,
-      totalPrice: Number(data.totalPrice),
-      startDate: parseDateOnly(data.startDate),
-    }
 
-    const res = await createPackage(formattedData)
+    try {
+      const formattedData = {
+        clientId: data.clientId,
+        packageType: data.packageType,
+        totalPrice: Number(data.totalPrice),
+        startDate: parseDateOnly(data.startDate),
+      }
 
-    setIsCreatingPackage(false)
-    if (res.error) {
-      toast.error(res.error)
-    } else {
+      await createPackage(formattedData)
+
       toast.success("Paquete creado correctamente")
       packageForm.reset({
         clientId: clientId,
@@ -92,6 +90,10 @@ export function CreatePackageDialog({ clientId, open, onOpenChange }: CreatePack
         startDate: getLocalDateInputValue(),
       })
       onOpenChange(false)
+    } catch (error: any) {
+      toast.error(error.message || "Error al crear el paquete")
+    } finally {
+      setIsCreatingPackage(false)
     }
   }
 

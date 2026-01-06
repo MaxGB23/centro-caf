@@ -28,14 +28,14 @@ export function DeletePackageDialog({ packageId, open, onOpenChange }: DeletePac
     if (!packageId) return
     setIsDeletingPackage(true)
 
-    const res = await deletePackage({ packageId: packageId })
-
-    setIsDeletingPackage(false)
-    if (res.error) {
-      toast.error(res.error)
-    } else {
+    try {
+      await deletePackage({ packageId: packageId })
       toast.success("Paquete eliminado correctamente")
       onOpenChange(false)
+    } catch (error: any) {
+      toast.error(error.message || "Error al eliminar el paquete")
+    } finally {
+      setIsDeletingPackage(false)
     }
   }
 

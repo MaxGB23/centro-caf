@@ -31,5 +31,7 @@ export const auth = betterAuth({
   plugins: [nextCookies()],
 });
 
-// export type Session = typeof auth.$Infer.Session;
-// export type User = typeof auth.$Infer.Session.user;
+export type Session = typeof auth.$Infer.Session;
+export type User = typeof auth.$Infer.Session.user;
+export type Role = "Admin" | "Editor" | "Viewer";
+

@@ -3,16 +3,19 @@
 import prisma from "@/core/db/prisma";
 import { revalidatePath } from "next/cache";
 
+import { validateEditorOrAdmin } from "@/core/auth/guards";
+
 export async function deleteClient(id: string) {
+  await validateEditorOrAdmin();
+
   try {
     await prisma.client.delete({
       where: { id },
     });
 
     revalidatePath("/dashboard", "page");
-    return { success: true };
   } catch (error) {
     console.error("Error deleting client:", error);
-    return { error: "No se pudo eliminar el cliente." };
+    throw new Error("No se pudo eliminar el cliente.");
   }
 }

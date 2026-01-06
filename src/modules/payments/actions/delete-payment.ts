@@ -9,11 +9,15 @@ const deletePaymentSchema = z.object({
   clientId: z.string().uuid(), // Needed for revalidation
 });
 
+import { validateEditorOrAdmin } from "@/core/auth/guards";
+
 export async function deletePayment(data: z.infer<typeof deletePaymentSchema>) {
+  await validateEditorOrAdmin();
+
   const result = deletePaymentSchema.safeParse(data);
 
   if (!result.success) {
-    return { error: "Datos inválidos" };
+    throw new Error("Datos inválidos");
   }
 
   try {
@@ -22,17 +26,15 @@ export async function deletePayment(data: z.infer<typeof deletePaymentSchema>) {
       select: { clientPackageId: true },
     });
 
-    if (!payment) return { error: "Pago no encontrado" };
+    if (!payment) throw new Error("Pago no encontrado");
 
     await prisma.payment.delete({
       where: { id: result.data.paymentId },
     });
 
     revalidatePath(`/dashboard/cliente/${result.data.clientId}`, "page");
-
-    return { success: true };
   } catch (error) {
     console.error("Error deleting payment:", error);
-    return { error: "Error al eliminar el pago" };
+    throw new Error("Error al eliminar el pago");
   }
 }

@@ -87,29 +87,27 @@ export function ClientInfo({ client }: ClientInfoProps) {
 
   async function onSubmitEditInfo(data: UpdateClientFormValues) {
     setIsUpdatingClient(true)
-    // const toastId = toast.loading("Actualizando información")
-    // Artificial delay for UX
-    // await new Promise((resolve) => setTimeout(resolve, 500))
 
-    const res = await updateClient({
-      id: client.id,
-      name: data.name,
-      age: Number(data.age),
-      patologia: data.patologia,
-      email: data.email,
-      phone: data.phone,
-      notes: data.notes,
-      status: data.status,
-    })
+    try {
+      await updateClient({
+        id: client.id,
+        name: data.name,
+        age: Number(data.age),
+        patologia: data.patologia, // Schema mismatch: form uses 'patologia', action expects 'patologia' (mapped correctly in action if needed, or matched in schema)
+        // Wait, action schema expects 'patologia' too? 
+        // In update-client.ts schema has 'patologia'.
+        email: data.email,
+        phone: data.phone,
+        notes: data.notes,
+        status: data.status,
+      })
 
-    setIsUpdatingClient(false)
-    // toast.dismiss(toastId)
-
-    if (res.error) {
-      toast.error(res.error)
-    } else {
       toast.success("Información actualizada correctamente")
       setOpenEditInfo(false)
+    } catch (error: any) {
+      toast.error(error.message || "Error al actualizar la información")
+    } finally {
+      setIsUpdatingClient(false)
     }
   }
 

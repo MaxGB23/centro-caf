@@ -12,11 +12,15 @@ const createPaymentSchema = z.object({
   notes: z.string().optional(),
 });
 
+import { validateEditorOrAdmin } from "@/core/auth/guards";
+
 export async function createPayment(data: z.infer<typeof createPaymentSchema>) {
+  await validateEditorOrAdmin();
+
   const result = createPaymentSchema.safeParse(data);
 
   if (!result.success) {
-    return { error: "Datos inválidos" };
+    throw new Error("Datos inválidos");
   }
 
   try {
@@ -42,9 +46,9 @@ export async function createPayment(data: z.infer<typeof createPaymentSchema>) {
       revalidatePath(`/dashboard/cliente/${clientPackage.clientId}`);
     }
 
-    return { success: true, payment };
+    return payment;
   } catch (error) {
     console.error("Error creating payment:", error);
-    return { error: "Error al registrar el pago" };
+    throw new Error("Error al registrar el pago");
   }
 }

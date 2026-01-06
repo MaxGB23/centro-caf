@@ -46,3 +46,62 @@ Auth helpers must be separated by execution layer:
 - Never mix navigation logic in Server Actions
 
 Folder structure communicates behavior.
+
+🔐 Server Actions – Security & Error Handling
+Autenticación y permisos
+
+Todas las Server Actions deben validar sesión.
+
+Acciones de escritura requieren rol Admin o Editor.
+
+await requireSession();
+await requireEditorOrAdmin();
+
+Manejo de errores
+
+❌ Prohibido:
+
+Retornar { error }, { success }
+
+Controlar flujo con try/catch en el server
+
+✅ Obligatorio:
+
+Lanzar errores con throw
+
+throw new Error("Unauthorized");
+throw new Error("Datos inválidos");
+
+Cliente (UX)
+
+El cliente maneja el UX con try/catch
+
+Mostrar errores con toast o UI
+
+try {
+  await action();
+} catch (e) {
+  toast.error(getErrorMessage(e));
+}
+
+Validación
+
+Zod es la fuente de verdad
+
+Validar en el server con safeParse
+
+Lanzar error si falla
+
+Tipado
+
+Usar roles tipados:
+
+type Role = "Admin" | "Editor" | "Viewer";
+
+
+Evitar any y casteos arbitrarios
+
+Regla de oro
+
+Las Server Actions fallan.
+El cliente decide cómo mostrarlas.

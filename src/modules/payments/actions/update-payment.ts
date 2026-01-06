@@ -13,11 +13,15 @@ const updatePaymentSchema = z.object({
   clientId: z.string().uuid(),
 });
 
+import { validateEditorOrAdmin } from "@/core/auth/guards";
+
 export async function updatePayment(data: z.infer<typeof updatePaymentSchema>) {
+  await validateEditorOrAdmin();
+
   const result = updatePaymentSchema.safeParse(data);
 
   if (!result.success) {
-    return { error: "Datos inválidos" };
+    throw new Error("Datos inválidos");
   }
 
   try {
@@ -35,9 +39,9 @@ export async function updatePayment(data: z.infer<typeof updatePaymentSchema>) {
 
     revalidatePath(`/dashboard/cliente/${clientId}`);
 
-    return { success: true, payment };
+    return payment;
   } catch (error) {
     console.error("Error updating payment:", error);
-    return { error: "Error al actualizar el pago" };
+    throw new Error("Error al actualizar el pago");
   }
 }

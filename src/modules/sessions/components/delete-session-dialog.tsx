@@ -29,14 +29,14 @@ export function DeleteSessionDialog({ sessionId, clientId, open, onOpenChange }:
     if (!sessionId) return
     setIsDeletingSession(true)
 
-    const res = await deleteSession({ sessionId: sessionId, clientId: clientId })
-
-    setIsDeletingSession(false)
-    if (res.error) {
-      toast.error(res.error)
-    } else {
+    try {
+      await deleteSession({ sessionId: sessionId, clientId: clientId })
       toast.success("Sesión eliminada correctamente")
       onOpenChange(false)
+    } catch (error: any) {
+      toast.error(error.message || "Error al eliminar la sesión")
+    } finally {
+      setIsDeletingSession(false)
     }
   }
 

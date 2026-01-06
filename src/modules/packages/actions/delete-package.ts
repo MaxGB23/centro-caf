@@ -8,11 +8,15 @@ const deletePackageSchema = z.object({
   packageId: z.string().uuid(),
 });
 
+import { validateEditorOrAdmin } from "@/core/auth/guards";
+
 export async function deletePackage(data: z.infer<typeof deletePackageSchema>) {
+  await validateEditorOrAdmin();
+
   const result = deletePackageSchema.safeParse(data);
 
   if (!result.success) {
-    return { error: "Datos inválidos" };
+    throw new Error("Datos inválidos");
   }
 
   try {
@@ -25,7 +29,7 @@ export async function deletePackage(data: z.infer<typeof deletePackageSchema>) {
     });
 
     if (!clientPackage) {
-      return { error: "Paquete no encontrado" };
+      throw new Error("Paquete no encontrado");
     }
 
     await prisma.clientPackage.delete({
@@ -33,10 +37,8 @@ export async function deletePackage(data: z.infer<typeof deletePackageSchema>) {
     });
 
     revalidatePath(`/dashboard/cliente/${clientPackage.clientId}`, "page");
-
-    return { success: true };
   } catch (error) {
     console.error("Error deleting package:", error);
-    return { error: "Error al eliminar el paquete" };
+    throw new Error("Error al eliminar el paquete");
   }
 }

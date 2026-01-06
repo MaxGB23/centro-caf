@@ -13,11 +13,15 @@ const createClientSchema = z.object({
   notes: z.string().optional().or(z.literal("")),
 });
 
+import { validateEditorOrAdmin } from "@/core/auth/guards";
+
 export async function createClient(data: z.infer<typeof createClientSchema>) {
+  await validateEditorOrAdmin();
+
   const result = createClientSchema.safeParse(data);
 
   if (!result.success) {
-    return { error: "Datos inválidos" };
+    throw new Error("Datos inválidos");
   }
 
   try {
@@ -34,9 +38,9 @@ export async function createClient(data: z.infer<typeof createClientSchema>) {
     });
 
     revalidatePath("/dashboard", "page");
-    return { success: true, client };
+    return client;
   } catch (error) {
     console.error("Error creating client:", error);
-    return { error: "Error al crear el cliente" };
+    throw new Error("Error al crear el cliente");
   }
 }

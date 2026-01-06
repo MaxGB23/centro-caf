@@ -86,20 +86,21 @@ export function EditPackageDialog({ package: pkg, clientId, open, onOpenChange }
     if (!pkg) return
     setIsEditingPackage(true)
 
-    const res = await updatePackage({
-      packageId: pkg.id,
-      clientId: clientId,
-      packageType: data.packageType,
-      totalPrice: Number(data.totalPrice),
-      status: data.status,
-    })
+    try {
+      await updatePackage({
+        packageId: pkg.id,
+        clientId: clientId,
+        packageType: data.packageType,
+        totalPrice: Number(data.totalPrice),
+        status: data.status,
+      })
 
-    setIsEditingPackage(false)
-    if (res.error) {
-      toast.error(res.error)
-    } else {
       toast.success("Paquete actualizado correctamente")
       onOpenChange(false)
+    } catch (error: any) {
+      toast.error(error.message || "Error al actualizar el paquete")
+    } finally {
+      setIsEditingPackage(false)
     }
   }
 

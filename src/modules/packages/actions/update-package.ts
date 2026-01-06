@@ -12,11 +12,15 @@ const updatePackageSchema = z.object({
   status: z.enum(["Activo", "Terminado"]),
 });
 
+import { validateEditorOrAdmin } from "@/core/auth/guards";
+
 export async function updatePackage(data: z.infer<typeof updatePackageSchema>) {
+  await validateEditorOrAdmin();
+
   const result = updatePackageSchema.safeParse(data);
 
   if (!result.success) {
-    return { error: "Datos inválidos" };
+    throw new Error("Datos inválidos");
   }
 
   try {
@@ -46,11 +50,10 @@ export async function updatePackage(data: z.infer<typeof updatePackageSchema>) {
     });
 
     revalidatePath(`/dashboard/cliente/${clientId}`);
-    // revalidatePath("/dashboard");
 
-    return { success: true, package: updatedPackage };
+    return updatedPackage;
   } catch (error) {
     console.error("Error updating package:", error);
-    return { error: "Error al actualizar el paquete" };
+    throw new Error("Error al actualizar el paquete");
   }
 }

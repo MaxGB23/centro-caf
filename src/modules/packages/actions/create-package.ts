@@ -11,11 +11,15 @@ const createPackageSchema = z.object({
   startDate: z.coerce.date(),
 });
 
+import { validateEditorOrAdmin } from "@/core/auth/guards";
+
 export async function createPackage(data: z.infer<typeof createPackageSchema>) {
+  await validateEditorOrAdmin();
+
   const result = createPackageSchema.safeParse(data);
 
   if (!result.success) {
-    return { error: "Datos inválidos" };
+    throw new Error("Datos inválidos");
   }
 
   try {
@@ -42,10 +46,10 @@ export async function createPackage(data: z.infer<typeof createPackageSchema>) {
     });
 
     revalidatePath(`/dashboard/cliente/${result.data.clientId}`);
-    // revalidatePath(`/dashboard`);
-    return { success: true, package: newPackage };
+    
+    return newPackage;
   } catch (error) {
     console.error("Error creating package:", error);
-    return { error: "Error al crear el paquete" };
+    throw new Error("Error al crear el paquete");
   }
 }

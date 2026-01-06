@@ -9,11 +9,15 @@ const deleteSessionSchema = z.object({
   clientId: z.string().uuid(), // Needed for revalidation
 });
 
+import { validateEditorOrAdmin } from "@/core/auth/guards";
+
 export async function deleteSession(data: z.infer<typeof deleteSessionSchema>) {
+  await validateEditorOrAdmin();
+
   const result = deleteSessionSchema.safeParse(data);
 
   if (!result.success) {
-    return { error: "Datos inválidos" };
+    throw new Error("Datos inválidos");
   }
 
   try {
@@ -22,10 +26,8 @@ export async function deleteSession(data: z.infer<typeof deleteSessionSchema>) {
     });
 
     revalidatePath(`/dashboard/cliente/${result.data.clientId}`, "page");
-
-    return { success: true };
   } catch (error) {
     console.error("Error deleting session:", error);
-    return { error: "Error al eliminar la sesión" };
+    throw new Error("Error al eliminar la sesión");
   }
 }

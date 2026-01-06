@@ -26,14 +26,14 @@ export function ClientActions({ id }: { id: string }) {
 
   async function onDelete() {
     setIsDeleting(true)
-    const result = await deleteClient(id)
-    setIsDeleting(false)
-    setShowDeleteDialog(false)
-
-    if (result.error) {
-      toast.error(result.error)
-    } else {
+    try {
+      await deleteClient(id)
       toast.success("Cliente eliminado correctamente")
+      setShowDeleteDialog(false)
+    } catch (error: any) {
+      toast.error(error.message || "Error al eliminar el cliente")
+    } finally {
+      setIsDeleting(false)
     }
   }
 

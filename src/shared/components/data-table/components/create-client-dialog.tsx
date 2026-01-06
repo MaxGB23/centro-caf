@@ -49,16 +49,17 @@ export function CreateClientDialog({ open, onOpenChange }: CreateClientDialogPro
   async function onSubmit(data: ClientFormValues) {
     setIsCreating(true)
 
-    const parsed = clientFormSchema.parse(data)
-    const res = await createClient(parsed)
+    try {
+      const parsed = clientFormSchema.parse(data)
+      await createClient(parsed)
 
-    setIsCreating(false)
-    if (res.error) {
-      toast.error(res.error)
-    } else {
       toast.success("Cliente creado correctamente")
       form.reset()
       onOpenChange(false)
+    } catch (error: any) {
+      toast.error(error.message || "Error al crear el cliente")
+    } finally {
+      setIsCreating(false)
     }
   }
 

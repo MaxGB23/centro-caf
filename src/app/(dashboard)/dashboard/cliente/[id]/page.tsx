@@ -1,6 +1,4 @@
-import { notFound, redirect } from "next/navigation"
-import { headers } from "next/headers"
-import { auth } from "@/core/auth/auth"
+import { notFound } from "next/navigation"
 import { ClientDetailView } from "@/modules/clients/components/client-detail-view"
 import { getClientInfoData } from "@/modules/clients/queries/get-client-info-data"
 import { getClientPayments } from "@/modules/payments/queries/get-client-payments"
@@ -16,14 +14,6 @@ export default async function Page({
   params: Promise<{ id: string }>,
   searchParams: Promise<{ tab?: string }>
 }) {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  })
-
-  if (!session) {
-    redirect("/login")
-  }
-
   const { id } = await params
   // 🎯 Strict Zod validation of URL params
   // Prevents invalid tab values from triggering unnecessary fetches

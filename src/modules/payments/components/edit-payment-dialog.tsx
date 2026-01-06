@@ -79,21 +79,22 @@ export function EditPaymentDialog({ payment, clientId, open, onOpenChange }: Edi
     if (!payment) return
     setIsEditingPayment(true)
 
-    const res = await updatePayment({
-      paymentId: payment.id,
-      amount: Number(data.amount),
-      paymentDate: parseDateOnly(data.paymentDate),
-      method: data.method as "Efectivo" | "Otro",
-      notes: data.notes,
-      clientId: clientId,
-    })
+    try {
+      await updatePayment({
+        paymentId: payment.id,
+        amount: Number(data.amount),
+        paymentDate: parseDateOnly(data.paymentDate),
+        method: data.method as "Efectivo" | "Otro",
+        notes: data.notes,
+        clientId: clientId,
+      })
 
-    setIsEditingPayment(false)
-    if (res.error) {
-      toast.error(res.error)
-    } else {
       toast.success("Pago actualizado correctamente")
       onOpenChange(false)
+    } catch (error: any) {
+      toast.error(error.message || "Error al actualizar el pago")
+    } finally {
+      setIsEditingPayment(false)
     }
   }
 

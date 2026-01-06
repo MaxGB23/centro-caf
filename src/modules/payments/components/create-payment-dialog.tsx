@@ -61,21 +61,22 @@ export function CreatePaymentDialog({ packageId, open, onOpenChange }: CreatePay
     if (!packageId) return
     setIsCreatingPayment(true)
 
-    const res = await createPayment({
-      packageId: packageId,
-      amount: Number(data.amount),
-      paymentDate: parseDateOnly(data.paymentDate),
-      method: data.method as "Efectivo" | "Otro",
-      notes: data.notes,
-    })
+    try {
+      await createPayment({
+        packageId: packageId,
+        amount: Number(data.amount),
+        paymentDate: parseDateOnly(data.paymentDate),
+        method: data.method as "Efectivo" | "Otro",
+        notes: data.notes,
+      })
 
-    setIsCreatingPayment(false)
-    if (res.error) {
-      toast.error(res.error)
-    } else {
       toast.success("Pago registrado correctamente")
       paymentForm.reset()
       onOpenChange(false)
+    } catch (error: any) {
+      toast.error(error.message || "Error al registrar el pago")
+    } finally {
+      setIsCreatingPayment(false)
     }
   }
 

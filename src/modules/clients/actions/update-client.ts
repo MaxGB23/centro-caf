@@ -15,11 +15,15 @@ const updateClientSchema = z.object({
   status: z.enum(["Activo", "Inactivo"]),
 });
 
+import { validateEditorOrAdmin } from "@/core/auth/guards";
+
 export async function updateClient(data: z.infer<typeof updateClientSchema>) {
+  await validateEditorOrAdmin();
+
   const result = updateClientSchema.safeParse(data);
 
   if (!result.success) {
-    return { error: "Datos inválidos" };
+    throw new Error("Datos inválidos");
   }
 
   try {
@@ -39,11 +43,10 @@ export async function updateClient(data: z.infer<typeof updateClientSchema>) {
     });
 
     revalidatePath(`/dashboard/cliente/${id}`);
-    // revalidatePath("/dashboard");
-
-    return { success: true, client };
+    
+    return client;
   } catch (error) {
     console.error("Error updating client:", error);
-    return { error: "Error al actualizar el cliente" };
+    throw new Error("Error al actualizar el cliente");
   }
 }

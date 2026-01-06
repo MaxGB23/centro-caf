@@ -1,8 +1,6 @@
 import { DataTable } from "@/shared/components/data-table"
 import { SectionCards } from "@/modules/clients/components/section-cards"
-import { auth } from "@/core/auth/auth";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+
 import { getDashboardClientsBase } from "@/modules/clients/queries/get-dashboard-clients-base";
 import { getDashboardStats } from "@/modules/clients/queries/get-dashboard-data";
 import { validateDashboardParams } from "@/shared/lib/searchparams";
@@ -16,14 +14,6 @@ export default async function Page({
   // Prevents invalid params from reaching DB queries (free-tier optimized)
   const params = await searchParams;
   const { page, pageSize, search, status } = validateDashboardParams(params);
-
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
-  if (!session) {
-    redirect("/login");
-  }
 
   const [clientsData, stats] = await Promise.all([
     getDashboardClientsBase({ page, pageSize, search, status }),
