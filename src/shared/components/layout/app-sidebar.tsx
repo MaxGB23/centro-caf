@@ -25,7 +25,7 @@ import {
   IconPlayerPlay,
 } from "@tabler/icons-react"
 
-import { Home, HomeIcon, User } from "lucide-react";
+import { Home, HomeIcon, User as UserIcon } from "lucide-react";
 
 
 import { NavDocuments } from "./nav-documents"
@@ -45,13 +45,14 @@ import {
 
 import { usePathname } from "next/navigation";
 
-import { authClient } from "@/core/auth/auth-client"
+import { type User } from "@/core/auth/auth"
 import Link from "next/link";
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
+  user: User;
+}
 
-
-  const { data: session } = authClient.useSession()
+export function AppSidebar({ user, ...props }: AppSidebarProps) {
   const pathname = usePathname()
   const { isMobile, setOpenMobile } = useSidebar()
 
@@ -63,8 +64,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   const navData = {
     user: {
-      name: session?.user?.name || "Usuario CAF",
-      email: session?.user?.position != "Otro" ? session?.user?.position : session?.user?.email || "No identificado",
+      name: user.name || "Usuario CAF",
+      email: user.position != "Otro" ? user.position : user.email || "No identificado",
       avatar: "/images/scfn.jpg",
     },
     navMain: [

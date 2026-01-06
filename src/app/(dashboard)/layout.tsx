@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { requireSession } from "@/core/auth/guards";
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
-  await requireSession(); // Handles session check & redirect
+  const { user } = await requireSession(); // Handles session check & redirect
 
   return (
     <SidebarProvider
@@ -16,7 +16,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         } as React.CSSProperties
       }
     >
-      <AppSidebar variant="inset" />
+      <AppSidebar user={user} variant="inset" />
       <SidebarInset>
         <SiteHeader />
         {children}
