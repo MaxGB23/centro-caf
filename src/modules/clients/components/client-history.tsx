@@ -64,15 +64,17 @@ export function ClientHistory({ clientId, packages, payments, sessions }: Client
         totalPackages={packages.length}
       />
 
+      <SessionsList
+        clientId={clientId}
+        sessions={filteredSessions}
+      />
+
       <PaymentsList
         clientId={clientId}
         payments={filteredPayments}
       />
 
-      <SessionsList
-        clientId={clientId}
-        sessions={filteredSessions}
-      />
+
     </div>
   )
 }
