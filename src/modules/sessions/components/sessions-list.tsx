@@ -22,6 +22,8 @@ import { DeleteSessionDialog } from "@/modules/sessions/components/delete-sessio
 import { packageNames } from "@/shared/constants/packages"
 import { formatDate, formatTime } from "@/shared/utils/format"
 
+import { getFullClientSessionsAction } from "@/modules/clients/actions/get-full-history"
+
 interface SessionsListProps {
   clientId: string
   sessions: {
@@ -34,14 +36,31 @@ interface SessionsListProps {
   }[]
 }
 
-export function SessionsList({ clientId, sessions }: SessionsListProps) {
-  const [selectedSession, setSelectedSession] = useState<typeof sessions[0] | null>(null)
+export function SessionsList({ clientId, sessions: initialSessions, hasMore = false }: SessionsListProps & { hasMore?: boolean }) {
+  const [sessions, setSessions] = useState(initialSessions)
+  const [selectedSession, setSelectedSession] = useState<typeof initialSessions[0] | null>(null)
   const [openEditSession, setOpenEditSession] = useState(false)
   const [openDeleteSession, setOpenDeleteSession] = useState(false)
 
-  const onEditSessionClick = (session: typeof sessions[0]) => {
+  const [isExpanded, setIsExpanded] = useState(false)
+  const [isLoadingMore, setIsLoadingMore] = useState(false)
+
+  const onEditSessionClick = (session: typeof initialSessions[0]) => {
     setSelectedSession(session)
     setOpenEditSession(true)
+  }
+
+  const handleShowAll = async () => {
+    setIsLoadingMore(true)
+    try {
+      const fullSessions = await getFullClientSessionsAction(clientId)
+      setSessions(fullSessions)
+      setIsExpanded(true)
+    } catch (error) {
+      console.error("Failed to load full sessions", error)
+    } finally {
+      setIsLoadingMore(false)
+    }
   }
 
   return (
@@ -50,7 +69,7 @@ export function SessionsList({ clientId, sessions }: SessionsListProps) {
         <CardTitle>Historial de sesiones</CardTitle>
         <CardDescription>Registro de todas las sesiones realizadas</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-4">
         <Table>
           <TableHeader>
             <TableRow>
@@ -143,6 +162,14 @@ export function SessionsList({ clientId, sessions }: SessionsListProps) {
             )}
           </TableBody>
         </Table>
+
+        {!isExpanded && hasMore && (
+          <div className="flex justify-center pt-2">
+            <Button variant="outline" onClick={handleShowAll} disabled={isLoadingMore}>
+              {isLoadingMore ? "Cargando..." : "Mostrar todo el historial"}
+            </Button>
+          </div>
+        )}
 
         <EditSessionDialog
           session={selectedSession}

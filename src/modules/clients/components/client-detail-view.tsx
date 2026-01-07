@@ -46,6 +46,8 @@ interface ClientDetailViewProps {
     packages: any[]
     payments: any[]
     sessions: any[]
+    hasMorePayments: boolean
+    hasMoreSessions: boolean
   } | null
 }
 
@@ -167,6 +169,8 @@ export function ClientDetailView({
                   packages={initialHistory.packages}
                   payments={initialHistory.payments}
                   sessions={initialHistory.sessions}
+                  hasMorePayments={initialHistory.hasMorePayments}
+                  hasMoreSessions={initialHistory.hasMoreSessions}
                 />
               ) : (
                 <HistorySkeleton />

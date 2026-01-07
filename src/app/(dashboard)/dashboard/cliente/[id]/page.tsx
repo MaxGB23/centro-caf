@@ -36,10 +36,20 @@ export default async function Page({
   } else if (tab === "history") {
     const [historyPackages, payments, sessions] = await Promise.all([
       getClientPackages(id),
-      getClientPayments(id),
-      getClientSessions(id)
+      getClientPayments(id, { limit: 6 }), // Fetch 6 to check for "more"
+      getClientSessions(id, { limit: 6 })  // Fetch 6 to check for "more"
     ])
-    historyData = { packages: historyPackages, payments, sessions }
+
+    const hasMorePayments = payments.length > 5
+    const hasMoreSessions = sessions.length > 5
+
+    historyData = {
+      packages: historyPackages,
+      payments: payments.slice(0, 5),
+      sessions: sessions.slice(0, 5),
+      hasMorePayments,
+      hasMoreSessions
+    }
   }
 
   return (

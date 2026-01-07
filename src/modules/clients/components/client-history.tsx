@@ -19,9 +19,11 @@ interface ClientHistoryProps {
   }[]
   payments: any[]
   sessions: any[]
+  hasMorePayments: boolean
+  hasMoreSessions: boolean
 }
 
-export function ClientHistory({ clientId, packages, payments, sessions }: ClientHistoryProps) {
+export function ClientHistory({ clientId, packages, payments, sessions, hasMorePayments, hasMoreSessions }: ClientHistoryProps) {
   const [historyFilterId, setHistoryFilterId] = useState<string>("all")
 
   const filteredPayments = historyFilterId === "all"
@@ -64,16 +66,17 @@ export function ClientHistory({ clientId, packages, payments, sessions }: Client
         totalPackages={packages.length}
       />
 
-      <SessionsList
-        clientId={clientId}
-        sessions={filteredSessions}
-      />
-
       <PaymentsList
         clientId={clientId}
         payments={filteredPayments}
+        hasMore={hasMorePayments}
       />
 
+      <SessionsList
+        clientId={clientId}
+        sessions={filteredSessions}
+        hasMore={hasMoreSessions}
+      />
 
     </div>
   )
