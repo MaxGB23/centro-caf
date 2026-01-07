@@ -164,3 +164,15 @@ export const getISOWeek = (date: Date) => {
   const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1))
   return Math.ceil((((d.getTime() - yearStart.getTime()) / 86400000) + 1) / 7)
 }
+
+/**
+ * Creates a UTC end-of-day timestamp from a given local start date.
+ * Useful for filtering pure UTC fields (payments) where we want to exclude
+ * "tomorrow's" UTC hours that might be part of the local current day.
+ */
+export const getUTCEndOfDayFromLocalStart = (localStartDate: Date) => {
+  const utcEndOfDay = new Date(localStartDate)
+  utcEndOfDay.setUTCHours(23, 59, 59, 999)
+  return utcEndOfDay
+}
+

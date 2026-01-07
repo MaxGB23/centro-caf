@@ -1,12 +1,11 @@
 import prisma from "@/core/db/prisma";
-import { cache } from "react";
 import { unstable_cache } from "next/cache";
 
 import { getCDMXLast3MonthsRange, getCDMXMonthRange } from "@/shared/utils/date-helpers";
 
 // Basic stats for quick dashboard/analytics overview
 // Basic stats for quick dashboard/analytics overview
-// Cached in Data Cache for 15 minutes to reduce load
+// Cached in Data Cache for 16 hours to reduce load
 export const getAnalyticsBaseStats = unstable_cache(
   async () => {
     const { start: startOfMonth, end: endOfMonth } = getCDMXMonthRange();
@@ -50,7 +49,7 @@ export const getAnalyticsBaseStats = unstable_cache(
 );
 
 // Costly query: Run only on demand
-// Cached in Data Cache for 1 hour to reduce expensive aggregations
+// Cached in Data Cache for 1 week to reduce expensive aggregations
 export const getHistoricalAnalytics = unstable_cache(
   async () => {
     const historicalEarnings = await prisma.payment.aggregate({
@@ -69,14 +68,15 @@ export const getHistoricalAnalytics = unstable_cache(
 
 // Helper to get SQL grouping logic
 // RangeType: 'week' | 'fortnight' | 'month' (day is implicit fallback if needed, but not requested for main logic)
-// Cached in Data Cache for 15 minutes
+// Cached in Data Cache for 16 hours
 export const getGroupedAnalyticsData = unstable_cache(
   async (
     startDate: Date, 
     endDate: Date, 
-    grouping: 'week' | 'fortnight' | 'month'
+    grouping: 'week' | 'fortnight' | 'month',
+    paymentEndDate?: Date // Optional specific end date for payments
   ) => {
-  
+  // console.log("startDate", startDate, "endDate", endDate, "grouping", grouping, "paymentEndDate", paymentEndDate);
   // 1. Define Date Projection for Sessions (CDMX)
   // We use a CTE or direct replacement. 
   // CDMX Timestamp: "sessionDate" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Mexico_City'
@@ -128,6 +128,7 @@ export const getGroupedAnalyticsData = unstable_cache(
 
   // 2. Get raw data for Earnings
   // Rule: SUM("amount")
+  // Note: Payments use their own end date if provided, strictly handling UTC boundaries
   const earningsQuery = `
     SELECT
       ${dateProjectionPayment} as date,
@@ -140,9 +141,10 @@ export const getGroupedAnalyticsData = unstable_cache(
   `;
 
   // Execute in parallel
+  // Pass paymentEndDate ?? endDate for the earnings query
   const [clientsData, earningsData] = await Promise.all([
     prisma.$queryRawUnsafe<{ date: string; count: bigint }[]>(clientsQuery, startDate, endDate),
-    prisma.$queryRawUnsafe<{ date: string; amount: bigint }[]>(earningsQuery, startDate, endDate)
+    prisma.$queryRawUnsafe<{ date: string; amount: bigint }[]>(earningsQuery, startDate, paymentEndDate ?? endDate)
   ]);
 
   // 3. Merge
