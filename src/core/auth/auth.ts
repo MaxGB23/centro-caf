@@ -12,10 +12,10 @@ export const auth = betterAuth({
     enabled: true,
     autoSignIn: false,
   },
-  session: {
-    expiresIn: 604800,  // 7 días
-    updateAge: 259200,  // 3 días 
-  },
+  // session: {
+  //   expiresIn: 604800,  // 7 días
+  //   updateAge: 259200,  // 3 días 
+  // },
   user: {
     additionalFields: {
       role: {

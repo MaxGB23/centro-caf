@@ -89,12 +89,11 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
       //   url: "#",
       //   icon: IconCalendar,
       // },
-      {
-        title: "Empleados",
+      ...(user.role === "Admin" ? [{
+        title: "Administración",
         url: "/dashboard/registro",
         icon: IconUsers,
-      },
-
+      }] : []),
     ],
     navClouds: [
       {

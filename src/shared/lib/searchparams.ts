@@ -64,12 +64,23 @@ export const clientDetailParamsSchema = z.object({
   tab: z.enum(['info', 'packages', 'history']).default('info'),
 });
 
+/**
+ * Users Search Params Schema
+ */
+export const usersParamsSchema = z.object({
+  page: z.coerce.number().int().positive().default(1),
+  pageSize: z.coerce.number().int().positive().default(10),
+  search: z.string().trim().default(''),
+  role: z.enum(['all', 'Admin', 'Editor', 'Viewer']).default('all'),
+});
+
 // ========================================
 // TYPESCRIPT TYPES
 // ========================================
 
 export type DashboardParams = z.infer<typeof dashboardParamsSchema>;
 export type ClientDetailParams = z.infer<typeof clientDetailParamsSchema>;
+export type UsersParams = z.infer<typeof usersParamsSchema>;
 
 // ========================================
 // VALIDATION UTILITIES
@@ -170,6 +181,19 @@ export function validateClientDetailParams(
   );
 }
 
+/**
+ * Validates users search params with Zod
+ */
+export function validateUsersParams(
+  searchParams: { [key: string]: string | string[] | undefined }
+): UsersParams {
+  return validateSearchParams(
+    searchParams,
+    usersParamsSchema,
+    'UsersParams'
+  );
+}
+
 // ========================================
 // NUQS CONFIGURATION (CLIENT-SIDE ONLY)
 // ========================================
@@ -191,6 +215,13 @@ export const dashboardSearchParams = {
 
 export const clientDetailSearchParams = {
   tab: parseAsStringLiteral(['info', 'packages', 'history']).withDefault('info'),
+};
+
+export const usersSearchParams = {
+  page: parseAsInteger.withDefault(1),
+  pageSize: parseAsInteger.withDefault(10),
+  search: parseAsString.withDefault(''),
+  role: parseAsStringLiteral(['all', 'Admin', 'Editor', 'Viewer']).withDefault('all'),
 };
 
 // ========================================

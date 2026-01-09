@@ -5,7 +5,7 @@ import { getDashboardClientsBase } from "@/modules/clients/queries/get-dashboard
 import { getDashboardStats } from "@/modules/clients/queries/get-dashboard-data";
 import { validateDashboardParams } from "@/shared/lib/searchparams";
 
-export default async function Page({
+export default async function DashboardPage({
   searchParams,
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;

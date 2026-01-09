@@ -1,0 +1,114 @@
+
+"use client"
+
+import { ColumnDef } from "@tanstack/react-table"
+import { MoreHorizontal } from "lucide-react"
+
+import { Button } from "@/core/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/core/ui/dropdown-menu"
+import { UserDialog } from "./user-dialog"
+import { useState } from "react"
+import { deleteUser } from "../actions"
+import { toast } from "sonner"
+import { useTransition } from "react"
+
+// Define shape of User data used in table
+export type UserData = {
+  id: string
+  name: string
+  email: string
+  role: string
+  position: string
+  createdAt: Date
+  // ...
+}
+
+export const columns: ColumnDef<UserData>[] = [
+  {
+    accessorKey: "name",
+    header: "Nombre",
+  },
+  {
+    accessorKey: "email",
+    header: "Email",
+  },
+  {
+    accessorKey: "role",
+    header: "Rol",
+    cell: ({ row }) => {
+      const role = row.getValue("role") as string;
+      // Simple badge or text
+      return <span className="font-medium">{role}</span>
+    }
+  },
+  {
+    accessorKey: "position",
+    header: "Puesto",
+  },
+  {
+    accessorKey: "createdAt",
+    header: "Registrado",
+    cell: ({ row }) => {
+      return new Date(row.getValue("createdAt")).toLocaleDateString();
+    }
+  },
+  {
+    id: "actions",
+    header: "Acciones",
+    cell: ({ row }) => {
+      const user = row.original;
+
+      // We need state for the Dialog if we trigger it from here
+      // But we can't easily put state inside the column definition hook?
+      // Actually we can, because this `cell` function returns a React Node.
+      // So we can create a small component here.
+
+      return <ActionCell user={user} />
+    },
+  },
+]
+
+function ActionCell({ user }: { user: UserData }) {
+  const [openEdit, setOpenEdit] = useState(false);
+  const [isPending, startTransition] = useTransition();
+
+  const handleDelete = () => {
+    if (!confirm("¿Estás seguro de eliminar este usuario?")) return;
+
+    startTransition(async () => {
+      await deleteUser(user.id);
+      toast.success("Usuario eliminado");
+    });
+  }
+
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" className="h-8 w-8 p-0">
+            <span className="sr-only">Open menu</span>
+            <MoreHorizontal className="h-4 w-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+          <DropdownMenuItem onClick={() => setOpenEdit(true)}>
+            Editar
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={handleDelete} className="text-destructive focus:text-destructive">
+            Eliminar
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <UserDialog user={user} open={openEdit} onOpenChange={setOpenEdit} />
+    </>
+  )
+}

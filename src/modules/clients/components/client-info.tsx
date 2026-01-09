@@ -140,7 +140,7 @@ export function ClientInfo({ client }: ClientInfoProps) {
                     name="name"
                     render={({ field, fieldState }) => (
                       <Field data-invalid={fieldState.invalid}>
-                        <FieldLabel htmlFor="edit-name">Nombre completo<span className="text-red-500">*</span></FieldLabel>
+                        <FieldLabel className="gap-0.5" htmlFor="edit-name">Nombre completo<span className="text-red-500">*</span></FieldLabel>
                         <Input {...field} id="edit-name" />
                         {fieldState.error && <FieldError errors={[fieldState.error]} />}
                       </Field>
@@ -153,7 +153,7 @@ export function ClientInfo({ client }: ClientInfoProps) {
                       name="age"
                       render={({ field, fieldState }) => (
                         <Field data-invalid={fieldState.invalid}>
-                          <FieldLabel htmlFor="edit-age">Edad<span className="text-red-500">*</span></FieldLabel>
+                          <FieldLabel className="gap-0.5" htmlFor="edit-age">Edad<span className="text-red-500">*</span></FieldLabel>
                           <Input
                             {...field}
                             id="edit-age"
@@ -195,7 +195,7 @@ export function ClientInfo({ client }: ClientInfoProps) {
                     name="patologia"
                     render={({ field, fieldState }) => (
                       <Field data-invalid={fieldState.invalid}>
-                        <FieldLabel htmlFor="edit-patologia">Patología<span className="text-red-500">*</span></FieldLabel>
+                        <FieldLabel className="gap-0.5" htmlFor="edit-patologia">Patología<span className="text-red-500">*</span></FieldLabel>
                         <Input {...field} id="edit-patologia" />
                         {fieldState.error && <FieldError errors={[fieldState.error]} />}
                       </Field>
@@ -207,7 +207,7 @@ export function ClientInfo({ client }: ClientInfoProps) {
                     name="notes"
                     render={({ field, fieldState }) => (
                       <Field data-invalid={fieldState.invalid}>
-                        <FieldLabel htmlFor="edit-notes">Notas (opcional)</FieldLabel>
+                        <FieldLabel className="gap-0.5" htmlFor="edit-notes">Notas (opcional)</FieldLabel>
                         <Textarea {...field} id="edit-notes" rows={4} />
                         {fieldState.error && <FieldError errors={[fieldState.error]} />}
                       </Field>
