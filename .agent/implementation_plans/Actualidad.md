@@ -1,5 +1,5 @@
 <!-- CHECAR FECHAS DE PAYMENTS EN GRÁFICO, PEDIR EXPLICACIÓN PROFUNDA DE LA LÓGICA DE LOS GRÁFICOS -->
-Mostrar 5 registros en la tabla de pagos y sesiones
+<!-- Mostrar 5 registros en la tabla de pagos y sesiones -->
 
 
 REDACTAR SOBRE SECURITY AUDIT 

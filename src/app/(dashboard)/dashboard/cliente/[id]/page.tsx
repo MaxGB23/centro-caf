@@ -7,7 +7,7 @@ import { getClientPackages } from "@/modules/packages/queries/get-client-package
 
 import { validateClientDetailParams } from "@/shared/lib/searchparams";
 
-export default async function Page({
+export default async function ClientDetailPage({
   params,
   searchParams
 }: {

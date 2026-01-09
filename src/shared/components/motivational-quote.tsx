@@ -33,7 +33,7 @@ export function MotivationalQuoteCompact({ className }: QuoteProps) {
       {/* espacio entre letras */}
 
       <span className="font-sans text-sm italic tracking-wider truncate max-w-[400px] xl:max-w-[600px] block">
-        "{todayQuote}"
+        "{todayQuote}"ㅤ
       </span>
     </div>
   )

@@ -76,7 +76,7 @@ export function SearchFilter({ table }: SearchFilterProps) {
       <div className="relative max-w-sm flex-1">
         <IconSearch className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
         <Input
-          placeholder="Buscar clientes..."
+          placeholder="Buscar clientes"
           value={localSearch}
           onChange={(event) => handleSearchChange(event.target.value)}
           className="pl-9"
