@@ -59,6 +59,7 @@ export const ModelName = {
   ClientPackage: 'ClientPackage',
   SessionRecord: 'SessionRecord',
   Payment: 'Payment',
+  PackageDefinition: 'PackageDefinition',
   Appointment: 'Appointment'
 } as const
 
@@ -191,6 +192,18 @@ export const PaymentScalarFieldEnum = {
 } as const
 
 export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
+
+
+export const PackageDefinitionScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  price: 'price',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PackageDefinitionScalarFieldEnum = (typeof PackageDefinitionScalarFieldEnum)[keyof typeof PackageDefinitionScalarFieldEnum]
 
 
 export const AppointmentScalarFieldEnum = {

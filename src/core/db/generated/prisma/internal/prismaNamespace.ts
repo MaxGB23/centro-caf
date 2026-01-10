@@ -80,12 +80,12 @@ export type PrismaVersion = {
 }
 
 /**
- * Prisma Client JS version: 7.2.0
- * Query Engine version: 0c8ef2ce45c83248ab3df073180d5eda9e8be7a3
+ * Prisma Client JS version: 7.1.0
+ * Query Engine version: ab635e6b9d606fa5c8fb8b1a7f909c3c3c1c98ba
  */
 export const prismaVersion: PrismaVersion = {
-  client: "7.2.0",
-  engine: "0c8ef2ce45c83248ab3df073180d5eda9e8be7a3"
+  client: "7.1.0",
+  engine: "ab635e6b9d606fa5c8fb8b1a7f909c3c3c1c98ba"
 }
 
 /**
@@ -392,6 +392,7 @@ export const ModelName = {
   ClientPackage: 'ClientPackage',
   SessionRecord: 'SessionRecord',
   Payment: 'Payment',
+  PackageDefinition: 'PackageDefinition',
   Appointment: 'Appointment'
 } as const
 
@@ -408,7 +409,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "client" | "clientPackage" | "sessionRecord" | "payment" | "appointment"
+    modelProps: "user" | "session" | "account" | "verification" | "client" | "clientPackage" | "sessionRecord" | "payment" | "packageDefinition" | "appointment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1004,6 +1005,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PackageDefinition: {
+      payload: Prisma.$PackageDefinitionPayload<ExtArgs>
+      fields: Prisma.PackageDefinitionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PackageDefinitionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PackageDefinitionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PackageDefinitionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PackageDefinitionPayload>
+        }
+        findFirst: {
+          args: Prisma.PackageDefinitionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PackageDefinitionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PackageDefinitionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PackageDefinitionPayload>
+        }
+        findMany: {
+          args: Prisma.PackageDefinitionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PackageDefinitionPayload>[]
+        }
+        create: {
+          args: Prisma.PackageDefinitionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PackageDefinitionPayload>
+        }
+        createMany: {
+          args: Prisma.PackageDefinitionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PackageDefinitionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PackageDefinitionPayload>[]
+        }
+        delete: {
+          args: Prisma.PackageDefinitionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PackageDefinitionPayload>
+        }
+        update: {
+          args: Prisma.PackageDefinitionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PackageDefinitionPayload>
+        }
+        deleteMany: {
+          args: Prisma.PackageDefinitionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PackageDefinitionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PackageDefinitionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PackageDefinitionPayload>[]
+        }
+        upsert: {
+          args: Prisma.PackageDefinitionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PackageDefinitionPayload>
+        }
+        aggregate: {
+          args: Prisma.PackageDefinitionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePackageDefinition>
+        }
+        groupBy: {
+          args: Prisma.PackageDefinitionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PackageDefinitionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PackageDefinitionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PackageDefinitionCountAggregateOutputType> | number
+        }
+      }
+    }
     Appointment: {
       payload: Prisma.$AppointmentPayload<ExtArgs>
       fields: Prisma.AppointmentFieldRefs
@@ -1230,6 +1305,18 @@ export const PaymentScalarFieldEnum = {
 } as const
 
 export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
+
+
+export const PackageDefinitionScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  price: 'price',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PackageDefinitionScalarFieldEnum = (typeof PackageDefinitionScalarFieldEnum)[keyof typeof PackageDefinitionScalarFieldEnum]
 
 
 export const AppointmentScalarFieldEnum = {
@@ -1537,6 +1624,7 @@ export type GlobalOmitConfig = {
   clientPackage?: Prisma.ClientPackageOmit
   sessionRecord?: Prisma.SessionRecordOmit
   payment?: Prisma.PaymentOmit
+  packageDefinition?: Prisma.PackageDefinitionOmit
   appointment?: Prisma.AppointmentOmit
 }
 

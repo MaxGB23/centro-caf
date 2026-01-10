@@ -80,6 +80,11 @@ export type SessionRecord = Prisma.SessionRecordModel
  */
 export type Payment = Prisma.PaymentModel
 /**
+ * Model PackageDefinition
+ * 
+ */
+export type PackageDefinition = Prisma.PackageDefinitionModel
+/**
  * Model Appointment
  * 
  */

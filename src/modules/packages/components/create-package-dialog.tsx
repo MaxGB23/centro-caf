@@ -4,7 +4,6 @@ import { useState, useEffect } from "react"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { Plus } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/core/ui/button"
@@ -15,7 +14,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/core/ui/dialog"
 import {
   Field,
@@ -28,8 +26,8 @@ import { Label } from "@/core/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/core/ui/select"
 
 import { createPackage } from "@/modules/packages/actions/create-package"
-import { packageCosts } from "@/shared/constants/packages"
 import { getLocalDateInputValue, parseDateOnly } from "@/shared/utils/date-helpers"
+import { getActivePackageDefinitions } from "@/modules/package-definitions/queries"
 
 interface CreatePackageDialogProps {
   clientId: string
@@ -39,7 +37,7 @@ interface CreatePackageDialogProps {
 
 const createPackageSchema = z.object({
   clientId: z.string().uuid(),
-  packageType: z.enum(["S1", "S5", "S10", "S15", "S20"]),
+  packageType: z.string().min(1, "Selecciona un tipo de paquete"),
   totalPrice: z.coerce.number().min(0, "El precio es requerido"),
   startDate: z.string().refine((date) => !isNaN(Date.parse(date)), {
     message: "Fecha inválida",
@@ -50,24 +48,40 @@ type PackageFormValues = z.input<typeof createPackageSchema>
 
 export function CreatePackageDialog({ clientId, open, onOpenChange }: CreatePackageDialogProps) {
   const [isCreatingPackage, setIsCreatingPackage] = useState(false)
+  const [availablePackages, setAvailablePackages] = useState<{ id: string; name: string; price: number }[]>([])
 
   const packageForm = useForm<PackageFormValues>({
     resolver: zodResolver(createPackageSchema),
     defaultValues: {
       clientId: clientId,
-      packageType: "S1",
-      totalPrice: packageCosts["S1"],
+      packageType: "",
+      totalPrice: 0,
       startDate: getLocalDateInputValue(),
     },
   })
 
+  // Load available packages on mount
+  useEffect(() => {
+    if (open) {
+      getActivePackageDefinitions()
+        .then((packages) => {
+          setAvailablePackages(packages)
+        })
+        .catch((err) => {
+          console.error("Failed to load packages", err)
+          toast.error("Error cargando los tipos de paquetes")
+        })
+    }
+  }, [open])
+
   // Watch package type to update price
   const watchedPackageType = packageForm.watch("packageType")
   useEffect(() => {
-    if (watchedPackageType && packageCosts[watchedPackageType]) {
-      packageForm.setValue("totalPrice", packageCosts[watchedPackageType])
+    const selectedPkg = availablePackages.find(p => p.id === watchedPackageType)
+    if (selectedPkg) {
+      packageForm.setValue("totalPrice", selectedPkg.price)
     }
-  }, [watchedPackageType, packageForm])
+  }, [watchedPackageType, availablePackages, packageForm])
 
   async function onSubmitPackage(data: PackageFormValues) {
     setIsCreatingPackage(true)
@@ -75,7 +89,7 @@ export function CreatePackageDialog({ clientId, open, onOpenChange }: CreatePack
     try {
       const formattedData = {
         clientId: data.clientId,
-        packageType: data.packageType,
+        packageType: data.packageType as any, // Temporary cast until DB migration is applied fully
         totalPrice: Number(data.totalPrice),
         startDate: parseDateOnly(data.startDate),
       }
@@ -85,8 +99,8 @@ export function CreatePackageDialog({ clientId, open, onOpenChange }: CreatePack
       toast.success("Paquete creado correctamente")
       packageForm.reset({
         clientId: clientId,
-        packageType: "S1",
-        totalPrice: packageCosts["S1"],
+        packageType: "",
+        totalPrice: 0,
         startDate: getLocalDateInputValue(),
       })
       onOpenChange(false)
@@ -113,18 +127,21 @@ export function CreatePackageDialog({ clientId, open, onOpenChange }: CreatePack
                 render={({ field }) => (
                   <div className="grid gap-4">
                     <Label htmlFor="package-type">Tipo de paquete</Label>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} value={field.value}>
                       <SelectTrigger id="package-type">
                         <SelectValue placeholder="Selecciona un paquete" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="S1">1 sesión</SelectItem>
-                        <SelectItem value="S5">5 sesiones</SelectItem>
-                        <SelectItem value="S10">10 sesiones</SelectItem>
-                        <SelectItem value="S15">15 sesiones</SelectItem>
-                        <SelectItem value="S20">20 sesiones</SelectItem>
+                        {availablePackages.map((pkg) => (
+                          <SelectItem key={pkg.id} value={pkg.id}>
+                            {pkg.name} - ${pkg.price}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
+                    {packageForm.formState.errors.packageType && (
+                      <p className="text-sm text-red-500">{packageForm.formState.errors.packageType.message}</p>
+                    )}
                   </div>
                 )}
               />

@@ -90,7 +90,7 @@ model Client {
 model ClientPackage {
   id          String          @id @default(uuid())
   clientId    String
-  packageType PackageType
+  packageType String
   totalPrice  Int
   status      PackageStatus   @default(Activo)
   startDate   DateTime        @default(now())
@@ -129,6 +129,17 @@ model Payment {
 
   @@index([clientPackageId])
   @@map("payments")
+}
+
+model PackageDefinition {
+  id        String   @id
+  name      String
+  price     Int
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("package_definitions")
 }
 
 model Appointment {

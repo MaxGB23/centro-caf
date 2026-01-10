@@ -26,7 +26,7 @@ import { Label } from "@/core/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/core/ui/select"
 
 import { updatePackage } from "@/modules/packages/actions/update-package"
-import { packageCosts } from "@/shared/constants/packages"
+import { getActivePackageDefinitions } from "@/modules/package-definitions/queries"
 
 interface EditPackageDialogProps {
   package: {
@@ -41,15 +41,16 @@ interface EditPackageDialogProps {
 }
 
 const editPackageSchema = z.object({
-  packageType: z.enum(["S1", "S5", "S10", "S15", "S20"]),
+  packageType: z.string().min(1, "El tipo de paquete es requerido"),
   totalPrice: z.coerce.number().min(0, "El precio debe ser mayor o igual a 0"),
-  status: z.enum(["Activo", "Terminado"]),
+  status: z.enum(["Activo", "Terminado", "Adeudo", "Pagado"]), // Expanded to match PackageStatus enum if needed, or keeping simple
 })
 
 type EditPackageFormValues = z.input<typeof editPackageSchema>
 
 export function EditPackageDialog({ package: pkg, clientId, open, onOpenChange }: EditPackageDialogProps) {
   const [isEditingPackage, setIsEditingPackage] = useState(false)
+  const [availablePackages, setAvailablePackages] = useState<{ id: string; name: string; price: number }[]>([])
 
   const editPackageForm = useForm<EditPackageFormValues>({
     resolver: zodResolver(editPackageSchema),
@@ -61,26 +62,41 @@ export function EditPackageDialog({ package: pkg, clientId, open, onOpenChange }
   })
 
   useEffect(() => {
+    if (open) {
+      getActivePackageDefinitions()
+        .then(setAvailablePackages)
+        .catch(console.error)
+    }
+  }, [open])
+
+  useEffect(() => {
     if (pkg && open) {
       editPackageForm.reset({
-        packageType: pkg.type as "S1" | "S5" | "S10" | "S15" | "S20",
+        packageType: pkg.type,
         totalPrice: pkg.cost,
-        status: pkg.status as "Activo" | "Terminado",
+        status: pkg.status as any,
       })
     }
   }, [pkg, open, editPackageForm])
 
   // Watch package type to update price in edit form
   const watchedEditPackageType = editPackageForm.watch("packageType")
+
+  // Track if this is a manual user change or initial load/reset
+  // A simple way is to check if the new type matches the definitions price
   useEffect(() => {
-    if (open && watchedEditPackageType && packageCosts[watchedEditPackageType]) {
-      // Only update price if it's not the initial load to preserve custom prices if any
-      // A simple heuristic is to check if form is dirty or if current price is 0
-      // For now, let's just update it to standard cost when type changes
-      // You might want to refine this logic
-      editPackageForm.setValue("totalPrice", packageCosts[watchedEditPackageType])
+    if (!open) return
+
+    const selectedPkg = availablePackages.find(p => p.id === watchedEditPackageType)
+    if (selectedPkg) {
+      // Only auto-update price if the type changed from the original pkg type
+      // OR if we want to enforce current pricing on type change. 
+      // User behavior expectation: if I change type, update price.
+      if (pkg && watchedEditPackageType !== pkg.type) {
+        editPackageForm.setValue("totalPrice", selectedPkg.price)
+      }
     }
-  }, [watchedEditPackageType, open, editPackageForm])
+  }, [watchedEditPackageType, open, availablePackages, editPackageForm, pkg])
 
   async function onSubmitEditPackage(data: EditPackageFormValues) {
     if (!pkg) return
@@ -92,7 +108,7 @@ export function EditPackageDialog({ package: pkg, clientId, open, onOpenChange }
         clientId: clientId,
         packageType: data.packageType,
         totalPrice: Number(data.totalPrice),
-        status: data.status,
+        status: data.status as any,
       })
 
       toast.success("Paquete actualizado correctamente")
@@ -122,14 +138,23 @@ export function EditPackageDialog({ package: pkg, clientId, open, onOpenChange }
                     <Label htmlFor="edit-package-type">Tipo de paquete</Label>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <SelectTrigger id="edit-package-type">
-                        <SelectValue placeholder="Selecciona el tipo" />
+                        <SelectValue placeholder="Selecciona el tipo">
+                          {/* Fallback to show current type name if not in available list (e.g. legacy/inactive) */}
+                          {availablePackages.find(p => p.id === field.value)?.name || field.value}
+                        </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="S1">1 sesión</SelectItem>
-                        <SelectItem value="S5">5 sesiones</SelectItem>
-                        <SelectItem value="S10">10 sesiones</SelectItem>
-                        <SelectItem value="S15">15 sesiones</SelectItem>
-                        <SelectItem value="S20">20 sesiones</SelectItem>
+                        {availablePackages.map((pkg) => (
+                          <SelectItem key={pkg.id} value={pkg.id}>
+                            {pkg.name} - ${pkg.price}
+                          </SelectItem>
+                        ))}
+                        {/* Ensure the current package type is an option even if inactive/not in list, to prevent selection reset issues */}
+                        {pkg && !availablePackages.find(p => p.id === pkg.type) && (
+                          <SelectItem value={pkg.type} disabled>
+                            {pkg.type} (Inactivo/Legado)
+                          </SelectItem>
+                        )}
                       </SelectContent>
                     </Select>
                   </div>
@@ -167,6 +192,8 @@ export function EditPackageDialog({ package: pkg, clientId, open, onOpenChange }
                       <SelectContent>
                         <SelectItem value="Activo">Activo</SelectItem>
                         <SelectItem value="Terminado">Terminado</SelectItem>
+                        <SelectItem value="Adeudo">Adeudo</SelectItem>
+                        <SelectItem value="Pagado">Pagado</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>

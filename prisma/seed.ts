@@ -47,6 +47,37 @@ async function main() {
   console.log("Admin user created successfully!");
   console.log("Email: " + adminEmail);
   console.log("Password: " + adminPassword);
+
+  // Seed package definitions
+  console.log("Seeding package definitions...");
+  
+  const packageDefinitions = [
+    { id: "S1", name: "1 sesión", price: 350 },
+    { id: "S5", name: "5 sesiones", price: 1250 },
+    { id: "S10", name: "10 sesiones", price: 2500 },
+    { id: "S15", name: "15 sesiones", price: 3900 },
+    { id: "S20", name: "20 sesiones", price: 5200 },
+  ];
+
+  for (const pkg of packageDefinitions) {
+    const existing = await prisma.packageDefinition.findUnique({
+      where: { id: pkg.id },
+    });
+
+    if (!existing) {
+      await prisma.packageDefinition.create({
+        data: {
+          ...pkg,
+          isActive: true,
+        },
+      });
+      console.log(`Created package definition: ${pkg.id}`);
+    } else {
+      console.log(`Package definition ${pkg.id} already exists.`);
+    }
+  }
+
+  console.log("Package definitions seeded successfully!");
 }
 
 main()
