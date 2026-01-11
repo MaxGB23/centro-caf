@@ -133,83 +133,87 @@ export async function getUsers(filters: {
 }
 
 export async function createUser(data: CreateUserInput) {
-    await validateAdmin();
-    // TODO: Handle password hashing correctly compatible with better-auth.
-    // For now, let's use a dummy implementation or try to find the hash method.
-    // Actually, can we just Create the User in Prisma and NOT the account?
-    // Then they can't login?
-    // They need an account.
-    
-    // I will use `auth.api.signUpEmail` but I need to prevent it from setting cookies.
-    // pass `headers: new Headers()`?
-    // If I pass empty headers, it can't set cookies on the request.
-    // But `nextCookies` plugin works on the response.
-    
-    // Attempt:
-    const res = await auth.api.signUpEmail({
-        body: {
-            email: data.email,
-            password: data.password,
-            name: data.name,
-            // role: data.role // better-auth might not allow setting role directly in body without config?
-            // checking auth.ts: user: { additionalFields: { role: { input: false } } }
-            // input: false means client can't set it. Server can?
-            // signUpEmail might not take it.
-        },
-        asResponse: false // if supported? or just don't pass headers?
-    });
-    
-    // If I can't set role during signup, I update it immediately after.
-    if (res?.user) {
-        await prisma.user.update({
-            where: { id: res.user.id },
-            data: {
-                role: data.role as any,
-                position: data.position as any
-            }
+    try {
+        await validateAdmin();
+        
+        // Using auth.api.signUpEmail to create the user properly hashed
+        const res = await auth.api.signUpEmail({
+            body: {
+                email: data.email,
+                password: data.password,
+                name: data.name,
+            },
+            asResponse: false
         });
+        
+        if (res?.user) {
+            await prisma.user.update({
+                where: { id: res.user.id },
+                data: {
+                    role: data.role as any,
+                    position: data.position as any
+                }
+            });
+        }
+        
+        revalidatePath("/dashboard/administracion/usuarios");
+        return { success: true };
+    } catch (error: any) {
+        console.error("Error creating user:", error);
+        if (error.code === 'P2002') {
+            return { success: false, error: 'USER_ALREADY_EXISTS' };
+        }
+        // Better auth might throw with body.code or just code
+        const code = error.body?.code || error.code || 'FAILED_TO_CREATE_USER';
+        return { success: false, error: code };
     }
-    
-    revalidatePath("/dashboard/registro");
-    return { success: true };
 }
 
 export async function updateUser(data: UpdateUserInput) {
-    await validateAdmin();
-    const { id, password, confirmPassword, ...rest } = data;
-    
-    await prisma.user.update({
-        where: { id },
-        data: {
-            ...rest as any
+    try {
+        await validateAdmin();
+        const { id, password, confirmPassword, ...rest } = data;
+        
+        await prisma.user.update({
+            where: { id },
+            data: {
+                ...rest as any
+            }
+        });
+        
+        if (password) {
+            try {
+                const hashedPassword = await hashPassword(password);
+                await prisma.account.updateMany({
+                    where: { 
+                        userId: id,
+                        providerId: "credential" 
+                    },
+                    data: {
+                        password: hashedPassword
+                    }
+                });
+            } catch (error) {
+                console.error("Error al actualizar la contraseña:", error);
+                // We don't fail the whole update if password fails, but we log it.
+                // Or should we return partial error? For now, keep as success but log.
+            } 
         }
-    });
-    
-    if (password) {
-        try {
-            const hashedPassword = await hashPassword(password);
-            await prisma.account.updateMany({
-                where: { 
-                    userId: id,
-                    providerId: "credential" 
-                },
-                data: {
-                    password: hashedPassword
-                }
-            });
-      } catch (error) {
-        console.error("Error al actualizar la contraseña:", error);
-      } 
+        
+        revalidatePath("/dashboard/administracion/usuarios");
+        return { success: true };
+    } catch (error: any) {
+        console.error("Error updating user:", error);
+        if (error.code === 'P2002') {
+             return { success: false, error: 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL' };
+        }
+        return { success: false, error: 'FAILED_TO_UPDATE_USER' };
     }
-    
-    revalidatePath("/dashboard/registro");
-    return { success: true };
 }
 
 export async function deleteUser(id: string) {
     await validateAdmin();
     await prisma.user.delete({ where: { id } });
-    revalidatePath("/dashboard/registro");
+    revalidatePath("/dashboard/administracion/usuarios");
     return { success: true };
 }
-

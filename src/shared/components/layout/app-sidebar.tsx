@@ -91,7 +91,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
       // },
       ...(user.role === "Admin" ? [{
         title: "Administración",
-        url: "/dashboard/registro",
+        url: "/dashboard/administracion",
         icon: IconUsers,
       }] : []),
     ],

@@ -187,7 +187,7 @@ export default function ProfileInfoPage({ user }: ProfileInfoPageProps) {
                   <h1 className="text-3xl font-bold tracking-tight text-foreground">{profileData.name}</h1>
                   <Badge variant="outline" className="px-2.5 py-1.5 mt-2">
                     <IconCircleCheckFilled className="text-blue-500 dark:text-cyan-400" />
-                    <span className="tracking-wider">{profileData.role}</span>
+                    <span className="tracking-wide">{profileData.role}</span>
                   </Badge>
                 </div>
                 <p className="text-lg text-muted-foreground">{profileData.position}</p>
