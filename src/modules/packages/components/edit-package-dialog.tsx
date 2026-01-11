@@ -192,8 +192,6 @@ export function EditPackageDialog({ package: pkg, clientId, open, onOpenChange }
                       <SelectContent>
                         <SelectItem value="Activo">Activo</SelectItem>
                         <SelectItem value="Terminado">Terminado</SelectItem>
-                        <SelectItem value="Adeudo">Adeudo</SelectItem>
-                        <SelectItem value="Pagado">Pagado</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>

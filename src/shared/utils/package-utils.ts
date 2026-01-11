@@ -20,7 +20,8 @@ export const PACKAGE_SESSIONS_MAP: Record<string, number> = {
 /**
  * Get the total number of sessions for a given package type
  */
-export function getPackageSessionsTotal(packageType: string): number {
+export function getPackageSessionsTotal(packageType: string, totalSessions?: number): number {
+  if (totalSessions !== undefined) return totalSessions;
   return PACKAGE_SESSIONS_MAP[packageType] || 0;
 }
 
@@ -108,9 +109,10 @@ export function calculatePackageStatus(
  */
 export function calculateSessionsRemaining(
   packageType: string,
-  sessions: { status: string }[]
+  sessions: { status: string }[],
+  totalSessions?: number
 ): number {
-  const total = getPackageSessionsTotal(packageType);
+  const total = getPackageSessionsTotal(packageType, totalSessions);
   const completed = calculateSessionsCompleted(sessions);
   return Math.max(0, total - completed);
 }
@@ -120,9 +122,10 @@ export function calculateSessionsRemaining(
  */
 export function formatSessionsString(
   packageType: string,
-  sessions: { status: string }[]
+  sessions: { status: string }[],
+  totalSessions?: number
 ): string {
-  const total = getPackageSessionsTotal(packageType);
+  const total = getPackageSessionsTotal(packageType, totalSessions);
   const completed = calculateSessionsCompleted(sessions);
   return `${completed} / ${total}`;
 }

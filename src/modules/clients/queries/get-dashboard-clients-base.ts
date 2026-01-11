@@ -54,9 +54,7 @@ export const getDashboardClientsBase = async (
       include: {
         packages: {
           where: {
-            OR: [
-              { status: "Activo" },
-            ]
+            status: "Activo",
           },
           include: {
             sessions: {

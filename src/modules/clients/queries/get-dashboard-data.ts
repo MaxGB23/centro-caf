@@ -71,7 +71,8 @@ export async function getDashboardClients() {
       paqueteActivo: activePackage?.packageType ?? null,
       sesiones: formatSessionsString(
         activePackage?.packageType ?? "",
-        activePackage?.sessions ?? []
+        activePackage?.sessions ?? [],
+        activePackage?.totalSessions
       ),
       estatusCliente: client.status,
       estatusPaquete: estatusPaqueteUI,

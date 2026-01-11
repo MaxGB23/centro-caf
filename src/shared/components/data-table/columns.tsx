@@ -77,7 +77,7 @@ export const columns: ColumnDef<Client>[] = [
     header: "Paquete",
     cell: ({ row }) => (
       <div className="text-sm">
-        {row.original.paqueteActivo ? packageMap[row.original.paqueteActivo] : "Sin paquete"}
+        {row.original.paqueteActivo ? (packageMap[row.original.paqueteActivo] || row.original.paqueteActivo) : "Sin paquete"}
       </div>
     ),
   },

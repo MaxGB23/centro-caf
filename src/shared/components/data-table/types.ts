@@ -5,7 +5,7 @@ export const schema = z.object({
   nombre: z.string(),
   edad: z.number(),
   patologia: z.string(),
-  paqueteActivo: z.enum(["S1", "S5", "S10", "S15", "S20"]).nullable(),
+  paqueteActivo: z.string().nullable(),
   sesiones: z.string(),
   estatusCliente: z.enum(["Activo", "Inactivo"]),
   estatusPaquete: z.enum(["Activo", "Terminado"]).nullable(),
