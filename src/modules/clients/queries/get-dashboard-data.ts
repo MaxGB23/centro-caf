@@ -111,7 +111,7 @@ export const getDashboardStats = async () => {
     // NOT based on session activity (that is for analytics)
     prisma.client.count({
       where: {
-         status: 'Activo'
+        status: 'Activo'
       }
     }),
     prisma.client.count()
