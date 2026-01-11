@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -133,7 +134,13 @@ export default function ProfileInfoPage({ user }: ProfileInfoPageProps) {
         <div className="">
           {/* Cover Photo */}
           <div className="relative h-64 md:h-80 bg-gradient-to-br from-primary/20 via-primary/10 to-primary/5 overflow-hidden rounded-lg">
-            <img src={profileData.coverImage} alt="Cover" className="w-full h-full object-cover" />
+            <Image
+              src={profileData.coverImage}
+              alt="Foto de portada del usuario"
+              fill
+              className="object-cover"
+              priority
+            />
             {isEditing && (
               <Button variant="secondary" size="sm" className="absolute top-4 right-4 gap-2 shadow-lg">
                 <Camera className="h-4 w-4" />

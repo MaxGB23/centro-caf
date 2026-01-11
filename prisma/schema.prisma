@@ -163,8 +163,10 @@ enum Role {
 
 enum Position {
   Fisioterapeuta
+  Desarrollador
   Secretaria
   Secretario
+  Asistente
   Otro
 }
 
@@ -178,14 +180,6 @@ enum PackageStatus {
   Adeudo
   Pagado
   Terminado
-}
-
-enum PackageType {
-  S1
-  S5
-  S10
-  S15
-  S20
 }
 
 enum SessionStatus {

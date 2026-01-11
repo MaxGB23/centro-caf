@@ -175,7 +175,9 @@ export function PackageDefinitionDialog({
                       id="price"
                       type="number"
                       placeholder="0"
-                      onChange={(e) => field.onChange(Number(e.target.value))}
+                      // onChange={(e) => field.onChange(Number(e.target.value))}
+                      value={(field.value as number | string) ?? ""}
+                      onChange={e => field.onChange(e.target.value)}
                     />
                     {fieldState.error && <FieldError errors={[fieldState.error]} />}
                   </Field>

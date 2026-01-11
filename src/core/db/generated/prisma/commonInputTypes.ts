@@ -226,28 +226,11 @@ export type EnumClientStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumClientStatusFilter<$PrismaModel>
 }
 
-export type EnumPackageTypeFilter<$PrismaModel = never> = {
-  equals?: $Enums.PackageType | Prisma.EnumPackageTypeFieldRefInput<$PrismaModel>
-  in?: $Enums.PackageType[] | Prisma.ListEnumPackageTypeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.PackageType[] | Prisma.ListEnumPackageTypeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumPackageTypeFilter<$PrismaModel> | $Enums.PackageType
-}
-
 export type EnumPackageStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.PackageStatus | Prisma.EnumPackageStatusFieldRefInput<$PrismaModel>
   in?: $Enums.PackageStatus[] | Prisma.ListEnumPackageStatusFieldRefInput<$PrismaModel>
   notIn?: $Enums.PackageStatus[] | Prisma.ListEnumPackageStatusFieldRefInput<$PrismaModel>
   not?: Prisma.NestedEnumPackageStatusFilter<$PrismaModel> | $Enums.PackageStatus
-}
-
-export type EnumPackageTypeWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.PackageType | Prisma.EnumPackageTypeFieldRefInput<$PrismaModel>
-  in?: $Enums.PackageType[] | Prisma.ListEnumPackageTypeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.PackageType[] | Prisma.ListEnumPackageTypeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumPackageTypeWithAggregatesFilter<$PrismaModel> | $Enums.PackageType
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumPackageTypeFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumPackageTypeFilter<$PrismaModel>
 }
 
 export type EnumPackageStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -519,28 +502,11 @@ export type NestedEnumClientStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumClientStatusFilter<$PrismaModel>
 }
 
-export type NestedEnumPackageTypeFilter<$PrismaModel = never> = {
-  equals?: $Enums.PackageType | Prisma.EnumPackageTypeFieldRefInput<$PrismaModel>
-  in?: $Enums.PackageType[] | Prisma.ListEnumPackageTypeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.PackageType[] | Prisma.ListEnumPackageTypeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumPackageTypeFilter<$PrismaModel> | $Enums.PackageType
-}
-
 export type NestedEnumPackageStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.PackageStatus | Prisma.EnumPackageStatusFieldRefInput<$PrismaModel>
   in?: $Enums.PackageStatus[] | Prisma.ListEnumPackageStatusFieldRefInput<$PrismaModel>
   notIn?: $Enums.PackageStatus[] | Prisma.ListEnumPackageStatusFieldRefInput<$PrismaModel>
   not?: Prisma.NestedEnumPackageStatusFilter<$PrismaModel> | $Enums.PackageStatus
-}
-
-export type NestedEnumPackageTypeWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.PackageType | Prisma.EnumPackageTypeFieldRefInput<$PrismaModel>
-  in?: $Enums.PackageType[] | Prisma.ListEnumPackageTypeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.PackageType[] | Prisma.ListEnumPackageTypeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumPackageTypeWithAggregatesFilter<$PrismaModel> | $Enums.PackageType
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumPackageTypeFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumPackageTypeFilter<$PrismaModel>
 }
 
 export type NestedEnumPackageStatusWithAggregatesFilter<$PrismaModel = never> = {

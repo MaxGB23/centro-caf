@@ -37,7 +37,7 @@ export type ClientPackageSumAggregateOutputType = {
 export type ClientPackageMinAggregateOutputType = {
   id: string | null
   clientId: string | null
-  packageType: $Enums.PackageType | null
+  packageType: string | null
   totalPrice: number | null
   status: $Enums.PackageStatus | null
   startDate: Date | null
@@ -48,7 +48,7 @@ export type ClientPackageMinAggregateOutputType = {
 export type ClientPackageMaxAggregateOutputType = {
   id: string | null
   clientId: string | null
-  packageType: $Enums.PackageType | null
+  packageType: string | null
   totalPrice: number | null
   status: $Enums.PackageStatus | null
   startDate: Date | null
@@ -200,7 +200,7 @@ export type ClientPackageGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 export type ClientPackageGroupByOutputType = {
   id: string
   clientId: string
-  packageType: $Enums.PackageType
+  packageType: string
   totalPrice: number
   status: $Enums.PackageStatus
   startDate: Date
@@ -234,7 +234,7 @@ export type ClientPackageWhereInput = {
   NOT?: Prisma.ClientPackageWhereInput | Prisma.ClientPackageWhereInput[]
   id?: Prisma.StringFilter<"ClientPackage"> | string
   clientId?: Prisma.StringFilter<"ClientPackage"> | string
-  packageType?: Prisma.EnumPackageTypeFilter<"ClientPackage"> | $Enums.PackageType
+  packageType?: Prisma.StringFilter<"ClientPackage"> | string
   totalPrice?: Prisma.IntFilter<"ClientPackage"> | number
   status?: Prisma.EnumPackageStatusFilter<"ClientPackage"> | $Enums.PackageStatus
   startDate?: Prisma.DateTimeFilter<"ClientPackage"> | Date | string
@@ -265,7 +265,7 @@ export type ClientPackageWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.ClientPackageWhereInput[]
   NOT?: Prisma.ClientPackageWhereInput | Prisma.ClientPackageWhereInput[]
   clientId?: Prisma.StringFilter<"ClientPackage"> | string
-  packageType?: Prisma.EnumPackageTypeFilter<"ClientPackage"> | $Enums.PackageType
+  packageType?: Prisma.StringFilter<"ClientPackage"> | string
   totalPrice?: Prisma.IntFilter<"ClientPackage"> | number
   status?: Prisma.EnumPackageStatusFilter<"ClientPackage"> | $Enums.PackageStatus
   startDate?: Prisma.DateTimeFilter<"ClientPackage"> | Date | string
@@ -298,7 +298,7 @@ export type ClientPackageScalarWhereWithAggregatesInput = {
   NOT?: Prisma.ClientPackageScalarWhereWithAggregatesInput | Prisma.ClientPackageScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"ClientPackage"> | string
   clientId?: Prisma.StringWithAggregatesFilter<"ClientPackage"> | string
-  packageType?: Prisma.EnumPackageTypeWithAggregatesFilter<"ClientPackage"> | $Enums.PackageType
+  packageType?: Prisma.StringWithAggregatesFilter<"ClientPackage"> | string
   totalPrice?: Prisma.IntWithAggregatesFilter<"ClientPackage"> | number
   status?: Prisma.EnumPackageStatusWithAggregatesFilter<"ClientPackage"> | $Enums.PackageStatus
   startDate?: Prisma.DateTimeWithAggregatesFilter<"ClientPackage"> | Date | string
@@ -308,7 +308,7 @@ export type ClientPackageScalarWhereWithAggregatesInput = {
 
 export type ClientPackageCreateInput = {
   id?: string
-  packageType: $Enums.PackageType
+  packageType: string
   totalPrice: number
   status?: $Enums.PackageStatus
   startDate?: Date | string
@@ -322,7 +322,7 @@ export type ClientPackageCreateInput = {
 export type ClientPackageUncheckedCreateInput = {
   id?: string
   clientId: string
-  packageType: $Enums.PackageType
+  packageType: string
   totalPrice: number
   status?: $Enums.PackageStatus
   startDate?: Date | string
@@ -334,7 +334,7 @@ export type ClientPackageUncheckedCreateInput = {
 
 export type ClientPackageUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  packageType?: Prisma.EnumPackageTypeFieldUpdateOperationsInput | $Enums.PackageType
+  packageType?: Prisma.StringFieldUpdateOperationsInput | string
   totalPrice?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumPackageStatusFieldUpdateOperationsInput | $Enums.PackageStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -348,7 +348,7 @@ export type ClientPackageUpdateInput = {
 export type ClientPackageUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.StringFieldUpdateOperationsInput | string
-  packageType?: Prisma.EnumPackageTypeFieldUpdateOperationsInput | $Enums.PackageType
+  packageType?: Prisma.StringFieldUpdateOperationsInput | string
   totalPrice?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumPackageStatusFieldUpdateOperationsInput | $Enums.PackageStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -361,7 +361,7 @@ export type ClientPackageUncheckedUpdateInput = {
 export type ClientPackageCreateManyInput = {
   id?: string
   clientId: string
-  packageType: $Enums.PackageType
+  packageType: string
   totalPrice: number
   status?: $Enums.PackageStatus
   startDate?: Date | string
@@ -371,7 +371,7 @@ export type ClientPackageCreateManyInput = {
 
 export type ClientPackageUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  packageType?: Prisma.EnumPackageTypeFieldUpdateOperationsInput | $Enums.PackageType
+  packageType?: Prisma.StringFieldUpdateOperationsInput | string
   totalPrice?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumPackageStatusFieldUpdateOperationsInput | $Enums.PackageStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -382,7 +382,7 @@ export type ClientPackageUpdateManyMutationInput = {
 export type ClientPackageUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.StringFieldUpdateOperationsInput | string
-  packageType?: Prisma.EnumPackageTypeFieldUpdateOperationsInput | $Enums.PackageType
+  packageType?: Prisma.StringFieldUpdateOperationsInput | string
   totalPrice?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumPackageStatusFieldUpdateOperationsInput | $Enums.PackageStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -488,10 +488,6 @@ export type ClientPackageUncheckedUpdateManyWithoutClientNestedInput = {
   deleteMany?: Prisma.ClientPackageScalarWhereInput | Prisma.ClientPackageScalarWhereInput[]
 }
 
-export type EnumPackageTypeFieldUpdateOperationsInput = {
-  set?: $Enums.PackageType
-}
-
 export type EnumPackageStatusFieldUpdateOperationsInput = {
   set?: $Enums.PackageStatus
 }
@@ -526,7 +522,7 @@ export type ClientPackageUpdateOneRequiredWithoutPaymentsNestedInput = {
 
 export type ClientPackageCreateWithoutClientInput = {
   id?: string
-  packageType: $Enums.PackageType
+  packageType: string
   totalPrice: number
   status?: $Enums.PackageStatus
   startDate?: Date | string
@@ -538,7 +534,7 @@ export type ClientPackageCreateWithoutClientInput = {
 
 export type ClientPackageUncheckedCreateWithoutClientInput = {
   id?: string
-  packageType: $Enums.PackageType
+  packageType: string
   totalPrice: number
   status?: $Enums.PackageStatus
   startDate?: Date | string
@@ -580,7 +576,7 @@ export type ClientPackageScalarWhereInput = {
   NOT?: Prisma.ClientPackageScalarWhereInput | Prisma.ClientPackageScalarWhereInput[]
   id?: Prisma.StringFilter<"ClientPackage"> | string
   clientId?: Prisma.StringFilter<"ClientPackage"> | string
-  packageType?: Prisma.EnumPackageTypeFilter<"ClientPackage"> | $Enums.PackageType
+  packageType?: Prisma.StringFilter<"ClientPackage"> | string
   totalPrice?: Prisma.IntFilter<"ClientPackage"> | number
   status?: Prisma.EnumPackageStatusFilter<"ClientPackage"> | $Enums.PackageStatus
   startDate?: Prisma.DateTimeFilter<"ClientPackage"> | Date | string
@@ -590,7 +586,7 @@ export type ClientPackageScalarWhereInput = {
 
 export type ClientPackageCreateWithoutSessionsInput = {
   id?: string
-  packageType: $Enums.PackageType
+  packageType: string
   totalPrice: number
   status?: $Enums.PackageStatus
   startDate?: Date | string
@@ -603,7 +599,7 @@ export type ClientPackageCreateWithoutSessionsInput = {
 export type ClientPackageUncheckedCreateWithoutSessionsInput = {
   id?: string
   clientId: string
-  packageType: $Enums.PackageType
+  packageType: string
   totalPrice: number
   status?: $Enums.PackageStatus
   startDate?: Date | string
@@ -630,7 +626,7 @@ export type ClientPackageUpdateToOneWithWhereWithoutSessionsInput = {
 
 export type ClientPackageUpdateWithoutSessionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  packageType?: Prisma.EnumPackageTypeFieldUpdateOperationsInput | $Enums.PackageType
+  packageType?: Prisma.StringFieldUpdateOperationsInput | string
   totalPrice?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumPackageStatusFieldUpdateOperationsInput | $Enums.PackageStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -643,7 +639,7 @@ export type ClientPackageUpdateWithoutSessionsInput = {
 export type ClientPackageUncheckedUpdateWithoutSessionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.StringFieldUpdateOperationsInput | string
-  packageType?: Prisma.EnumPackageTypeFieldUpdateOperationsInput | $Enums.PackageType
+  packageType?: Prisma.StringFieldUpdateOperationsInput | string
   totalPrice?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumPackageStatusFieldUpdateOperationsInput | $Enums.PackageStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -654,7 +650,7 @@ export type ClientPackageUncheckedUpdateWithoutSessionsInput = {
 
 export type ClientPackageCreateWithoutPaymentsInput = {
   id?: string
-  packageType: $Enums.PackageType
+  packageType: string
   totalPrice: number
   status?: $Enums.PackageStatus
   startDate?: Date | string
@@ -667,7 +663,7 @@ export type ClientPackageCreateWithoutPaymentsInput = {
 export type ClientPackageUncheckedCreateWithoutPaymentsInput = {
   id?: string
   clientId: string
-  packageType: $Enums.PackageType
+  packageType: string
   totalPrice: number
   status?: $Enums.PackageStatus
   startDate?: Date | string
@@ -694,7 +690,7 @@ export type ClientPackageUpdateToOneWithWhereWithoutPaymentsInput = {
 
 export type ClientPackageUpdateWithoutPaymentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  packageType?: Prisma.EnumPackageTypeFieldUpdateOperationsInput | $Enums.PackageType
+  packageType?: Prisma.StringFieldUpdateOperationsInput | string
   totalPrice?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumPackageStatusFieldUpdateOperationsInput | $Enums.PackageStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -707,7 +703,7 @@ export type ClientPackageUpdateWithoutPaymentsInput = {
 export type ClientPackageUncheckedUpdateWithoutPaymentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.StringFieldUpdateOperationsInput | string
-  packageType?: Prisma.EnumPackageTypeFieldUpdateOperationsInput | $Enums.PackageType
+  packageType?: Prisma.StringFieldUpdateOperationsInput | string
   totalPrice?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumPackageStatusFieldUpdateOperationsInput | $Enums.PackageStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -718,7 +714,7 @@ export type ClientPackageUncheckedUpdateWithoutPaymentsInput = {
 
 export type ClientPackageCreateManyClientInput = {
   id?: string
-  packageType: $Enums.PackageType
+  packageType: string
   totalPrice: number
   status?: $Enums.PackageStatus
   startDate?: Date | string
@@ -728,7 +724,7 @@ export type ClientPackageCreateManyClientInput = {
 
 export type ClientPackageUpdateWithoutClientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  packageType?: Prisma.EnumPackageTypeFieldUpdateOperationsInput | $Enums.PackageType
+  packageType?: Prisma.StringFieldUpdateOperationsInput | string
   totalPrice?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumPackageStatusFieldUpdateOperationsInput | $Enums.PackageStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -740,7 +736,7 @@ export type ClientPackageUpdateWithoutClientInput = {
 
 export type ClientPackageUncheckedUpdateWithoutClientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  packageType?: Prisma.EnumPackageTypeFieldUpdateOperationsInput | $Enums.PackageType
+  packageType?: Prisma.StringFieldUpdateOperationsInput | string
   totalPrice?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumPackageStatusFieldUpdateOperationsInput | $Enums.PackageStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -752,7 +748,7 @@ export type ClientPackageUncheckedUpdateWithoutClientInput = {
 
 export type ClientPackageUncheckedUpdateManyWithoutClientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  packageType?: Prisma.EnumPackageTypeFieldUpdateOperationsInput | $Enums.PackageType
+  packageType?: Prisma.StringFieldUpdateOperationsInput | string
   totalPrice?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumPackageStatusFieldUpdateOperationsInput | $Enums.PackageStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -874,7 +870,7 @@ export type $ClientPackagePayload<ExtArgs extends runtime.Types.Extensions.Inter
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     clientId: string
-    packageType: $Enums.PackageType
+    packageType: string
     totalPrice: number
     status: $Enums.PackageStatus
     startDate: Date
@@ -1308,7 +1304,7 @@ export interface Prisma__ClientPackageClient<T, Null = never, ExtArgs extends ru
 export interface ClientPackageFieldRefs {
   readonly id: Prisma.FieldRef<"ClientPackage", 'String'>
   readonly clientId: Prisma.FieldRef<"ClientPackage", 'String'>
-  readonly packageType: Prisma.FieldRef<"ClientPackage", 'PackageType'>
+  readonly packageType: Prisma.FieldRef<"ClientPackage", 'String'>
   readonly totalPrice: Prisma.FieldRef<"ClientPackage", 'Int'>
   readonly status: Prisma.FieldRef<"ClientPackage", 'PackageStatus'>
   readonly startDate: Prisma.FieldRef<"ClientPackage", 'DateTime'>

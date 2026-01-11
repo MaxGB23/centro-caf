@@ -37,7 +37,7 @@ import { createUserSchema, updateUserSchema, CreateUserInput, UpdateUserInput } 
 import { mapAuthError } from "@/core/auth/auth-errors";
 
 const roles = ["Admin", "Editor", "Viewer"];
-const positions = ["Fisioterapeuta", "Secretaria", "Secretario", "Otro"];
+const positions = ["Fisioterapeuta", "Asistente", "Secretaria", "Secretario", "Otro"];
 
 interface UserDialogProps {
   user?: {

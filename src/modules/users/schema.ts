@@ -3,7 +3,7 @@ import { z } from "zod";
 import { passwordSchema } from "@/core/validation";
 
 export const roleEnum = z.enum(["Admin", "Editor", "Viewer"]);
-export const positionEnum = z.enum(["Fisioterapeuta", "Secretaria", "Secretario", "Otro"]);
+export const positionEnum = z.enum(["Fisioterapeuta", "Asistente", "Secretaria", "Secretario", "Otro"]);
 
 export const createUserSchema = z.object({
   name: z.string().min(1, "El nombre es obligatorio"),

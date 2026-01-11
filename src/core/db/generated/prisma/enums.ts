@@ -20,8 +20,10 @@ export type Role = (typeof Role)[keyof typeof Role]
 
 export const Position = {
   Fisioterapeuta: 'Fisioterapeuta',
+  Desarrollador: 'Desarrollador',
   Secretaria: 'Secretaria',
   Secretario: 'Secretario',
+  Asistente: 'Asistente',
   Otro: 'Otro'
 } as const
 
@@ -44,17 +46,6 @@ export const PackageStatus = {
 } as const
 
 export type PackageStatus = (typeof PackageStatus)[keyof typeof PackageStatus]
-
-
-export const PackageType = {
-  S1: 'S1',
-  S5: 'S5',
-  S10: 'S10',
-  S15: 'S15',
-  S20: 'S20'
-} as const
-
-export type PackageType = (typeof PackageType)[keyof typeof PackageType]
 
 
 export const SessionStatus = {

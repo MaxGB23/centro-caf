@@ -43,7 +43,7 @@ interface EditPackageDialogProps {
 const editPackageSchema = z.object({
   packageType: z.string().min(1, "El tipo de paquete es requerido"),
   totalPrice: z.coerce.number().min(0, "El precio debe ser mayor o igual a 0"),
-  status: z.enum(["Activo", "Terminado", "Adeudo", "Pagado"]), // Expanded to match PackageStatus enum if needed, or keeping simple
+  status: z.enum(["Activo", "Terminado"]),//Always Activo and Terminado, dont change it
 })
 
 type EditPackageFormValues = z.input<typeof editPackageSchema>
@@ -108,7 +108,7 @@ export function EditPackageDialog({ package: pkg, clientId, open, onOpenChange }
         clientId: clientId,
         packageType: data.packageType,
         totalPrice: Number(data.totalPrice),
-        status: data.status as any,
+        status: data.status,
       })
 
       toast.success("Paquete actualizado correctamente")

@@ -18,6 +18,9 @@ import { Badge } from "@/core/ui/badge";
 import { PackageDefinitionDialog } from "./package-definition-dialog";
 import { deletePackageDefinition } from "../actions";
 
+import { DeleteConfirmDialog } from "@/shared/components/delete-confirm-dialog";
+import { IconCircleCheckFilled, IconCircleXFilled } from "@tabler/icons-react";
+
 export type PackageDefinitionData = {
   id: string;
   name: string;
@@ -52,7 +55,12 @@ export const columns: ColumnDef<PackageDefinitionData>[] = [
     cell: ({ row }) => {
       const isActive = row.getValue("isActive") as boolean;
       return (
-        <Badge variant={isActive ? "default" : "secondary"}>
+        <Badge variant="outline" className="gap-1.5 p-4 py-2 text-sm">
+          {isActive ? (
+            <IconCircleCheckFilled className="text-green-500 dark:text-emerald-400" />
+          ) : (
+            <IconCircleXFilled className="text-red-500 dark:text-red-400" />
+          )}
           {isActive ? "Activo" : "Inactivo"}
         </Badge>
       );
@@ -70,15 +78,15 @@ export const columns: ColumnDef<PackageDefinitionData>[] = [
 
 function ActionCell({ packageDef }: { packageDef: PackageDefinitionData }) {
   const [openEdit, setOpenEdit] = useState(false);
+  const [openDelete, setOpenDelete] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const handleDelete = () => {
-    if (!confirm("¿Estás seguro de eliminar este paquete?")) return;
-
     startTransition(async () => {
       const result = await deletePackageDefinition(packageDef.id);
       if (result.success) {
         toast.success("Paquete eliminado");
+        setOpenDelete(false);
       } else {
         toast.error("Error al eliminar el paquete");
       }
@@ -89,7 +97,7 @@ function ActionCell({ packageDef }: { packageDef: PackageDefinitionData }) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="h-8 w-8 p-0">
+          <Button variant="ghost" className="h-8 w-8 p-0 ml-4">
             <span className="sr-only">Abrir menú</span>
             <MoreHorizontal className="h-4 w-4" />
           </Button>
@@ -100,7 +108,7 @@ function ActionCell({ packageDef }: { packageDef: PackageDefinitionData }) {
             Editar
           </DropdownMenuItem>
           <DropdownMenuItem
-            onClick={handleDelete}
+            onClick={() => setOpenDelete(true)}
             className="text-destructive focus:text-destructive"
             disabled={isPending}
           >
@@ -113,6 +121,15 @@ function ActionCell({ packageDef }: { packageDef: PackageDefinitionData }) {
         packageDef={packageDef}
         open={openEdit}
         onOpenChange={setOpenEdit}
+      />
+
+      <DeleteConfirmDialog
+        open={openDelete}
+        onOpenChange={setOpenDelete}
+        onConfirm={handleDelete}
+        title="¿Eliminar paquete?"
+        description={`Esta acción no se puede deshacer. Se eliminará permanentemente el paquete ${packageDef.name}.`}
+        isPending={isPending}
       />
     </>
   );

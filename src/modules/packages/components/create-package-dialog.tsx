@@ -89,7 +89,7 @@ export function CreatePackageDialog({ clientId, open, onOpenChange }: CreatePack
     try {
       const formattedData = {
         clientId: data.clientId,
-        packageType: data.packageType as any, // Temporary cast until DB migration is applied fully
+        packageType: data.packageType,
         totalPrice: Number(data.totalPrice),
         startDate: parseDateOnly(data.startDate),
       }

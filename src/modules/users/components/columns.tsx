@@ -19,6 +19,8 @@ import { deleteUser } from "../actions"
 import { toast } from "sonner"
 import { useTransition } from "react"
 
+import { DeleteConfirmDialog } from "@/shared/components/delete-confirm-dialog"
+
 // Define shape of User data used in table
 export type UserData = {
   id: string
@@ -77,14 +79,14 @@ export const columns: ColumnDef<UserData>[] = [
 
 function ActionCell({ user }: { user: UserData }) {
   const [openEdit, setOpenEdit] = useState(false);
+  const [openDelete, setOpenDelete] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const handleDelete = () => {
-    if (!confirm("¿Estás seguro de eliminar este usuario?")) return;
-
     startTransition(async () => {
       await deleteUser(user.id);
       toast.success("Usuario eliminado");
+      setOpenDelete(false);
     });
   }
 
@@ -102,13 +104,22 @@ function ActionCell({ user }: { user: UserData }) {
           <DropdownMenuItem onClick={() => setOpenEdit(true)}>
             Editar
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={handleDelete} className="text-destructive focus:text-destructive">
+          <DropdownMenuItem onClick={() => setOpenDelete(true)} className="text-destructive focus:text-destructive">
             Eliminar
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
       <UserDialog user={user} open={openEdit} onOpenChange={setOpenEdit} />
+
+      <DeleteConfirmDialog
+        open={openDelete}
+        onOpenChange={setOpenDelete}
+        onConfirm={handleDelete}
+        title="¿Eliminar usuario?"
+        description={`Esta acción no se puede deshacer. Se eliminará permanentemente al usuario ${user.name}.`}
+        isPending={isPending}
+      />
     </>
   )
 }

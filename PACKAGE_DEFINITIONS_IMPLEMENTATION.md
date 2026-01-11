@@ -1,6 +1,35 @@
 # Implementación CRUD de Package Definitions
 
+## 🚨 Acción Requerida: Migración de Base de Datos
+
+Hemos actualizado el código para soportar paquetes dinámicos, lo que requirió cambiar `packageType` de **Enum** a **String**. Prisma no puede hacer esto automáticamente sin borrar datos.
+
+Para conservar tus datos existentes y aplicar los cambios, ejecuta lo siguiente:
+
+### 1. Ejecutar SQL Manual (Si tienes acceso a tu DB local)
+
+Abre tu cliente de base de datos favorito (pgAdmin, DBeaver, o psql) y ejecuta:
+
+```sql
+ALTER TABLE "client_packages" ALTER COLUMN "packageType" TYPE TEXT USING "packageType"::text;
+-- Opcional: Eliminar el tipo enum viejo
+DROP TYPE IF EXISTS "PackageType";
+```
+
+### 2. Sincronizar Prisma
+
+Una vez ejecutado el SQL anterior, ejecuta:
+
+```bash
+pnpm prisma db push
+```
+
+Esto debería funcionar correctamente ahora y regenerar tu cliente.
+
+---
+
 ## ✅ Archivos Creados
+
 
 ### Módulo `package-definitions`
 - `src/modules/package-definitions/schema.ts` - Validaciones Zod

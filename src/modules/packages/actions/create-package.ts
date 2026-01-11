@@ -6,7 +6,7 @@ import { z } from "zod";
 
 const createPackageSchema = z.object({
   clientId: z.string().uuid(),
-  packageType: z.enum(["S1", "S5", "S10", "S15", "S20"]),
+  packageType: z.string().min(1),
   totalPrice: z.coerce.number().min(0, "El precio debe ser mayor o igual a 0"),
   startDate: z.coerce.date(),
 });
