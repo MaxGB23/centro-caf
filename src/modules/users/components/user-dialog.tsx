@@ -34,6 +34,7 @@ import {
 
 import { createUser, updateUser } from "../actions";
 import { createUserSchema, updateUserSchema, CreateUserInput, UpdateUserInput } from "../schema";
+import { mapAuthError } from "@/core/auth/auth-errors";
 
 const roles = ["Admin", "Editor", "Viewer"];
 const positions = ["Fisioterapeuta", "Secretaria", "Secretario", "Otro"];
@@ -82,6 +83,7 @@ export function UserDialog({ user, open: controlledOpen, onOpenChange: setContro
 
   function onSubmit(values: any) {
     startTransition(async () => {
+
       try {
         let result;
         if (isEdit && user) {
@@ -95,7 +97,8 @@ export function UserDialog({ user, open: controlledOpen, onOpenChange: setContro
           setOpen(false);
           if (!isEdit) form.reset();
         } else {
-          toast.error("Hubo un error");
+          const message = mapAuthError(result.error);
+          toast.error(message);
         }
       } catch (error) {
         toast.error("Error al guardar usuario");
@@ -113,8 +116,8 @@ export function UserDialog({ user, open: controlledOpen, onOpenChange: setContro
               <Edit className="h-4 w-4" />
             </Button>
           ) : (
-            <Button>
-              <Plus className="mr-2 h-4 w-4" /> Nuevo Usuario
+            <Button className="w-full md:w-auto">
+              <Plus className="mr-2 h-4 w-4 " /> Nuevo Usuario
             </Button>
           )}
         </DialogTrigger>
