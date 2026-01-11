@@ -38,7 +38,7 @@ export async function getDashboardClients() {
       : 0;
 
     const totalSessions = activePackage
-      ? getPackageSessionsTotal(activePackage.packageType)
+      ? activePackage.totalSessions
       : 0;
     
     const paid = activePackage

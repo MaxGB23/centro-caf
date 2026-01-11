@@ -77,7 +77,7 @@ export const getClientInfoData = async (clientId: string) => {
   const activePackage = selectActivePackage(client.packages);
 
   const totalSessions = activePackage
-    ? getPackageSessionsTotal(activePackage.packageType)
+    ? activePackage.totalSessions
     : 0;
 
   const completedSessions = activePackage

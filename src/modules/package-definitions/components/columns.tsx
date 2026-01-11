@@ -25,6 +25,7 @@ export type PackageDefinitionData = {
   id: string;
   name: string;
   price: number;
+  sessions: number;
   isActive: boolean;
   createdAt: Date;
 };
@@ -40,6 +41,14 @@ export const columns: ColumnDef<PackageDefinitionData>[] = [
   {
     accessorKey: "name",
     header: "Nombre",
+  },
+  {
+    accessorKey: "sessions",
+    header: "Sesiones",
+    cell: ({ row }) => {
+      const sessions = row.getValue("sessions") as number;
+      return <span>{sessions} {sessions === 1 ? "sesión" : "sesiones"}</span>;
+    },
   },
   {
     accessorKey: "price",

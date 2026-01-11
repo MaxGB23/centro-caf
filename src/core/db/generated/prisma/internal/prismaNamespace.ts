@@ -1273,6 +1273,7 @@ export const ClientPackageScalarFieldEnum = {
   clientId: 'clientId',
   packageType: 'packageType',
   totalPrice: 'totalPrice',
+  totalSessions: 'totalSessions',
   status: 'status',
   startDate: 'startDate',
   createdAt: 'createdAt',
@@ -1311,6 +1312,7 @@ export const PackageDefinitionScalarFieldEnum = {
   id: 'id',
   name: 'name',
   price: 'price',
+  sessions: 'sessions',
   isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

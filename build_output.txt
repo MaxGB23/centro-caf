@@ -1,0 +1,24 @@
+
+> pruebasincompiler@0.1.0 build M:\dashboard shadcn\Centro-CAF-Acambaro
+> next build
+
+   ▲ Next.js 16.0.10 (Turbopack)
+   - Environments: .env
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 2.8s
+   Running TypeScript ...
+Failed to compile.
+
+./src/modules/clients/queries/get-dashboard-clients-base.ts:101:42
+Type error: Property 'payments' does not exist on type '{ status: string; startDate: Date; }'.
+
+[0m [90m  99 |[39m
+ [90m 100 |[39m     [36mconst[39m paid [33m=[39m activePackage
+[31m[1m>[22m[39m[90m 101 |[39m       [33m?[39m calculateTotalPaid(activePackage[33m.[39mpayments)
+ [90m     |[39m                                          [31m[1m^[22m[39m
+ [90m 102 |[39m       [33m:[39m [35m0[39m[33m;[39m
+ [90m 103 |[39m
+ [90m 104 |[39m     [36mconst[39m adeudo [33m=[39m activePackage [33m?[39m activePackage[33m.[39mtotalPrice [33m-[39m paid [33m:[39m [35m0[39m[33m;[39m[0m
+Next.js build worker exited with code: 1 and signal: null
+ ELIFECYCLE  Command failed with exit code 1.

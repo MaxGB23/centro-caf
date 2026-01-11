@@ -20,11 +20,25 @@ export async function updatePackage(data: z.infer<typeof updatePackageSchema>) {
   const result = updatePackageSchema.safeParse(data);
 
   if (!result.success) {
+    console.error("Validation error in updatePackage:", result.error);
     throw new Error("Datos inválidos");
   }
 
   try {
     const { packageId, clientId, packageType, totalPrice, status } = result.data;
+
+    // Validar existencia del paquete (Soporte Legacy + Dynamic)
+    const legacyPackages = ["S1", "S5", "S10", "S20"];
+    
+    if (!legacyPackages.includes(packageType)) {
+      const packageExists = await prisma.packageDefinition.findUnique({
+        where: { id: packageType },
+      });
+
+      if (!packageExists) {
+        throw new Error("El paquete seleccionado no existe o no es válido");
+      }
+    }
 
     // Si el nuevo estatus es "Activo", marcar todos los demás paquetes activos como "Terminado"
     if (status === "Activo") {
@@ -52,8 +66,11 @@ export async function updatePackage(data: z.infer<typeof updatePackageSchema>) {
     revalidatePath(`/dashboard/cliente/${clientId}`);
 
     return updatedPackage;
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error updating package:", error);
+    if (error.message === "El paquete seleccionado no existe o no es válido") {
+      throw error;
+    }
     throw new Error("Error al actualizar el paquete");
   }
 }

@@ -88,17 +88,18 @@ model Client {
 }
 
 model ClientPackage {
-  id          String          @id @default(uuid())
-  clientId    String
-  packageType String
-  totalPrice  Int
-  status      PackageStatus   @default(Activo)
-  startDate   DateTime        @default(now())
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
-  client      Client          @relation(fields: [clientId], references: [id], onDelete: Cascade)
-  payments    Payment[]
-  sessions    SessionRecord[]
+  id           String          @id @default(uuid())
+  clientId     String
+  packageType  String
+  totalPrice   Int
+  totalSessions Int            @default(1)
+  status       PackageStatus   @default(Activo)
+  startDate    DateTime        @default(now())
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  client       Client          @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  payments     Payment[]
+  sessions     SessionRecord[]
 
   @@index([clientId])
   @@map("client_packages")
@@ -135,6 +136,7 @@ model PackageDefinition {
   id        String   @id
   name      String
   price     Int
+  sessions  Int      @default(1)
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -177,8 +179,6 @@ enum ClientStatus {
 
 enum PackageStatus {
   Activo
-  Adeudo
-  Pagado
   Terminado
 }
 

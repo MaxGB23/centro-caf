@@ -40,8 +40,6 @@ export type ClientStatus = (typeof ClientStatus)[keyof typeof ClientStatus]
 
 export const PackageStatus = {
   Activo: 'Activo',
-  Adeudo: 'Adeudo',
-  Pagado: 'Pagado',
   Terminado: 'Terminado'
 } as const
 

@@ -39,6 +39,7 @@ interface PackageDefinitionDialogProps {
     id: string;
     name: string;
     price: number;
+    sessions: number;
     isActive: boolean;
   };
   open?: boolean;
@@ -66,12 +67,14 @@ export function PackageDefinitionDialog({
         id: packageDef.id,
         name: packageDef.name,
         price: packageDef.price,
+        sessions: packageDef.sessions,
         isActive: packageDef.isActive,
       }
       : {
         id: "",
         name: "",
         price: 0,
+        sessions: 1,
         isActive: true,
       },
   });
@@ -176,6 +179,27 @@ export function PackageDefinitionDialog({
                       type="number"
                       placeholder="0"
                       // onChange={(e) => field.onChange(Number(e.target.value))}
+                      value={(field.value as number | string) ?? ""}
+                      onChange={e => field.onChange(e.target.value)}
+                    />
+                    {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                  </Field>
+                )}
+              />
+
+              <Controller
+                name="sessions"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel className="gap-0.5" htmlFor="sessions">
+                      Número de sesiones<span className="text-red-500">*</span>
+                    </FieldLabel>
+                    <Input
+                      {...field}
+                      id="sessions"
+                      type="number"
+                      placeholder="1"
                       value={(field.value as number | string) ?? ""}
                       onChange={e => field.onChange(e.target.value)}
                     />

@@ -94,11 +94,11 @@ export function NavUser({
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <IconCreditCard />
-                Facturación
+                Facturación (En proceso)
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <IconNotification />
-                Notificaciones
+                Notificaciones (En proceso)
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />

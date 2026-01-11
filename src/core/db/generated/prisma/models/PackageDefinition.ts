@@ -28,16 +28,19 @@ export type AggregatePackageDefinition = {
 
 export type PackageDefinitionAvgAggregateOutputType = {
   price: number | null
+  sessions: number | null
 }
 
 export type PackageDefinitionSumAggregateOutputType = {
   price: number | null
+  sessions: number | null
 }
 
 export type PackageDefinitionMinAggregateOutputType = {
   id: string | null
   name: string | null
   price: number | null
+  sessions: number | null
   isActive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -47,6 +50,7 @@ export type PackageDefinitionMaxAggregateOutputType = {
   id: string | null
   name: string | null
   price: number | null
+  sessions: number | null
   isActive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -56,6 +60,7 @@ export type PackageDefinitionCountAggregateOutputType = {
   id: number
   name: number
   price: number
+  sessions: number
   isActive: number
   createdAt: number
   updatedAt: number
@@ -65,16 +70,19 @@ export type PackageDefinitionCountAggregateOutputType = {
 
 export type PackageDefinitionAvgAggregateInputType = {
   price?: true
+  sessions?: true
 }
 
 export type PackageDefinitionSumAggregateInputType = {
   price?: true
+  sessions?: true
 }
 
 export type PackageDefinitionMinAggregateInputType = {
   id?: true
   name?: true
   price?: true
+  sessions?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -84,6 +92,7 @@ export type PackageDefinitionMaxAggregateInputType = {
   id?: true
   name?: true
   price?: true
+  sessions?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -93,6 +102,7 @@ export type PackageDefinitionCountAggregateInputType = {
   id?: true
   name?: true
   price?: true
+  sessions?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -189,6 +199,7 @@ export type PackageDefinitionGroupByOutputType = {
   id: string
   name: string
   price: number
+  sessions: number
   isActive: boolean
   createdAt: Date
   updatedAt: Date
@@ -221,6 +232,7 @@ export type PackageDefinitionWhereInput = {
   id?: Prisma.StringFilter<"PackageDefinition"> | string
   name?: Prisma.StringFilter<"PackageDefinition"> | string
   price?: Prisma.IntFilter<"PackageDefinition"> | number
+  sessions?: Prisma.IntFilter<"PackageDefinition"> | number
   isActive?: Prisma.BoolFilter<"PackageDefinition"> | boolean
   createdAt?: Prisma.DateTimeFilter<"PackageDefinition"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PackageDefinition"> | Date | string
@@ -230,6 +242,7 @@ export type PackageDefinitionOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  sessions?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -242,6 +255,7 @@ export type PackageDefinitionWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.PackageDefinitionWhereInput | Prisma.PackageDefinitionWhereInput[]
   name?: Prisma.StringFilter<"PackageDefinition"> | string
   price?: Prisma.IntFilter<"PackageDefinition"> | number
+  sessions?: Prisma.IntFilter<"PackageDefinition"> | number
   isActive?: Prisma.BoolFilter<"PackageDefinition"> | boolean
   createdAt?: Prisma.DateTimeFilter<"PackageDefinition"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PackageDefinition"> | Date | string
@@ -251,6 +265,7 @@ export type PackageDefinitionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  sessions?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -268,6 +283,7 @@ export type PackageDefinitionScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"PackageDefinition"> | string
   name?: Prisma.StringWithAggregatesFilter<"PackageDefinition"> | string
   price?: Prisma.IntWithAggregatesFilter<"PackageDefinition"> | number
+  sessions?: Prisma.IntWithAggregatesFilter<"PackageDefinition"> | number
   isActive?: Prisma.BoolWithAggregatesFilter<"PackageDefinition"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"PackageDefinition"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"PackageDefinition"> | Date | string
@@ -277,6 +293,7 @@ export type PackageDefinitionCreateInput = {
   id: string
   name: string
   price: number
+  sessions?: number
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -286,6 +303,7 @@ export type PackageDefinitionUncheckedCreateInput = {
   id: string
   name: string
   price: number
+  sessions?: number
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -295,6 +313,7 @@ export type PackageDefinitionUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.IntFieldUpdateOperationsInput | number
+  sessions?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -304,6 +323,7 @@ export type PackageDefinitionUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.IntFieldUpdateOperationsInput | number
+  sessions?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -313,6 +333,7 @@ export type PackageDefinitionCreateManyInput = {
   id: string
   name: string
   price: number
+  sessions?: number
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -322,6 +343,7 @@ export type PackageDefinitionUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.IntFieldUpdateOperationsInput | number
+  sessions?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -331,6 +353,7 @@ export type PackageDefinitionUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.IntFieldUpdateOperationsInput | number
+  sessions?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -340,6 +363,7 @@ export type PackageDefinitionCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  sessions?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -347,12 +371,14 @@ export type PackageDefinitionCountOrderByAggregateInput = {
 
 export type PackageDefinitionAvgOrderByAggregateInput = {
   price?: Prisma.SortOrder
+  sessions?: Prisma.SortOrder
 }
 
 export type PackageDefinitionMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  sessions?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -362,6 +388,7 @@ export type PackageDefinitionMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  sessions?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -369,6 +396,7 @@ export type PackageDefinitionMinOrderByAggregateInput = {
 
 export type PackageDefinitionSumOrderByAggregateInput = {
   price?: Prisma.SortOrder
+  sessions?: Prisma.SortOrder
 }
 
 
@@ -377,6 +405,7 @@ export type PackageDefinitionSelect<ExtArgs extends runtime.Types.Extensions.Int
   id?: boolean
   name?: boolean
   price?: boolean
+  sessions?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -386,6 +415,7 @@ export type PackageDefinitionSelectCreateManyAndReturn<ExtArgs extends runtime.T
   id?: boolean
   name?: boolean
   price?: boolean
+  sessions?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -395,6 +425,7 @@ export type PackageDefinitionSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   id?: boolean
   name?: boolean
   price?: boolean
+  sessions?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -404,12 +435,13 @@ export type PackageDefinitionSelectScalar = {
   id?: boolean
   name?: boolean
   price?: boolean
+  sessions?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PackageDefinitionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "price" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["packageDefinition"]>
+export type PackageDefinitionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "price" | "sessions" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["packageDefinition"]>
 
 export type $PackageDefinitionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "PackageDefinition"
@@ -418,6 +450,7 @@ export type $PackageDefinitionPayload<ExtArgs extends runtime.Types.Extensions.I
     id: string
     name: string
     price: number
+    sessions: number
     isActive: boolean
     createdAt: Date
     updatedAt: Date
@@ -847,6 +880,7 @@ export interface PackageDefinitionFieldRefs {
   readonly id: Prisma.FieldRef<"PackageDefinition", 'String'>
   readonly name: Prisma.FieldRef<"PackageDefinition", 'String'>
   readonly price: Prisma.FieldRef<"PackageDefinition", 'Int'>
+  readonly sessions: Prisma.FieldRef<"PackageDefinition", 'Int'>
   readonly isActive: Prisma.FieldRef<"PackageDefinition", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"PackageDefinition", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"PackageDefinition", 'DateTime'>

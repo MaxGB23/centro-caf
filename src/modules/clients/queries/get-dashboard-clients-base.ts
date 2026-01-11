@@ -56,8 +56,6 @@ export const getDashboardClientsBase = async (
           where: {
             OR: [
               { status: "Activo" },
-              { status: "Adeudo" },
-              { status: "Pagado" }
             ]
           },
           include: {
@@ -134,7 +132,7 @@ export const getDashboardClientsBase = async (
       patologia: client.pathology,
       paqueteActivo: activePackage?.packageType ?? null,
       sesiones: activePackage 
-        ? `${activePackage._count.sessions} / ${getPackageSessionsTotal(activePackage.packageType)}`
+        ? `${activePackage._count.sessions} / ${activePackage.totalSessions}`
         : "0 / 0",
       estatusCliente: client.status,
       estatusPaquete: estatusPaqueteUI,
