@@ -9,6 +9,7 @@ import { Loader2 } from "lucide-react";
 
 import { Button } from "@/core/ui/button";
 import { Input } from "@/core/ui/input";
+import { PasswordInput } from "@/core/ui/password-input";
 import { Label } from "@/core/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/core/ui/card";
 import { passwordSchema } from "@/core/validation";
@@ -170,9 +171,8 @@ export function ProfileForm({ user }: ProfileFormProps) {
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="currentPassword">Contraseña Actual</Label>
-              <Input
+              <PasswordInput
                 id="currentPassword"
-                type="password"
                 {...form.register("currentPassword")}
                 placeholder="Tu contraseña actual"
               />
@@ -183,9 +183,8 @@ export function ProfileForm({ user }: ProfileFormProps) {
 
             <div className="space-y-2">
               <Label htmlFor="newPassword">Nueva Contraseña</Label>
-              <Input
+              <PasswordInput
                 id="newPassword"
-                type="password"
                 {...form.register("newPassword")}
                 placeholder="Nueva contraseña"
               />
@@ -196,9 +195,8 @@ export function ProfileForm({ user }: ProfileFormProps) {
 
             <div className="space-y-2">
               <Label htmlFor="confirmPassword">Confirmar Contraseña</Label>
-              <Input
+              <PasswordInput
                 id="confirmPassword"
-                type="password"
                 {...form.register("confirmPassword")}
                 placeholder="Confirma tu nueva contraseña"
               />

@@ -23,6 +23,7 @@ import {
   FieldGroup,
 } from "@/core/ui/field"
 import { Input } from "@/core/ui/input"
+import { PasswordInput } from "@/core/ui/password-input"
 import {
   Select,
   SelectContent,
@@ -165,10 +166,9 @@ export function UpdateUserDialog({ user, open, onOpenChange: setOpen }: UpdateUs
                     <FieldLabel className="gap-0.5" htmlFor="password">
                       Nueva contraseña (Opcional)
                     </FieldLabel>
-                    <Input
+                    <PasswordInput
                       {...field}
                       id="password"
-                      type="password"
                       placeholder="Dejar en blanco para mantener"
                     />
                     <FieldDescription className="text-xs">
@@ -187,10 +187,9 @@ export function UpdateUserDialog({ user, open, onOpenChange: setOpen }: UpdateUs
                     <FieldLabel className="gap-0.5" htmlFor="confirmPassword">
                       Confirmar contraseña
                     </FieldLabel>
-                    <Input
+                    <PasswordInput
                       {...field}
                       id="confirmPassword"
-                      type="password"
                       placeholder="Dejar en blanco para mantener"
                     />
                     {fieldState.error && <FieldError errors={[fieldState.error]} />}

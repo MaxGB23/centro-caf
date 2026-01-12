@@ -5,6 +5,7 @@ import { Button } from "@/core/ui/button"
 import { Card, CardContent } from "@/core/ui/card"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@/core/ui/field"
 import { Input } from "@/core/ui/input"
+import { PasswordInput } from "@/core/ui/password-input"
 import z from "zod"
 import { authClient } from "@/core/auth/auth-client"
 import { Controller, useForm } from "react-hook-form"
@@ -109,7 +110,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor="password" className="pl-1 gap-1">Contraseña<span className="text-destructive">*</span></FieldLabel>
-                    <Input {...field} id="password" type="password" placeholder="Ingresa tu contraseña"
+                    <PasswordInput {...field} id="password" placeholder="Ingresa tu contraseña"
                       className="font-sans py-6 focus-visible:ring-blue-300/60 dark:focus-visible:ring-white/70 dark:focus-visible:ring-1" />
                     {fieldState.error ? (
                       <FieldError className="pl-1" errors={[fieldState.error]} />

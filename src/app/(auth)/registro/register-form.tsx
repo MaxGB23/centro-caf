@@ -10,6 +10,7 @@ import {
   FieldSeparator,
 } from "@/core/ui/field"
 import { Input } from "@/core/ui/input"
+import { PasswordInput } from "@/core/ui/password-input"
 import z from "zod"
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -136,7 +137,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel htmlFor="password">Contraseña</FieldLabel>
-              <Input {...field} id="password" type="password" placeholder="Ingresa tu contraseña" />
+              <PasswordInput {...field} id="password" placeholder="Ingresa tu contraseña" />
               {fieldState.error ? (
                 <FieldError className="pl-1" errors={[fieldState.error]} />
               ) : (
@@ -155,10 +156,9 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel htmlFor="passwordConfirmation">Confirmar Contraseña</FieldLabel>
-              <Input
+              <PasswordInput
                 {...field}
                 id="passwordConfirmation"
-                type="password"
                 placeholder="Confirma tu contraseña"
               />
               {fieldState.error ? (
