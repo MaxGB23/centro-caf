@@ -16,6 +16,6 @@ export async function deleteClient(id: string) {
     revalidatePath("/dashboard", "page");
   } catch (error) {
     console.error("Error deleting client:", error);
-    throw new Error("No se pudo eliminar el cliente.");
+    throw new Error("No se pudo eliminar el cliente");
   }
 }

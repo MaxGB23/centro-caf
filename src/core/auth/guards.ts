@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth, type Session, type User, type Role } from "./auth";
@@ -17,12 +18,26 @@ export type AuthContext = NonNullable<Awaited<ReturnType<typeof auth.api.getSess
 /**
  * Internal helper to fetch session.
  * Does NOT redirect or throw.
+ *
+ * --------------------------------------------------------------------------
+ * 🔒 SECURITY & ARCHITECTURE NOTE:
+ * We use React's `cache` function to memoize the session *per request*.
+ *
+ * 1. ISOLATION (Security):
+ *    - `cache` is strictly Request-Scoped.
+ *    - It shares NO data between different users or HTTP requests.
+ *    - There is ZERO risk of "Session Leak" between User A and User B.
+ *
+ * 2. PERFORMANCE (Efficiency):
+ *    - This allows calling `requireSession()` in Layouts, Pages, and Components freely.
+ *    - The Database/Auth check only runs ONCE per page load (deduplication).
+ * --------------------------------------------------------------------------
  */
-async function getSession(): Promise<AuthContext | null> {
+const getSession = cache(async (): Promise<AuthContext | null> => {
   return await auth.api.getSession({
     headers: await headers(),
   });
-}
+});
 
 /* -------------------------------------------------------------------------- */
 /*                        PAGE GUARDS (REDIRECT-BASED)                        */
