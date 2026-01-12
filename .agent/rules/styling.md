@@ -1,10 +1,21 @@
 ---
 trigger: model_decision
-description: When working in UI, tsx, jsx, xml, html, components
+description: Apply when working with UI, CSS, Tailwind, components, themes, or responsive design.
 ---
 
-## UI y estilos
-- Tailwind es la única solución de estilos
-- No duplicar clases si se puede extraer un componente
-- Priorizar legibilidad frente a micro-optimizaciones visuales
-- Accesibilidad no es opcional: HTML semántico, roles ARIA cuando aplique y foco gestionado
+# 🎨 Styling Rules
+
+## 📍 Context & Key Files
+- **Components**: `src/core/ui/` (Shadcn/Radix)
+- **Global Styles**: `src/app/globals.css`
+- **Config**: `tailwind.config.ts`
+
+## 1. Tailwind CSS
+- The **ONLY** styling solution.
+- Prioritize readability over micro-optimizations.
+- **Extraction**: Extract components (shadcn/ui) instead of `@apply`.
+
+## 2. Accessibility (Non-negotiable)
+- Semantic HTML (`button` vs `div`).
+- ARIA roles where applicable.
+- Focus management.
