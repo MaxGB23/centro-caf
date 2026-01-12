@@ -1,9 +1,9 @@
 export const packageCosts: Record<string, number> = {
   "S1": 350,
   "S5": 1250,
-  "S10": 2500,
-  "S15": 3900,
-  "S20": 5200,
+  "S10": 2800,
+  "S15": 4200,
+  "S20": 5600,
 }
 
 export const packageNames: Record<string, string> = {

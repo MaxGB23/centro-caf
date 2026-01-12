@@ -1,5 +1,7 @@
+"use client"
+
 import { useEffect, useState } from "react"
-import { useQueryState, parseAsInteger } from "nuqs"
+import { useQueryStates } from "nuqs"
 import { Table } from "@tanstack/react-table"
 import { IconSearch, IconFilter, IconX } from "@tabler/icons-react"
 import { Input } from "@/core/ui/input"
@@ -11,16 +13,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/core/ui/select"
-import { Client } from "../types"
-
-import { useQueryStates } from "nuqs"
 import { dashboardSearchParams } from "@/shared/lib/searchparams"
+import { Client } from "../../schemas"
 
-interface SearchFilterProps {
+interface ClientsSearchFilterProps {
   table: Table<Client>
 }
 
-export function SearchFilter({ table }: SearchFilterProps) {
+export function ClientsSearchFilter({ table }: ClientsSearchFilterProps) {
   // NUQS State - Using shared robust parsers
   const [queryParams, setQueryParams] = useQueryStates(dashboardSearchParams, {
     shallow: false, // 🎯 Triggers server re-render on changes

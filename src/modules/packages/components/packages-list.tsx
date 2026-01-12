@@ -86,14 +86,14 @@ export function PackagesList({ clientId, packages }: PackagesListProps) {
               <TableCell>
                 <div className="flex gap-2">
                   {pkg.status === "Activo" && (
-                    <Badge variant="outline" className="gap-1.5 text-sm">
+                    <Badge variant="outline" className="gap-1.5 p-4 py-2 text-sm">
                       <IconCircleCheckFilled className="text-green-500 dark:text-emerald-400" />
                       Activo
                     </Badge>
                   )}
 
                   {pkg.status === "Terminado" && (
-                    <Badge variant="outline" className="gap-1.5 text-sm">
+                    <Badge variant="outline" className="gap-1.5 p-4 py-2 text-sm">
                       <IconCircleCheckFilled />
                       Terminado
                     </Badge>
@@ -101,7 +101,7 @@ export function PackagesList({ clientId, packages }: PackagesListProps) {
 
                   {/* PAGO */}
                   {pkg.cost - pkg.paid <= 0 && (
-                    <Badge variant="outline" className="gap-1.5 text-sm">
+                    <Badge variant="outline" className="gap-1.5 p-4 py-2 text-sm">
                       <IconCircleCheckFilled className="text-blue-500 dark:text-cyan-400" />
                       Pagado
                     </Badge>

@@ -1,4 +1,3 @@
-
 import { z } from "zod";
 import { passwordSchema } from "@/core/validation";
 
@@ -37,3 +36,13 @@ export const updateUserSchema = z.object({
 
 export type CreateUserInput = z.infer<typeof createUserSchema>;
 export type UpdateUserInput = z.infer<typeof updateUserSchema>;
+
+// Define shape of User data used in functionality
+export type UserData = {
+  id: string
+  name: string
+  email: string
+  role: string
+  position: string
+  createdAt: Date
+}

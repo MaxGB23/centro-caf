@@ -16,10 +16,12 @@ export default async function PackagesAdminPage() {
           <p className="text-muted-foreground">
             Gestiona los tipos de paquetes y sus costos.
           </p>
+          <h2 className="text-2xl font-bold tracking-tight">
+            ** 🟡 En desarrollo **
+          </h2>
         </div>
         <div className="flex md:items-end">
           {/* <PackageDefinitionDialog /> */}
-          En desarrollo
         </div>
       </div>
 

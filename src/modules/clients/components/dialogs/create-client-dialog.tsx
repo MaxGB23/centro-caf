@@ -24,7 +24,7 @@ import {
   FieldLabel,
 } from "@/core/ui/field"
 import { createClient } from "@/modules/clients/actions/create-client"
-import { clientFormSchema, ClientFormValues } from "../types"
+import { clientFormSchema, ClientFormValues } from "../../schemas"
 
 interface CreateClientDialogProps {
   open: boolean

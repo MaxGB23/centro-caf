@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/core/auth/guards";
-import { getUsers } from "@/modules/users/actions";
-import { UsersTable } from "@/modules/users/components/users-table";
+import { getUsers } from "@/modules/users/queries/get-users";
+import { UsersTable } from "@/modules/users/components/tables/users-table";
 import { validateUsersParams } from "@/shared/lib/searchparams";
 
 export default async function UsersPage({
