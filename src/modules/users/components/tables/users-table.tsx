@@ -1,8 +1,8 @@
-
 "use client"
 
 import * as React from "react"
 import {
+  ColumnFiltersState,
   getCoreRowModel,
   getFacetedRowModel,
   getFacetedUniqueValues,
@@ -13,12 +13,20 @@ import {
   useReactTable,
 } from "@tanstack/react-table"
 import { useQueryStates } from "nuqs"
-import { usersSearchParams } from "@/shared/lib/searchparams"
-import { columns, UserData } from "./columns"
-import { TableToolbar } from "./table-toolbar"
-import { TableContent } from "./table-content"
-import { PaginationControls } from "./pagination-controls"
 import { Tabs, TabsContent } from "@/core/ui/tabs"
+import { usersSearchParams } from "@/shared/lib/searchparams"
+import { UserData } from "../../schemas"
+import { columns } from "../../tables/user-columns"
+import { UsersTableToolbar } from "./users-table-toolbar"
+import { DataTable } from "@/shared/components/data-table/data-table"
+import {
+  KeyboardSensor,
+  MouseSensor,
+  TouchSensor,
+  useSensor,
+  useSensors,
+  UniqueIdentifier
+} from "@dnd-kit/core"
 
 interface UsersTableProps {
   initialData: UserData[]
@@ -61,6 +69,19 @@ export function UsersTable({ initialData, totalCount, pageCount }: UsersTablePro
 
   const [sorting, setSorting] = React.useState<SortingState>([])
 
+  // DnD sensors (required by generic DataTable even if not used)
+  const sensors = useSensors(
+    useSensor(MouseSensor, {}),
+    useSensor(TouchSensor, {}),
+    useSensor(KeyboardSensor, {})
+  )
+  const sortableId = React.useId()
+  const dataIds = React.useMemo<UniqueIdentifier[]>(
+    () => data?.map(({ id }) => id) || [],
+    [data]
+  )
+  function handleDragEnd() { /* No sortable here yet */ }
+
   const table = useReactTable({
     data,
     columns,
@@ -92,17 +113,24 @@ export function UsersTable({ initialData, totalCount, pageCount }: UsersTablePro
     getSortedRowModel: getSortedRowModel(),
     getFacetedRowModel: getFacetedRowModel(),
     getFacetedUniqueValues: getFacetedUniqueValues(),
+    getRowId: (row) => row.id,
   })
 
   return (
     <Tabs defaultValue="all" className="w-full flex-col justify-start gap-6">
-      <TableToolbar table={table} />
+      <UsersTableToolbar table={table} />
       <TabsContent
         value="all"
         className="relative flex flex-col gap-4 overflow-auto px-4 lg:px-6"
       >
-        <TableContent table={table} columns={columns} />
-        <PaginationControls table={table} />
+        <DataTable
+          table={table}
+          columns={columns}
+          dataIds={dataIds}
+          handleDragEnd={handleDragEnd}
+          sensors={sensors}
+          sortableId={sortableId}
+        />
       </TabsContent>
     </Tabs>
   )

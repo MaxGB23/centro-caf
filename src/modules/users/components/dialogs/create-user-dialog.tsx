@@ -4,7 +4,7 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { useState, useTransition } from "react"
-import { Plus, Loader2, Edit } from "lucide-react"
+import { Plus, Loader2 } from "lucide-react"
 
 import { Button } from "@/core/ui/button";
 import {
@@ -32,26 +32,19 @@ import {
   SelectValue,
 } from "@/core/ui/select"
 
-import { createUser, updateUser } from "../actions";
-import { createUserSchema, updateUserSchema, CreateUserInput, UpdateUserInput } from "../schema";
+import { createUser } from "../../actions/create-user";
+import { createUserSchema, CreateUserInput } from "../../schemas";
 import { mapAuthError } from "@/core/auth/auth-errors";
 
 const roles = ["Admin", "Editor", "Viewer"];
 const positions = ["Fisioterapeuta", "Secretaria", "Secretario", "Otro"];
 
-interface UserDialogProps {
-  user?: {
-    id: string;
-    name: string;
-    email: string;
-    role: string;
-    position: string;
-  };
+interface CreateUserDialogProps {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
 
-export function UserDialog({ user, open: controlledOpen, onOpenChange: setControlledOpen }: UserDialogProps) {
+export function CreateUserDialog({ open: controlledOpen, onOpenChange: setControlledOpen }: CreateUserDialogProps) {
   const [internalOpen, setInternalOpen] = useState(false);
   const isControlled = controlledOpen !== undefined;
   const open = isControlled ? controlledOpen : internalOpen;
@@ -59,19 +52,9 @@ export function UserDialog({ user, open: controlledOpen, onOpenChange: setContro
 
   const [isPending, startTransition] = useTransition();
 
-  const isEdit = !!user;
-
-  const form = useForm<CreateUserInput | UpdateUserInput>({
-    resolver: zodResolver(isEdit ? updateUserSchema : createUserSchema) as any,
-    defaultValues: isEdit ? {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      role: user.role as any,
-      position: user.position as any,
-      password: "",
-      confirmPassword: "",
-    } : {
+  const form = useForm<CreateUserInput>({
+    resolver: zodResolver(createUserSchema),
+    defaultValues: {
       name: "",
       email: "",
       role: "Viewer" as any,
@@ -81,21 +64,14 @@ export function UserDialog({ user, open: controlledOpen, onOpenChange: setContro
     },
   });
 
-  function onSubmit(values: any) {
+  function onSubmit(values: CreateUserInput) {
     startTransition(async () => {
-
       try {
-        let result;
-        if (isEdit && user) {
-          result = await updateUser(values as UpdateUserInput);
-        } else {
-          result = await createUser(values as CreateUserInput);
-        }
-
+        const result = await createUser(values);
         if (result.success) {
-          toast.success(isEdit ? "Usuario actualizado" : "Usuario creado");
+          toast.success("Usuario creado");
           setOpen(false);
-          if (!isEdit) form.reset();
+          form.reset();
         } else {
           const message = mapAuthError(result.error);
           toast.error(message);
@@ -111,23 +87,17 @@ export function UserDialog({ user, open: controlledOpen, onOpenChange: setContro
     <Dialog open={open} onOpenChange={setOpen}>
       {!isControlled && (
         <DialogTrigger asChild>
-          {isEdit ? (
-            <Button variant="ghost" size="icon">
-              <Edit className="h-4 w-4" />
-            </Button>
-          ) : (
-            <Button className="w-full md:w-auto">
-              <Plus className="mr-2 h-4 w-4 " /> Nuevo Usuario
-            </Button>
-          )}
+          <Button className="w-full md:w-auto">
+            <Plus className="mr-2 h-4 w-4 " /> Nuevo Usuario
+          </Button>
         </DialogTrigger>
       )}
       <DialogContent scrollable >
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full overflow-hidden">
           <DialogHeader className="p-6 pb-2">
-            <DialogTitle>{isEdit ? "Editar Usuario" : "Crear Usuario"}</DialogTitle>
+            <DialogTitle>Crear Usuario</DialogTitle>
             <DialogDescription>
-              {isEdit ? "Modifica los detalles del usuario." : "Agrega un nuevo usuario al sistema"}
+              Agrega un nuevo usuario al sistema
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
@@ -203,14 +173,13 @@ export function UserDialog({ user, open: controlledOpen, onOpenChange: setContro
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel className="gap-0.5" htmlFor="password">
-                      {isEdit ? "Nueva contraseña (Opcional)" : "Contraseña"}
-                      {isEdit ? "" : <span className="text-red-500">*</span>}
+                      Contraseña<span className="text-red-500">*</span>
                     </FieldLabel>
                     <Input
                       {...field}
                       id="password"
                       type="password"
-                      placeholder={isEdit ? "Dejar en blanco para mantener" : "Ingresa una contraseña"}
+                      placeholder="Ingresa una contraseña"
                     />
                     <FieldDescription className="text-xs">
                       Mínimo 8 caracteres y un caracter especial
@@ -226,14 +195,13 @@ export function UserDialog({ user, open: controlledOpen, onOpenChange: setContro
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel className="gap-0.5" htmlFor="confirmPassword">
-                      Confirmar contraseña
-                      {!isEdit && <span className="text-red-500">*</span>}
+                      Confirmar contraseña<span className="text-red-500">*</span>
                     </FieldLabel>
                     <Input
                       {...field}
                       id="confirmPassword"
                       type="password"
-                      placeholder={isEdit ? "Dejar en blanco para mantener" : "Confirma la contraseña"}
+                      placeholder="Confirma la contraseña"
                     />
                     {fieldState.error && <FieldError errors={[fieldState.error]} />}
                   </Field>

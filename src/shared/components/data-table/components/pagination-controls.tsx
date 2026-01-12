@@ -16,16 +16,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/core/ui/select"
-import { Client } from "../types"
 import { PAGE_SIZES } from "../constants"
 
-interface PaginationControlsProps {
-  table: Table<Client>
+interface PaginationControlsProps<TData> {
+  table: Table<TData>
 }
 
-export function PaginationControls({ table }: PaginationControlsProps) {
+export function PaginationControls<TData>({ table }: PaginationControlsProps<TData>) {
   return (
-    <div className="flex items-center px-4">
+    <div className="flex items-center px-4 pb-1">
       <div className="text-muted-foreground hidden flex-1 text-sm lg:flex">
         {table.getFilteredSelectedRowModel().rows.length} de{" "}
         {table.getFilteredRowModel().rows.length} seleccionados.

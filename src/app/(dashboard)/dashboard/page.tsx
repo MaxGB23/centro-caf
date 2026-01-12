@@ -1,4 +1,4 @@
-import { DataTable } from "@/shared/components/data-table"
+import { ClientsTable } from "@/modules/clients/components/tables/clients-table"
 import { SectionCards } from "@/modules/clients/components/section-cards"
 
 import { getDashboardClientsBase } from "@/modules/clients/queries/get-dashboard-clients-base";
@@ -26,7 +26,7 @@ export default async function DashboardPage({
         <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
           {/* <MotivationalQuoteCard /> */}
           <SectionCards stats={stats} />
-          <DataTable
+          <ClientsTable
             data={clientsData.data}
             pageCount={clientsData.pageCount}
             totalCount={clientsData.totalCount}

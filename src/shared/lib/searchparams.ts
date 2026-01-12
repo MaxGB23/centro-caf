@@ -69,7 +69,7 @@ export const clientDetailParamsSchema = z.object({
  */
 export const usersParamsSchema = z.object({
   page: z.coerce.number().int().positive().default(1),
-  pageSize: z.coerce.number().int().positive().default(10),
+  pageSize: z.coerce.number().int().positive().default(6),
   search: z.string().trim().default(''),
   role: z.enum(['all', 'Admin', 'Editor', 'Viewer']).default('all'),
 });
@@ -219,7 +219,7 @@ export const clientDetailSearchParams = {
 
 export const usersSearchParams = {
   page: parseAsInteger.withDefault(1),
-  pageSize: parseAsInteger.withDefault(10),
+  pageSize: parseAsInteger.withDefault(6),
   search: parseAsString.withDefault(''),
   role: parseAsStringLiteral(['all', 'Admin', 'Editor', 'Viewer']).withDefault('all'),
 };

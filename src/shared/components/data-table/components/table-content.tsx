@@ -13,26 +13,25 @@ import {
   TableHeader,
   TableRow,
 } from "@/core/ui/table"
-import { Client } from "../types"
 import { DraggableRow } from "./draggable-row"
 
-interface TableContentProps {
-  table: TanStackTable<Client>
-  columns: ColumnDef<Client>[]
+interface TableContentProps<TData, TValue> {
+  table: TanStackTable<TData>
+  columns: ColumnDef<TData, TValue>[]
   dataIds: UniqueIdentifier[]
   handleDragEnd: (event: DragEndEvent) => void
   sensors: SensorDescriptor<any>[]
   sortableId: string
 }
 
-export function TableContent({
+export function TableContent<TData, TValue>({
   table,
   columns,
   dataIds,
   handleDragEnd,
   sensors,
   sortableId,
-}: TableContentProps) {
+}: TableContentProps<TData, TValue>) {
   return (
     <div className="overflow-hidden rounded-lg border">
       <DndContext

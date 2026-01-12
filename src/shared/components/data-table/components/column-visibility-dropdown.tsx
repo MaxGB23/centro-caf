@@ -9,13 +9,12 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/core/ui/dropdown-menu"
-import { Client } from "../types"
 
-interface ColumnVisibilityDropdownProps {
-  table: Table<Client>
+interface ColumnVisibilityDropdownProps<TData> {
+  table: Table<TData>
 }
 
-export function ColumnVisibilityDropdown({ table }: ColumnVisibilityDropdownProps) {
+export function ColumnVisibilityDropdown<TData>({ table }: ColumnVisibilityDropdownProps<TData>) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

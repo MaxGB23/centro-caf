@@ -5,10 +5,10 @@ import { es } from "date-fns/locale"
 import { IconCircleCheckFilled, IconX } from "@tabler/icons-react"
 import { Badge } from "@/core/ui/badge"
 import { Checkbox } from "@/core/ui/checkbox"
-import { Client } from "./types"
-import { packageMap } from "./constants"
-import { DragHandle } from "./components/drag-handle"
-import { ClientActions } from "./components/client-actions"
+import { Client } from "../schemas"
+import { packageMap } from "../constants"
+import { DragHandle } from "@/shared/components/data-table/components/drag-handle"
+import { ClientActions } from "../components/client-actions"
 
 export const columns: ColumnDef<Client>[] = [
   {
@@ -48,7 +48,7 @@ export const columns: ColumnDef<Client>[] = [
     cell: ({ row }) => (
       <Link
         href={`/dashboard/cliente/${row.original.id}`} prefetch={false}
-        className="text-primary font-medium  hover:text-blue-700 dark:hover:text-blue-300"
+        className="text-primary font-medium hover:text-blue-700 dark:hover:text-blue-300"
       >
         {row.original.nombre}
       </Link>

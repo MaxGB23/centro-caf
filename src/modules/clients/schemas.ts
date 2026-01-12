@@ -1,6 +1,7 @@
+
 import { z } from "zod"
 
-export const schema = z.object({
+export const clientSchema = z.object({
   id: z.string(),
   nombre: z.string(),
   edad: z.number(),
@@ -13,7 +14,7 @@ export const schema = z.object({
   siguienteSesion: z.date().nullable(),
 })
 
-export type Client = z.infer<typeof schema>
+export type Client = z.infer<typeof clientSchema>
 
 export const clientFormSchema = z.object({
   name: z.string().min(1, "El nombre es requerido"),

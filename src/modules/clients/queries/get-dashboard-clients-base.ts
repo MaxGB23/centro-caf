@@ -32,7 +32,7 @@ interface GetDashboardClientsOptions {
 export const getDashboardClientsBase = async (
   options: GetDashboardClientsOptions = {}
 ) => {
-  const { page = 1, pageSize = 5, search, status } = options;
+  const { page = 1, pageSize = 6, search, status } = options;
 
   const where: any = {};
 
@@ -56,8 +56,6 @@ export const getDashboardClientsBase = async (
           where: {
             OR: [
               { status: "Activo" },
-              { status: "Adeudo" },
-              { status: "Pagado" }
             ]
           },
           include: {

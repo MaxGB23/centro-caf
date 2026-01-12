@@ -1,5 +1,5 @@
 
-import { auth, type User } from "@/core/auth/auth";
+import { auth } from "@/core/auth/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import ProfileInfoPage from "./profile-info-page";
