@@ -52,11 +52,11 @@ interface ClientDetailViewProps {
 }
 
 const packageNames: Record<string, string> = {
-  "S1": "1 Sesión",
-  "S5": "5 Sesiones",
-  "S10": "10 Sesiones",
-  "S15": "15 Sesiones",
-  "S20": "20 Sesiones",
+  "S1": "1 sesión",
+  "S5": "5 sesiones",
+  "S10": "10 sesiones",
+  "S15": "15 sesiones",
+  "S20": "20 sesiones",
 };
 
 /**
