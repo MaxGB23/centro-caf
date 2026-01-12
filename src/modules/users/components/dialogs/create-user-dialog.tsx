@@ -24,6 +24,7 @@ import {
   FieldGroup,
 } from "@/core/ui/field"
 import { Input } from "@/core/ui/input"
+import { PasswordInput } from "@/core/ui/password-input"
 import {
   Select,
   SelectContent,
@@ -175,10 +176,9 @@ export function CreateUserDialog({ open: controlledOpen, onOpenChange: setContro
                     <FieldLabel className="gap-0.5" htmlFor="password">
                       Contraseña<span className="text-red-500">*</span>
                     </FieldLabel>
-                    <Input
+                    <PasswordInput
                       {...field}
                       id="password"
-                      type="password"
                       placeholder="Ingresa una contraseña"
                     />
                     <FieldDescription className="text-xs">
@@ -197,10 +197,9 @@ export function CreateUserDialog({ open: controlledOpen, onOpenChange: setContro
                     <FieldLabel className="gap-0.5" htmlFor="confirmPassword">
                       Confirmar contraseña<span className="text-red-500">*</span>
                     </FieldLabel>
-                    <Input
+                    <PasswordInput
                       {...field}
                       id="confirmPassword"
-                      type="password"
                       placeholder="Confirma la contraseña"
                     />
                     {fieldState.error && <FieldError errors={[fieldState.error]} />}

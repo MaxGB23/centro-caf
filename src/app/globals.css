@@ -122,3 +122,35 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Ocultar botones nativos de mostrar contraseña del navegador */
+@layer utilities {
+  /* Edge (Legacy) y Edge Chromium */
+  input[type="password"].password-input-hide-native::-ms-reveal {
+    display: none !important;
+  }
+
+  input[type="password"].password-input-hide-native::-ms-clear {
+    display: none !important;
+  }
+
+  /* Chrome, Edge Chromium, Safari, Opera */
+  input[type="password"].password-input-hide-native::-webkit-credentials-auto-fill-button {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    position: absolute !important;
+    right: 0 !important;
+  }
+
+  input[type="password"].password-input-hide-native::-webkit-inner-spin-button,
+  input[type="password"].password-input-hide-native::-webkit-outer-spin-button {
+    display: none !important;
+  }
+
+  /* Firefox - ocultar cualquier botón nativo */
+  input[type="password"].password-input-hide-native {
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+}

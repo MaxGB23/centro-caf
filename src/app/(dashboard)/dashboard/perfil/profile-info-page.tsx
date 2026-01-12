@@ -13,6 +13,7 @@ import { Label } from "@/core/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/core/ui/avatar";
 import { Badge } from "@/core/ui/badge";
 import { Input } from "@/core/ui/input";
+import { PasswordInput } from "@/core/ui/password-input";
 import { IconCircleCheckFilled } from "@tabler/icons-react";
 import { passwordSchema } from "@/core/validation";
 import { authClient } from "@/core/auth/auth-client";
@@ -324,9 +325,8 @@ export default function ProfileInfoPage({ user }: ProfileInfoPageProps) {
                         <Label htmlFor="currentPassword" className="text-sm font-medium">
                           Contraseña Actual
                         </Label>
-                        <Input
+                        <PasswordInput
                           id="currentPassword"
-                          type="password"
                           {...passwordForm.register("currentPassword")}
                           placeholder="Tu contraseña actual"
                           disabled={isPendingPassword}
@@ -340,9 +340,8 @@ export default function ProfileInfoPage({ user }: ProfileInfoPageProps) {
                         <Label htmlFor="newPassword" className="text-sm font-medium">
                           Nueva Contraseña
                         </Label>
-                        <Input
+                        <PasswordInput
                           id="newPassword"
-                          type="password"
                           {...passwordForm.register("newPassword")}
                           placeholder="Nueva contraseña"
                           disabled={isPendingPassword}
@@ -359,9 +358,8 @@ export default function ProfileInfoPage({ user }: ProfileInfoPageProps) {
                         <Label htmlFor="confirmPassword" className="text-sm font-medium">
                           Confirmar Contraseña
                         </Label>
-                        <Input
+                        <PasswordInput
                           id="confirmPassword"
-                          type="password"
                           {...passwordForm.register("confirmPassword")}
                           placeholder="Confirma tu nueva contraseña"
                           disabled={isPendingPassword}
