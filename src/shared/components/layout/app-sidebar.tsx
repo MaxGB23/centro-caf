@@ -66,7 +66,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
     user: {
       name: user.name || "Usuario CAF",
       email: user.position != "Otro" ? user.position : user.email || "No identificado",
-      avatar: "/images/scfn.jpg",
+      avatar: "/images/nicki-billie.jpg",
     },
     navMain: [
       {

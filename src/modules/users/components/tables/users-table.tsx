@@ -25,8 +25,10 @@ import {
   TouchSensor,
   useSensor,
   useSensors,
-  UniqueIdentifier
+  type DragEndEvent,
+  type UniqueIdentifier,
 } from "@dnd-kit/core"
+import { arrayMove } from "@dnd-kit/sortable"
 
 interface UsersTableProps {
   initialData: UserData[]
@@ -80,7 +82,17 @@ export function UsersTable({ initialData, totalCount, pageCount }: UsersTablePro
     () => data?.map(({ id }) => id) || [],
     [data]
   )
-  function handleDragEnd() { /* No sortable here yet */ }
+
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event
+    if (active && over && active.id !== over.id) {
+      setData((data) => {
+        const oldIndex = dataIds.indexOf(active.id)
+        const newIndex = dataIds.indexOf(over.id)
+        return arrayMove(data, oldIndex, newIndex)
+      })
+    }
+  }
 
   const table = useReactTable({
     data,

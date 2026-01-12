@@ -1,6 +1,5 @@
 "use client"
 
-import * as React from "react"
 import { ColumnDef, Table as TanStackTable } from "@tanstack/react-table"
 import { DragEndEvent, UniqueIdentifier, SensorDescriptor } from "@dnd-kit/core"
 import { TableContent } from "./components/table-content"
