@@ -20,8 +20,6 @@ import { DeletePaymentDialog } from "@/modules/payments/components/delete-paymen
 import { packageNames } from "@/shared/constants/packages"
 import { formatCurrency, formatPaymentDate } from "@/shared/utils/format"
 
-import { getFullClientPaymentsAction } from "@/modules/clients/actions/get-full-history"
-
 interface PaymentsListProps {
   clientId: string
   payments: {
@@ -35,31 +33,24 @@ interface PaymentsListProps {
   }[]
 }
 
-export function PaymentsList({ clientId, payments: initialPayments, hasMore = false }: PaymentsListProps & { hasMore?: boolean }) {
-  const [payments, setPayments] = useState(initialPayments)
-  const [selectedPayment, setSelectedPayment] = useState<typeof initialPayments[0] | null>(null)
+export function PaymentsList({
+  clientId,
+  payments,
+  onShowAll,
+  isLoadingMore = false,
+  showLoadMore = false
+}: PaymentsListProps & {
+  onShowAll: () => void
+  isLoadingMore?: boolean
+  showLoadMore?: boolean
+}) {
+  const [selectedPayment, setSelectedPayment] = useState<typeof payments[0] | null>(null)
   const [openEditPayment, setOpenEditPayment] = useState(false)
   const [openDeletePayment, setOpenDeletePayment] = useState(false)
 
-  const [isExpanded, setIsExpanded] = useState(false)
-  const [isLoadingMore, setIsLoadingMore] = useState(false)
-
-  const onEditPaymentClick = (payment: typeof initialPayments[0]) => {
+  const onEditPaymentClick = (payment: typeof payments[0]) => {
     setSelectedPayment(payment)
     setOpenEditPayment(true)
-  }
-
-  const handleShowAll = async () => {
-    setIsLoadingMore(true)
-    try {
-      const fullPayments = await getFullClientPaymentsAction(clientId)
-      setPayments(fullPayments)
-      setIsExpanded(true)
-    } catch (error) {
-      console.error("Failed to load full payments", error)
-    } finally {
-      setIsLoadingMore(false)
-    }
   }
 
   return (
@@ -136,9 +127,9 @@ export function PaymentsList({ clientId, payments: initialPayments, hasMore = fa
           </TableBody>
         </Table>
 
-        {!isExpanded && hasMore && (
+        {showLoadMore && (
           <div className="flex justify-center pt-2">
-            <Button variant="outline" onClick={handleShowAll} disabled={isLoadingMore}>
+            <Button variant="outline" onClick={onShowAll} disabled={isLoadingMore}>
               {isLoadingMore ? "Cargando..." : "Mostrar todo el historial"}
             </Button>
           </div>
