@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/core/ui/select"
 
@@ -9,6 +9,8 @@ import { PaymentsList } from "@/modules/payments/components/payments-list"
 import { SessionsList } from "@/modules/sessions/components/sessions-list"
 import { packageNames } from "@/shared/constants/packages"
 import { formatPackageDate } from "@/shared/utils/format"
+
+import { getFullClientPaymentsAction, getFullClientSessionsAction } from "@/modules/clients/actions/get-full-history"
 
 interface ClientHistoryProps {
   clientId: string
@@ -23,16 +25,73 @@ interface ClientHistoryProps {
   hasMoreSessions: boolean
 }
 
-export function ClientHistory({ clientId, packages, payments, sessions, hasMorePayments, hasMoreSessions }: ClientHistoryProps) {
+export function ClientHistory({ clientId, packages, payments: initialPayments, sessions: initialSessions, hasMorePayments: initialHasMorePayments, hasMoreSessions: initialHasMoreSessions }: ClientHistoryProps) {
   const [historyFilterId, setHistoryFilterId] = useState<string>("all")
+
+  // State for data management
+  const [payments, setPayments] = useState(initialPayments)
+  const [sessions, setSessions] = useState(initialSessions)
+
+  // State for expanded view
+  const [isPaymentsExpanded, setIsPaymentsExpanded] = useState(false)
+  const [isSessionsExpanded, setIsSessionsExpanded] = useState(false)
+  const [isPaymentsLoading, setIsPaymentsLoading] = useState(false)
+  const [isSessionsLoading, setIsSessionsLoading] = useState(false)
+
+  // Sync with props when they change (e.g. after revalidatePath)
+  useEffect(() => {
+    if (isPaymentsExpanded) {
+      loadFullPayments();
+    } else {
+      setPayments(initialPayments);
+    }
+  }, [initialPayments])
+
+  useEffect(() => {
+    if (isSessionsExpanded) {
+      loadFullSessions();
+    } else {
+      setSessions(initialSessions);
+    }
+  }, [initialSessions])
+
+
+  const loadFullPayments = async () => {
+    setIsPaymentsLoading(true)
+    try {
+      const fullPayments = await getFullClientPaymentsAction(clientId)
+      setPayments(fullPayments)
+      setIsPaymentsExpanded(true)
+    } catch (error) {
+      console.error("Failed to load full payments", error)
+    } finally {
+      setIsPaymentsLoading(false)
+    }
+  }
+
+  const loadFullSessions = async () => {
+    setIsSessionsLoading(true)
+    try {
+      const fullSessions = await getFullClientSessionsAction(clientId)
+      setSessions(fullSessions)
+      setIsSessionsExpanded(true)
+    } catch (error) {
+      console.error("Failed to load full sessions", error)
+    } finally {
+      setIsSessionsLoading(false)
+    }
+  }
 
   const filteredPayments = historyFilterId === "all"
     ? payments
-    : payments.filter(p => p.packageId === historyFilterId)
+    : payments.filter((p: any) => p.packageId === historyFilterId)
 
   const filteredSessions = historyFilterId === "all"
     ? sessions
-    : sessions.filter(s => s.packageId === historyFilterId)
+    : sessions.filter((s: any) => s.packageId === historyFilterId)
+
+  const showLoadMorePayments = !isPaymentsExpanded && initialHasMorePayments;
+  const showLoadMoreSessions = !isSessionsExpanded && initialHasMoreSessions;
 
   return (
     <div className="space-y-6">
@@ -61,7 +120,7 @@ export function ClientHistory({ clientId, packages, payments, sessions, hasMoreP
       </div>
 
       <HistorySummary
-        totalEarnings={payments.reduce((sum, p) => sum + p.amount, 0)}
+        totalEarnings={payments.reduce((sum: number, p: any) => sum + p.amount, 0)}
         totalSessions={sessions.length}
         totalPackages={packages.length}
       />
@@ -69,13 +128,17 @@ export function ClientHistory({ clientId, packages, payments, sessions, hasMoreP
       <PaymentsList
         clientId={clientId}
         payments={filteredPayments}
-        hasMore={hasMorePayments}
+        onShowAll={loadFullPayments}
+        isLoadingMore={isPaymentsLoading}
+        showLoadMore={showLoadMorePayments}
       />
 
       <SessionsList
         clientId={clientId}
         sessions={filteredSessions}
-        hasMore={hasMoreSessions}
+        onShowAll={loadFullSessions}
+        isLoadingMore={isSessionsLoading}
+        showLoadMore={showLoadMoreSessions}
       />
 
     </div>
