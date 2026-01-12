@@ -1,107 +1,37 @@
 ---
 trigger: model_decision
-description: When working with auth security, roles, permissions or sensitive data
+description: Apply for auth, sessions, roles, server actions, protected routes, Prisma queries, or sensitive data.
 ---
 
-## Security Rules
+# 🔐 Security Rules
 
-### 1. Authentication Boundaries
-- All `/dashboard` routes require an active session.
-- Session validation must live at the **layout level**, not duplicated per page.
+## 📍 Context & Key Files
+- **Auth Config & Guards**: `src/core/auth/` (e.g. `session-guards.ts`, `role-guards.ts`)
+- **DB Schema (Roles)**: `prisma/schema.prisma`
+- **Middleware**: `src/middleware.ts`
 
-### 2. Authorization (RBAC)
-- Role checks are applied **only where needed**:
-  - Admin-only pages
-  - Sensitive Server Actions
-- Do not block entire layouts by role unless the whole section is restricted.
+## 1. Authentication Boundaries
+- **Layout Level**: Session validation lives in Layouts, not pages.
+- **Dashboard**: All `/dashboard` routes require active session.
+- **Helpers**: Use centralized `requireSession()` / `requireAdmin()`, etc.
 
-### 3. Server Actions Security
-- Every Server Action MUST:
-  - Validate session
-  - Validate role if mutating or accessing sensitive data
-- UI restrictions are NOT security.
-
-### 4. Middleware
-- Middleware is **UX-only**.
-- Never trust middleware for real authorization.
-
-### 5. Error Semantics
-- Pages & layouts → `redirect("/unauthorized")`
-- Server Actions → throw `Error` or `Response(401)`
-- Never use `notFound()` for auth failures.
-
-### 6. Helpers
-- Use centralized helpers (`requireSession`, `requireRole`)
-- Avoid duplicating auth logic across files.
-
-### 7. Principle of Least Work
-- Do not duplicate auth checks across layers.
-- One strong boundary is better than many weak ones.
-
-### Auth Helpers Organization
-
-Auth helpers must be separated by execution layer:
-- `auth/page/*` → may redirect
-- `auth/action/*` → must throw
-- Never mix navigation logic in Server Actions
-
-Folder structure communicates behavior.
-
-🔐 Server Actions – Security & Error Handling
-Autenticación y permisos
-
-Todas las Server Actions deben validar sesión.
-
-Acciones de escritura requieren rol Admin o Editor.
-
-await requireSession();
-await requireEditorOrAdmin();
-
-Manejo de errores
-
-❌ Prohibido:
-
-Retornar { error }, { success }
-
-Controlar flujo con try/catch en el server
-
-✅ Obligatorio:
-
-Lanzar errores con throw
-
-throw new Error("Unauthorized");
-throw new Error("Datos inválidos");
-
-Cliente (UX)
-
-El cliente maneja el UX con try/catch
-
-Mostrar errores con toast o UI
-
-try {
-  await action();
-} catch (e) {
-  toast.error(getErrorMessage(e));
-}
-
-Validación
-
-Zod es la fuente de verdad
-
-Validar en el server con safeParse
-
-Lanzar error si falla
-
-Tipado
-
-Usar roles tipados:
-
-type Role = "Admin" | "Editor" | "Viewer";
+## 2. Authorization (RBAC)
+- **Check Location**: Only where needed (Admin pages, Sensitive Actions).
+- **Middleware**: UX ONLY. Never trust for security.
+- **Server Actions**: MUST validate session AND role.
+  ```ts
+  await requireSession();
+  await requireEditorOrAdmin(); // If mutating
+  ```
+- Read-only queries still require session validation if data is private.
 
 
-Evitar any y casteos arbitrarios
+## 3. Server Actions Discipline
+- **Fail Secure**: Throw errors (`Unauthorized`).
+- **Validation**: Zod `safeParse` is the source of truth.
+- **Role Types**: Use strict unions (`"Admin" | "Editor"`), never strings/any.
 
-Regla de oro
-
-Las Server Actions fallan.
-El cliente decide cómo mostrarlas.
+## 4. Error Semantics
+- **Pages**: `redirect`
+- **Actions**: `throw Error`
+- **Exposure**: Do not leak sensitive info in error messages.
