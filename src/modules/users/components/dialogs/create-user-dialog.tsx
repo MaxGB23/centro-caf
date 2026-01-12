@@ -210,6 +210,9 @@ export function CreateUserDialog({ open: controlledOpen, onOpenChange: setContro
             </FieldGroup>
           </div>
           <DialogFooter className="p-6 pt-2">
+            <Button variant="outline" type="button" onClick={() => setOpen(false)}>
+              Cancelar
+            </Button>
             <Button type="submit" disabled={isPending}>
               {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Guardar
