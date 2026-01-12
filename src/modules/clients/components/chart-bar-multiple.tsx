@@ -19,6 +19,8 @@ import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
+  ChartLegend,
+  ChartLegendContent,
 } from "@/core/ui/chart"
 import {
   Select,
@@ -189,6 +191,7 @@ export function ChartBarMultiple({ className, initialData }: ChartBarMultiplePro
               cursor={false}
               content={<ChartTooltipContent indicator="dashed" />}
             />
+            <ChartLegend content={<ChartLegendContent />} />
             <Bar yAxisId="left" dataKey="ganancias" fill="var(--color-ganancias)" radius={4} />
             <Bar yAxisId="right" dataKey="pacientes" fill="var(--color-pacientes)" radius={4} />
           </BarChart>
