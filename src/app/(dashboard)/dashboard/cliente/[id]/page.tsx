@@ -55,7 +55,7 @@ export default async function ClientDetailPage({
   return (
     <ClientDetailView
       client={client}
-      initialTab={tab}
+
       initialPackages={packages}
       initialHistory={historyData}
     />
