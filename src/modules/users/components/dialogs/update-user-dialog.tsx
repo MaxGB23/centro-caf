@@ -66,10 +66,15 @@ export function UpdateUserDialog({ user, open, onOpenChange: setOpen }: UpdateUs
       try {
         const result = await updateUser(values);
         if (result.success) {
-          toast.success("Usuario actualizado");
+          if (result.warning) {
+            // Éxito parcial: datos actualizados pero contraseña falló
+            const warningMessage = mapAuthError(result.warning);
+            toast.warning(`Usuario actualizado, pero ${warningMessage.toLowerCase()}`);
+          } else {
+            // Éxito total
+            toast.success("Usuario actualizado");
+          }
           setOpen(false);
-          // Don't reset form fully, or update default values?
-          // Since parent passes 'user', next time it opens it might have new data if revalidated.
         } else {
           const message = mapAuthError(result.error);
           toast.error(message);

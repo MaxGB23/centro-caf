@@ -42,9 +42,11 @@ export async function createPayment(data: z.infer<typeof createPaymentSchema>) {
       select: { clientId: true },
     });
 
-    if (clientPackage) {
-      revalidatePath(`/dashboard/cliente/${clientPackage.clientId}`);
+    if (!clientPackage) {
+      throw new Error("Paquete no encontrado");
     }
+ 
+    revalidatePath(`/dashboard/cliente/${clientPackage.clientId}`); 
 
     return payment;
   } catch (error) {

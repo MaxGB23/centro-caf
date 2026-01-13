@@ -35,3 +35,19 @@ description: Apply for auth, sessions, roles, server actions, protected routes, 
 - **Pages**: `redirect`
 - **Actions**: `throw Error`
 - **Exposure**: Do not leak sensitive info in error messages.
+
+## 5. Action Wrappers (`action-utils.ts`)
+**Usa cuando necesites `user.id` `user.role` o `user.position` en lógica:**
+- ✅ Audit trails (`createdBy`, `updatedBy`)
+- ✅ Self-service validations ("can't delete own account")
+- ✅ Filtrado por position/usuario
+- ✅ Validaciones de propiedad ("solo el creador puede editar")
+
+**NO uses si solo validas permisos sin contexto:**
+```ts // ✅ Usa wrapper - necesita user.id
+return adminAction(async ({ user }) => {
+  if (user.id === targetId) throw new Error("Can't delete yourself");
+});
+// ❌ No uses wrapper - solo validación
+await validateEditorOrAdmin();
+```

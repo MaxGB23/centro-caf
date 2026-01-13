@@ -86,4 +86,37 @@ We use a two-step process to ensure security while allowing administrative overr
 
 ### Self-Service (Profile)
 - Users update their own data via `authClient` components, ensuring they can only modify their allowed fields (Name, Password) without touching protected fields (Role).
-```
+
+---
+
+## Security Strategy: `input: false` vs `input: true`
+
+Analysis of whether to keep `additionalFields` as `input: false` or enable them with server-side protection.
+
+### Option A: Keep `input: false` (Current Strategy)
+The library is told to ignore these fields in standard API/Client calls.
+
+**Pros:**
+- **Declarative Security:** Impossible to escalate privileges via client-side injection. Better Auth discards these fields before they reach the DB layer.
+- **Low Maintenance:** No need for complex `before:update` hooks or middleware to validate field-level access within the auth library's lifecycle.
+- **Clear Logic:** Separation between "Self-Service" (Client API) and "Admin-Only" (Direct DB/Server Actions).
+
+**Cons:**
+- **Development Friction:** Requires a 2-step process (`signUp` -> `prisma.update`).
+- **Hybrid Code:** Mixes library API calls with direct Prisma manipulation.
+
+### Option B: Change to `input: true` + Access Hooks
+Enable the fields in the API but intercept calls to validate permissions.
+
+**Pros:**
+- **Atomicity:** Can create/update user and roles in a single library call.
+- **Library Purity:** Bypasses the need for direct Prisma calls for common auth-related fields.
+
+**Cons:**
+- **Higher Attack Surface:** If a hook is misconfigured or a new endpoint is added without the protection, privilege escalation is trivial.
+- **Logical Complexity:** Requires maintainable rules to distinguish between "User profile update" (block role) and "Admin management update" (allow role).
+
+### Recommendation
+**Maintain `input: false`.**
+
+The "inconvenience" of the 2-step process is a minor trade-off for the **absolute guarantee** that no user can manipulate their own permissions through standard profile update flows or network request tampering. The security is enforced at the structural level (Schema) and the access level (Server Actions + `validateAdmin`).
