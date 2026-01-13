@@ -239,7 +239,7 @@ export default function ProfileInfoPage({ user }: ProfileInfoPageProps) {
                     <CardDescription>Actualiza tu nombre y correo electrónico</CardDescription>
                   </CardHeader>
                   <CardContent className="p-0 pr-4">
-                    <form className="space-y-4">
+                    <form className="space-y-4" onSubmit={personalInfoForm.handleSubmit(onSubmitPersonalInfo)}>
                       <div className="space-y-2">
                         <Label htmlFor="name" className="text-sm font-medium">
                           Nombre Completo
@@ -286,7 +286,7 @@ export default function ProfileInfoPage({ user }: ProfileInfoPageProps) {
                           type="button"
                           variant="outline"
                           onClick={() => {
-                            personalInfoForm.reset({ name: user.name });
+                            personalInfoForm.reset();
                             setIsEditing(false);
                           }}
                           disabled={isPendingPersonalInfo}
@@ -296,8 +296,7 @@ export default function ProfileInfoPage({ user }: ProfileInfoPageProps) {
                           Cancelar
                         </Button>
                         <Button
-                          type="button"
-                          onClick={() => personalInfoForm.handleSubmit(onSubmitPersonalInfo)()}
+                          type="submit"
                           disabled={isPendingPersonalInfo}
                           className="gap-2 bg-blue-500 text-white dark:bg-primary dark:text-primary-foreground"
                         >
@@ -320,7 +319,7 @@ export default function ProfileInfoPage({ user }: ProfileInfoPageProps) {
                     <CardDescription>Actualiza tu contraseña</CardDescription>
                   </CardHeader>
                   <CardContent className="p-0 pr-4">
-                    <form className="space-y-4">
+                    <form onSubmit={passwordForm.handleSubmit(onSubmitPassword)} className="space-y-4">
                       <div className="space-y-2">
                         <Label htmlFor="currentPassword" className="text-sm font-medium">
                           Contraseña Actual
@@ -385,8 +384,7 @@ export default function ProfileInfoPage({ user }: ProfileInfoPageProps) {
                           Cancelar
                         </Button>
                         <Button
-                          type="button"
-                          onClick={() => passwordForm.handleSubmit(onSubmitPassword)()}
+                          type="submit"
                           disabled={isPendingPassword}
                           className="gap-2 bg-blue-500 text-white dark:bg-primary dark:text-primary-foreground"
                         >
