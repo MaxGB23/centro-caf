@@ -3,7 +3,7 @@ import { getUsers } from "@/modules/users/queries/get-users";
 import { UsersTable } from "@/modules/users/components/tables/users-table";
 import { validateUsersParams } from "@/shared/lib/searchparams";
 
-export default async function UsersPage({
+export default async function UsersAdminPage({
   searchParams,
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
