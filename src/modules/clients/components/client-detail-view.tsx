@@ -40,7 +40,7 @@ interface ClientDetailViewProps {
       nextSessionDate: Date | null
     } | null
   }
-  initialTab?: string
+
   initialPackages?: any[] | null
   initialHistory?: {
     packages: any[]
@@ -68,7 +68,6 @@ const packageNames: Record<string, string> = {
  */
 export function ClientDetailView({
   client,
-  initialTab = "info",
   initialPackages,
   initialHistory
 }: ClientDetailViewProps) {
