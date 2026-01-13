@@ -2,7 +2,7 @@
 
 import { Button } from "@/core/ui/button";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, FileQuestion, Home } from "lucide-react";
+import { ArrowLeft, Home } from "lucide-react";
 
 export default function DashboardNotFound() {
   const router = useRouter();
