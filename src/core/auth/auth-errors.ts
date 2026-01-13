@@ -10,11 +10,12 @@ export const AUTH_ERRORS_ES = {
   EMAIL_NOT_VERIFIED: "El correo no ha sido verificado",
   SESSION_EXPIRED: "La sesión ha expirado",
 
-  FAILED_TO_CREATE_USER: "No se pudo crear el usuario",
-  FAILED_TO_CREATE_SESSION: "No se pudo iniciar sesión",
-  FAILED_TO_GET_SESSION: "No se pudo obtener la sesión",
-  FAILED_TO_GET_USER_INFO: "No se pudo obtener la información del usuario",
-  FAILED_TO_UPDATE_USER: "No se pudo actualizar el usuario",
+  FAILED_TO_CREATE_USER: "No se pudo crear el usuario, intenta de nuevo",
+  FAILED_TO_CREATE_SESSION: "No se pudo iniciar sesión, intenta de nuevo",
+  FAILED_TO_GET_SESSION: "No se pudo obtener la sesión, intenta de nuevo",
+  FAILED_TO_GET_USER_INFO: "No se pudo obtener la información del usuario, intenta de nuevo",
+  FAILED_TO_UPDATE_USER: "No se pudo actualizar el usuario, intenta de nuevo",
+  FAILED_TO_UPDATE_PASSWORD: "No se pudo actualizar la contraseña",
 
   ACCOUNT_NOT_FOUND: "Cuenta no encontrada",
   CREDENTIAL_ACCOUNT_NOT_FOUND: "Cuenta no encontrada",
@@ -28,6 +29,13 @@ export const AUTH_ERRORS_ES = {
   PASSWORD_TOO_LONG: "La contraseña es demasiado larga",
   USER_ALREADY_HAS_PASSWORD: "El usuario ya tiene una contraseña asignada",
   EMAIL_CAN_NOT_BE_UPDATED: "El correo no puede ser actualizado",
+
+  // Package errors
+  PACKAGE_CODE_ALREADY_EXISTS: "Este código de paquete ya existe",
+  PACKAGE_NOT_FOUND: "Paquete no encontrado",
+  FAILED_TO_CREATE_PACKAGE: "No se pudo crear el paquete, intenta de nuevo",
+  FAILED_TO_UPDATE_PACKAGE: "No se pudo actualizar el paquete, intenta de nuevo",
+  FAILED_TO_DELETE_PACKAGE: "No se pudo eliminar el paquete, intenta de nuevo",
 } as const;
 
 export type AuthErrorCode = keyof typeof AUTH_ERRORS_ES;
