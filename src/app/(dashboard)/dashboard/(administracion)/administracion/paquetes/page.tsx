@@ -1,31 +1,56 @@
-// import { getPackageDefinitions } from "@/modules/package-definitions/queries";
-// import { DataTable } from "@/modules/package-definitions/components/data-table";
-// import { columns } from "@/modules/package-definitions/components/columns";
-// import { PackageDefinitionDialog } from "@/modules/package-definitions/components/package-definition-dialog";
+import { requireAdmin } from "@/core/auth/guards"
+import { PackagesDefTable } from "@/modules/package-definitions/components/tables/packages-def-table"
+import { PackageDef } from "@/modules/package-definitions/schemas"
 
-export default async function PackagesAdminPage() {
-  // const packageDefinitions = await getPackageDefinitions();
+export default async function PackageDefinitionsPage() {
+  await requireAdmin()
+
+  // Mock data as per plan
+  const mockPackages: PackageDef[] = [
+    {
+      id: "S1",
+      name: "1 sesión",
+      sessions: 1,
+      price: 350,
+      status: "Activo",
+    },
+    {
+      id: "S5",
+      name: "5 sesiones",
+      sessions: 5,
+      price: 1500,
+      status: "Activo",
+    },
+    {
+      id: "S10",
+      name: "10 sesiones",
+      sessions: 10,
+      price: 2800,
+      status: "Activo",
+    },
+    {
+      id: "S15",
+      name: "15 sesiones",
+      sessions: 15,
+      price: 4000,
+      status: "Inactivo",
+    },
+  ]
 
   return (
-    <div className="flex flex-col gap-6 p-4 lg:p-6 max-w-4xl">
-      <div className="flex flex-col md:flex-row gap-4 md:justify-between">
-        <div className="flex flex-col gap-2 px-2">
-          <h1 className="text-3xl font-bold tracking-tight">
-            Administración de Paquetes
-          </h1>
-          <p className="text-muted-foreground">
-            Gestiona los tipos de paquetes y sus costos.
-          </p>
-          <h2 className="text-2xl font-bold tracking-tight">
-            ** 🟡 En desarrollo **
-          </h2>
-        </div>
-        <div className="flex md:items-end">
-          {/* <PackageDefinitionDialog /> */}
-        </div>
+    <div className="flex flex-1 flex-col gap-4 py-4 md:gap-6 md:py-6">
+      <div className="flex flex-col gap-2 px-6">
+        <h1 className="text-3xl font-bold tracking-tight">
+          Catálogo de Paquetes
+        </h1>
+        <p className="text-muted-foreground">
+          Define los tipos de paquetes disponibles
+        </p>
       </div>
 
-      {/* <DataTable columns={columns} data={packageDefinitions} /> */}
+      <div className="px-6">
+        <PackagesDefTable data={mockPackages} />
+      </div>
     </div>
-  );
+  )
 }
