@@ -51,6 +51,7 @@ export function CreateClientDialog({ open, onOpenChange }: CreateClientDialogPro
 
     try {
       const parsed = clientFormSchema.parse(data)
+
       await createClient(parsed)
 
       toast.success("Cliente creado correctamente")

@@ -4,6 +4,7 @@ import * as React from "react"
 import { IconLoader, IconTrash } from "@tabler/icons-react"
 import { toast } from "sonner"
 import { deleteUser } from "../../actions/delete-user"
+import { mapAuthError } from "@/core/auth/auth-errors"
 import { Button } from "@/core/ui/button"
 import {
   Dialog,
@@ -30,7 +31,8 @@ export function DeleteUserDialog({ open, onOpenChange, userId }: DeleteUserDialo
       toast.success("Usuario eliminado correctamente")
       onOpenChange(false)
     } catch (error: any) {
-      toast.error(error.message || "Error al eliminar el usuario")
+      const message = mapAuthError(error.message)
+      toast.error(message)
     } finally {
       setIsDeleting(false)
     }

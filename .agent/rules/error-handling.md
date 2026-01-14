@@ -21,8 +21,21 @@ description: Apply for user-facing errors, toasts, authentication flows, server 
 - UI components must NOT know internal error codes.
 
 ## 3. Server Actions Errors
-- ❌ **Prohibited**: Return `{ error, success }`, `try/catch` inside action (unless for cleanup).
-- ✅ **Mandatory**: `throw new Error("Message")`.
+- ❌ **Prohibited**: 
+  - Return `{ error, success }`.
+  - Generic `try/catch` swallowing errors.
+  - Hardcoded string errors (`throw new Error("Fail")`).
+- ✅ **Mandatory**: 
+  - Use `APP_ERROR_CODES` from `@/core/errors/error-codes`.
+  - Use `mapActionError(error)` utility in catch blocks.
+- **Pattern**:
+  ```ts
+  try {
+     // logic
+  } catch (e) { 
+     throw mapActionError(e); 
+  }
+  ```
 - **Client Handling**: Use `try/catch` in the UI handler and show `toast.error(e)`.
 
 ## 4. Semantics

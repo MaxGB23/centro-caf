@@ -1,0 +1,48 @@
+---
+trigger: model_decision
+description: Apply for dates, times, calendars, payments, packages, sessions, analytics, inputs, or timezone handling (UTC vs CDMX).
+---
+
+# 📅 Date & Time Rules
+
+## 📍 Context & Key Files
+- **Mandatory Helpers**: `src/shared/utils/date-helpers.ts`
+- **DB Schema**: `prisma/schema.prisma`
+
+## 1. Classification (Mandatory)
+- **Date-only** (Calendar): Represents a day (Payments, Packages, Deadlines).
+  - ❌ No time, No TZ dependence.
+  - ✅ Treat as `YYYY-MM-DD`. Store as UTC `00:00:00`.
+  - Display with `timeZone: 'UTC'`.
+- **DateTime** (Events): Represents an instant (Sessions, Appointments).
+  - ✅ Has time, Depends on User TZ (CDMX).
+  - Store in UTC. Display in Local TZ (CDMX).
+
+## 2. Inputs (`<input type="date">`)
+- Must receive **pure local strings** (`YYYY-MM-DD`).
+- ❌ No `Date` objects, No `toISOString()`, No manual hour adjustments.
+- Use shared helpers to get correct local date.
+
+## 3. Database Persistence
+- **Date-only**: Store as `Date` (UTC 00:00). Convert from local string.
+- **DateTime**: Store always in UTC.
+
+## 4. Shared Helpers
+- **Mandatory**: All conversions must use centralized helpers (e.g., `getLocalTodayISO`, `localDateToUTCDate`).
+- ❌ **Prohibited**: Direct manipulation in components, `new Date(string)` without TZ control, `toISOString` for inputs.
+
+## 5. Golden Rule
+> If a date changes when crossing timezones, it is **modeled incorrectly**.
+
+## 6. Logic vs Presentation Segregation
+- **Helpers (`date-helpers.ts`)**: TECHNICAL TRUTH.
+  - Calculations (`addDays`), ranges, `<input>` formatting.
+  - Returns: `Date` or tech strings (`YYYY-MM-DD`, `HH:mm`).
+  - **Rule**: All calculations/logic live here.
+- **Format (`format.ts`)**: AESTHETIC UI.
+  - Internationalization (`es-MX`), currency, labels.
+  - Returns: Human-readable strings.
+  - **Forbidden**: `new Date()` or arithmetic inside formatting.
+- **Naming**:
+  - `formatTo...Input...` $\rightarrow$ **Helper** (Machine).
+  - `format...` $\rightarrow$ **Format** (Human).

@@ -179,13 +179,12 @@ export const columns: ColumnDef<Client>[] = [
 
       const sessionDate = new Date(date)
       const isOverdue = sessionDate < new Date()
-
       return (
         <div className="text-sm">
           <div className="">
             {format(sessionDate, "dd 'de' MMMM", { locale: es })}
           </div>
-          <span className={`text-xs ${isOverdue ? "font-medium text-destructive/70 dark:text-destructive dark:brightness-110" : "font-medium text-blue-500/85 dark:text-blue-300"}`}>
+          <span className={`text-xs ${isOverdue ? "font-medium text-destructive/80 dark:text-destructive dark:brightness-110" : "font-medium text-blue-500/85 dark:text-blue-300"}`}>
             {isOverdue ? "Atrasada " : "Cita en "}
             {formatDistanceToNow(sessionDate, {
               addSuffix: false,

@@ -33,3 +33,16 @@ description: Apply for dates, times, calendars, payments, packages, sessions, an
 
 ## 5. Golden Rule
 > If a date changes when crossing timezones, it is **modeled incorrectly**.
+
+## 6. Logic vs Presentation Segregation
+- **Helpers (`date-helpers.ts`)**: TECHNICAL TRUTH.
+  - Calculations (`addDays`), ranges, `<input>` formatting.
+  - Returns: `Date` or tech strings (`YYYY-MM-DD`, `HH:mm`).
+  - **Rule**: All calculations/logic live here.
+- **Format (`format.ts`)**: AESTHETIC UI.
+  - Internationalization (`es-MX`), currency, labels.
+  - Returns: Human-readable strings.
+  - **Forbidden**: `new Date()` or arithmetic inside formatting.
+- **Naming**:
+  - `formatTo...Input...` $\rightarrow$ **Helper** (Machine).
+  - `format...` $\rightarrow$ **Format** (Human).
