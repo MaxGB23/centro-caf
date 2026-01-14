@@ -30,7 +30,7 @@ export async function getChartDataAction(days: number) {
   // (23:59:59.999) rather than the end of the local day (which spills into next UTC day).
   const paymentEndDate = getUTCEndOfDayFromLocalStart(todayStart)
 
-  console.log("PaymentEndDate (Calculated)", paymentEndDate.toISOString())
+  // console.log("PaymentEndDate (Calculated)", paymentEndDate.toISOString())
   
   return await getGroupedAnalyticsData(startDate, endDate, grouping, paymentEndDate)
 }

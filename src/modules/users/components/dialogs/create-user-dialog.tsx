@@ -68,18 +68,13 @@ export function CreateUserDialog({ open: controlledOpen, onOpenChange: setContro
   function onSubmit(values: CreateUserInput) {
     startTransition(async () => {
       try {
-        const result = await createUser(values);
-        if (result.success) {
-          toast.success("Usuario creado");
-          setOpen(false);
-          form.reset();
-        } else {
-          const message = mapAuthError(result.error);
-          toast.error(message);
-        }
-      } catch (error) {
-        toast.error("Error al guardar usuario");
-        console.error(error);
+        await createUser(values);
+        toast.success("Usuario creado con éxito");
+        setOpen(false);
+        form.reset();
+      } catch (error: any) {
+        const message = mapAuthError(error.message);
+        toast.error(message);
       }
     });
   }

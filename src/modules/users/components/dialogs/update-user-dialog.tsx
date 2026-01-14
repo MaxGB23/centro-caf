@@ -64,24 +64,21 @@ export function UpdateUserDialog({ user, open, onOpenChange: setOpen }: UpdateUs
   function onSubmit(values: UpdateUserInput) {
     startTransition(async () => {
       try {
+
         const result = await updateUser(values);
-        if (result.success) {
-          if (result.warning) {
-            // Éxito parcial: datos actualizados pero contraseña falló
-            const warningMessage = mapAuthError(result.warning);
-            toast.warning(`Usuario actualizado, pero ${warningMessage.toLowerCase()}`);
-          } else {
-            // Éxito total
-            toast.success("Usuario actualizado");
-          }
-          setOpen(false);
+
+        if (result.warning) {
+          // Éxito parcial: datos actualizados pero contraseña falló
+          const warningMessage = mapAuthError(result.warning);
+          toast.warning(`Usuario actualizado, pero ${warningMessage.toLowerCase()}`);
         } else {
-          const message = mapAuthError(result.error);
-          toast.error(message);
+          // Éxito total
+          toast.success("Usuario actualizado");
         }
-      } catch (error) {
-        toast.error("Error al guardar usuario");
-        console.error(error);
+        setOpen(false);
+      } catch (error: any) {
+        const message = mapAuthError(error.message);
+        toast.error(message);
       }
     });
   }

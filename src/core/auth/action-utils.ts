@@ -34,7 +34,3 @@ export async function editorOrAdminAction<T>(
   const ctx = await validateEditorOrAdmin(); // Ya lanza error si falla
   return action(ctx);
 }
-
-// Tip opcional: evitar return implícito accidental
-// const result = await action(ctx);
-// return result;

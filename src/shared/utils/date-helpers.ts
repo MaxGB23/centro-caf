@@ -1,6 +1,3 @@
-import { type ClassValue, clsx } from "clsx"
-import { twMerge } from "tailwind-merge"
-
 /**
  * Returns the current date in YYYY-MM-DD format based on LOCAL time.
  * Use this for <input type="date"> default values.
@@ -30,7 +27,6 @@ export const parseDateOnly = (dateString: string) => {
  * Use for "Events" (Sessions) where we want the date to represent 
  * the local day start, preserving the user's timezone offset when saved.
  */
-// ... existing code ...
 export const parseLocalDay = (dateString: string) => {
   const [y, m, d] = dateString.split('-').map(Number)
   return new Date(y, m - 1, d)

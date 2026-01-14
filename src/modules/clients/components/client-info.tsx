@@ -93,9 +93,7 @@ export function ClientInfo({ client }: ClientInfoProps) {
         id: client.id,
         name: data.name,
         age: Number(data.age),
-        patologia: data.patologia, // Schema mismatch: form uses 'patologia', action expects 'patologia' (mapped correctly in action if needed, or matched in schema)
-        // Wait, action schema expects 'patologia' too? 
-        // In update-client.ts schema has 'patologia'.
+        patologia: data.patologia,
         email: data.email,
         phone: data.phone,
         notes: data.notes,
