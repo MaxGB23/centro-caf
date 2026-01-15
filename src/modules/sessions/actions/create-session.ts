@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import prisma from "@/core/db/prisma";
 import { SessionStatus } from "@/core/db/generated/prisma/client";
 import { z } from "zod";
+import { mapActionError } from "@/core/errors/error-mapping";
+import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 
 const createSessionSchema = z.object({
   packageId: z.string().uuid(),
@@ -20,7 +22,7 @@ export async function createSession(data: z.infer<typeof createSessionSchema>) {
   const result = createSessionSchema.safeParse(data);
 
   if (!result.success) {
-    throw new Error("Datos inválidos");
+    throw new Error(APP_ERROR_CODES.VALIDATION_ERROR);
   }
 
   try {
@@ -35,7 +37,7 @@ export async function createSession(data: z.infer<typeof createSessionSchema>) {
     });
 
     if (!clientPackage) {
-      throw new Error("Paquete no encontrado");
+      throw new Error(APP_ERROR_CODES.PACKAGE_NOT_FOUND);
     }
 
     // Mapeo de tipos de paquete a número máximo de sesiones
@@ -52,7 +54,7 @@ export async function createSession(data: z.infer<typeof createSessionSchema>) {
 
     // Validar que no se exceda el límite de sesiones
     if (currentSessionsCount >= maxSessions) {
-      throw new Error(`No se pueden agregar más sesiones. El paquete permite un máximo de ${maxSessions}.`);
+      throw new Error(APP_ERROR_CODES.MAX_SESSIONS_REACHED);
     }
 
     const session = await prisma.sessionRecord.create({
@@ -68,10 +70,6 @@ export async function createSession(data: z.infer<typeof createSessionSchema>) {
 
     return session;
   } catch (error: any) {
-    if (error.message.includes("No se pueden agregar más sesiones")) {
-      throw error; // Re-throw specific logic error
-    }
-    console.error("Error creating session:", error);
-    throw new Error("Error al registrar la sesión");
+    throw mapActionError(error);
   }
 }

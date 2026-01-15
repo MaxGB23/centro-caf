@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import prisma from "@/core/db/prisma";
 import { z } from "zod";
+import { mapActionError } from "@/core/errors/error-mapping";
+import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 
 const updateClientSchema = z.object({
   id: z.string().uuid(),
@@ -23,7 +25,7 @@ export async function updateClient(data: z.infer<typeof updateClientSchema>) {
   const result = updateClientSchema.safeParse(data);
 
   if (!result.success) {
-    throw new Error("Datos inválidos");
+    throw new Error(APP_ERROR_CODES.VALIDATION_ERROR);
   }
 
   try {
@@ -43,10 +45,9 @@ export async function updateClient(data: z.infer<typeof updateClientSchema>) {
     });
 
     revalidatePath(`/dashboard/cliente/${id}`);
-    
+
     return client;
   } catch (error) {
-    console.error("Error updating client:", error);
-    throw new Error("Error al actualizar el cliente");
+    throw mapActionError(error);
   }
 }

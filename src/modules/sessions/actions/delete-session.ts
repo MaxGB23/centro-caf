@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import prisma from "@/core/db/prisma";
 import { z } from "zod";
+import { mapActionError } from "@/core/errors/error-mapping";
+import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 
 const deleteSessionSchema = z.object({
   sessionId: z.string().uuid(),
@@ -17,7 +19,7 @@ export async function deleteSession(data: z.infer<typeof deleteSessionSchema>) {
   const result = deleteSessionSchema.safeParse(data);
 
   if (!result.success) {
-    throw new Error("Datos inválidos");
+    throw new Error(APP_ERROR_CODES.VALIDATION_ERROR);
   }
 
   try {
@@ -27,7 +29,6 @@ export async function deleteSession(data: z.infer<typeof deleteSessionSchema>) {
 
     revalidatePath(`/dashboard/cliente/${result.data.clientId}`, "page");
   } catch (error) {
-    console.error("Error deleting session:", error);
-    throw new Error("Error al eliminar la sesión");
+    throw mapActionError(error);
   }
 }

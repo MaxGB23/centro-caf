@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import prisma from "@/core/db/prisma";
 import { z } from "zod";
+import { mapActionError } from "@/core/errors/error-mapping";
+import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 
 const createClientSchema = z.object({
   name: z.string().min(1, "El nombre es requerido"),
@@ -21,7 +23,7 @@ export async function createClient(data: z.infer<typeof createClientSchema>) {
   const result = createClientSchema.safeParse(data);
 
   if (!result.success) {
-    throw new Error("Datos inválidos");
+    throw new Error(APP_ERROR_CODES.VALIDATION_ERROR);
   }
 
   try {
@@ -40,7 +42,6 @@ export async function createClient(data: z.infer<typeof createClientSchema>) {
     revalidatePath("/dashboard", "page");
     return client;
   } catch (error) {
-    console.error("Error creating client:", error);
-    throw new Error("Error al crear el cliente");
+    throw mapActionError(error);
   }
 }
