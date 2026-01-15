@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import prisma from "@/core/db/prisma";
 import { z } from "zod";
+import { mapActionError } from "@/core/errors/error-mapping";
+import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 
 const deletePaymentSchema = z.object({
   paymentId: z.string().uuid(),
@@ -17,7 +19,7 @@ export async function deletePayment(data: z.infer<typeof deletePaymentSchema>) {
   const result = deletePaymentSchema.safeParse(data);
 
   if (!result.success) {
-    throw new Error("Datos inválidos");
+    throw new Error(APP_ERROR_CODES.VALIDATION_ERROR);
   }
 
   try {
@@ -26,7 +28,7 @@ export async function deletePayment(data: z.infer<typeof deletePaymentSchema>) {
       select: { clientPackageId: true },
     });
 
-    if (!payment) throw new Error("Pago no encontrado");
+    if (!payment) throw new Error(APP_ERROR_CODES.PAYMENT_NOT_FOUND);
 
     await prisma.payment.delete({
       where: { id: result.data.paymentId },
@@ -34,7 +36,6 @@ export async function deletePayment(data: z.infer<typeof deletePaymentSchema>) {
 
     revalidatePath(`/dashboard/cliente/${result.data.clientId}`, "page");
   } catch (error) {
-    console.error("Error deleting payment:", error);
-    throw new Error("Error al eliminar el pago");
+    throw mapActionError(error);
   }
 }

@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import prisma from "@/core/db/prisma";
 import { z } from "zod";
+import { mapActionError } from "@/core/errors/error-mapping";
+import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 
 const updatePackageSchema = z.object({
   packageId: z.string().uuid(),
@@ -20,7 +22,7 @@ export async function updatePackage(data: z.infer<typeof updatePackageSchema>) {
   const result = updatePackageSchema.safeParse(data);
 
   if (!result.success) {
-    throw new Error("Datos inválidos");
+    throw new Error(APP_ERROR_CODES.VALIDATION_ERROR);
   }
 
   try {
@@ -37,7 +39,7 @@ export async function updatePackage(data: z.infer<typeof updatePackageSchema>) {
         data: {
           status: "Terminado",
         },
-      }); 
+      });
     }
 
     const updatedPackage = await prisma.clientPackage.update({
@@ -53,7 +55,6 @@ export async function updatePackage(data: z.infer<typeof updatePackageSchema>) {
 
     return updatedPackage;
   } catch (error) {
-    console.error("Error updating package:", error);
-    throw new Error("Error al actualizar el paquete");
+    throw mapActionError(error);
   }
 }

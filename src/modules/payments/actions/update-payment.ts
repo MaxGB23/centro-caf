@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import prisma from "@/core/db/prisma";
 import { z } from "zod";
+import { mapActionError } from "@/core/errors/error-mapping";
+import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 
 const updatePaymentSchema = z.object({
   paymentId: z.string().uuid(),
@@ -21,7 +23,7 @@ export async function updatePayment(data: z.infer<typeof updatePaymentSchema>) {
   const result = updatePaymentSchema.safeParse(data);
 
   if (!result.success) {
-    throw new Error("Datos inválidos");
+    throw new Error(APP_ERROR_CODES.VALIDATION_ERROR);
   }
 
   try {
@@ -41,7 +43,6 @@ export async function updatePayment(data: z.infer<typeof updatePaymentSchema>) {
 
     return payment;
   } catch (error) {
-    console.error("Error updating payment:", error);
-    throw new Error("Error al actualizar el pago");
+    throw mapActionError(error);
   }
 }

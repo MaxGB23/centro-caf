@@ -2,6 +2,7 @@
 
 import prisma from "@/core/db/prisma";
 import { revalidatePath } from "next/cache";
+import { mapActionError } from "@/core/errors/error-mapping";
 
 import { validateEditorOrAdmin } from "@/core/auth/guards";
 
@@ -15,7 +16,6 @@ export async function deleteClient(id: string) {
 
     revalidatePath("/dashboard", "page");
   } catch (error) {
-    console.error("Error deleting client:", error);
-    throw new Error("No se pudo eliminar el cliente");
+    throw mapActionError(error);
   }
 }

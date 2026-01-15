@@ -13,7 +13,7 @@ export function getErrorMessage(codeOrMessage: string): string {
   if (codeOrMessage in APP_ERRORS_ES) {
     return APP_ERRORS_ES[codeOrMessage as keyof typeof APP_ERRORS_ES];
   }
-  
+
   // Check Auth Errors
   if (codeOrMessage in AUTH_ERRORS_ES) {
     return AUTH_ERRORS_ES[codeOrMessage as keyof typeof AUTH_ERRORS_ES];
@@ -43,12 +43,17 @@ export function mapActionError(error: unknown): Error {
     // Ideally, actions should catch this specifically to give better context (e.g. "Email already taken"),
     // but this serves as a safety net.
     if ((error as any).code === PRISMA_ERROR_CODES.UNIQUE_CONSTRAINT_VIOLATION) {
-       return new Error("Ya existe un registro con estos datos.");
+      return new Error("Ya existe un registro con estos datos.");
     }
-    
+
     // Prisma Record Not Found (P2025)
     if ((error as any).code === PRISMA_ERROR_CODES.RECORD_NOT_FOUND) {
-        return new Error("El registro solicitado no existe.");
+      return new Error("El registro solicitado no existe.");
+    }
+
+    // Foreign key constraint violation (P2003)
+    if ((error as any).code === PRISMA_ERROR_CODES.FOREIGN_KEY_CONSTRAINT_FAILED) {
+      return new Error("El registro no puede ser eliminado porque tiene registros relacionados.");
     }
 
     // Translate standard codes

@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import prisma from "@/core/db/prisma";
 import { z } from "zod";
+import { mapActionError } from "@/core/errors/error-mapping";
+import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 
 const createPaymentSchema = z.object({
   packageId: z.string().uuid(),
@@ -20,7 +22,7 @@ export async function createPayment(data: z.infer<typeof createPaymentSchema>) {
   const result = createPaymentSchema.safeParse(data);
 
   if (!result.success) {
-    throw new Error("Datos inválidos");
+    throw new Error(APP_ERROR_CODES.VALIDATION_ERROR);
   }
 
   try {
@@ -43,14 +45,13 @@ export async function createPayment(data: z.infer<typeof createPaymentSchema>) {
     });
 
     if (!clientPackage) {
-      throw new Error("Paquete no encontrado");
+      throw new Error(APP_ERROR_CODES.PACKAGE_NOT_FOUND);
     }
- 
-    revalidatePath(`/dashboard/cliente/${clientPackage.clientId}`); 
+
+    revalidatePath(`/dashboard/cliente/${clientPackage.clientId}`);
 
     return payment;
   } catch (error) {
-    console.error("Error creating payment:", error);
-    throw new Error("Error al registrar el pago");
+    throw mapActionError(error);
   }
 }

@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import prisma from "@/core/db/prisma";
 import { SessionStatus } from "@/core/db/generated/prisma/client";
 import { z } from "zod";
+import { mapActionError } from "@/core/errors/error-mapping";
+import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 
 const updateSessionSchema = z.object({
   sessionId: z.string().uuid(),
@@ -20,7 +22,7 @@ export async function updateSession(data: z.infer<typeof updateSessionSchema>) {
   const result = updateSessionSchema.safeParse(data);
 
   if (!result.success) {
-    throw new Error("Datos inválidos");
+    throw new Error(APP_ERROR_CODES.VALIDATION_ERROR);
   }
 
   try {
@@ -38,7 +40,6 @@ export async function updateSession(data: z.infer<typeof updateSessionSchema>) {
 
     return session;
   } catch (error) {
-    console.error("Error updating session:", error);
-    throw new Error("Error al actualizar la sesión");
+    throw mapActionError(error);
   }
 }
