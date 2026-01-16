@@ -35,7 +35,7 @@ import {
 
 import { createUser } from "../../actions/create-user";
 import { createUserSchema, CreateUserInput } from "../../schemas";
-import { mapAuthError } from "@/core/auth/auth-errors";
+
 
 const roles = ["Admin", "Editor", "Viewer"];
 const positions = ["Fisioterapeuta", "Secretaria", "Secretario", "Otro"];
@@ -73,8 +73,7 @@ export function CreateUserDialog({ open: controlledOpen, onOpenChange: setContro
         setOpen(false);
         form.reset();
       } catch (error: any) {
-        const message = mapAuthError(error.message);
-        toast.error(message);
+        toast.error(error.message);
       }
     });
   }

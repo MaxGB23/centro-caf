@@ -16,7 +16,9 @@ const createSessionSchema = z.object({
 
 import { validateEditorOrAdmin } from "@/core/auth/guards";
 
-export async function createSession(data: z.infer<typeof createSessionSchema>) {
+import { SessionRecord } from "@/core/db/generated/prisma/client";
+
+export async function createSession(data: z.infer<typeof createSessionSchema>): Promise<SessionRecord> {
   await validateEditorOrAdmin();
 
   const result = createSessionSchema.safeParse(data);

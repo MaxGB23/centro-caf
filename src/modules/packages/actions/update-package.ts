@@ -16,7 +16,9 @@ const updatePackageSchema = z.object({
 
 import { validateEditorOrAdmin } from "@/core/auth/guards";
 
-export async function updatePackage(data: z.infer<typeof updatePackageSchema>) {
+import { ClientPackage } from "@/core/db/generated/prisma/client";
+
+export async function updatePackage(data: z.infer<typeof updatePackageSchema>): Promise<ClientPackage> {
   await validateEditorOrAdmin();
 
   const result = updatePackageSchema.safeParse(data);

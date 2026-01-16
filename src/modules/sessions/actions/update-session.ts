@@ -16,7 +16,9 @@ const updateSessionSchema = z.object({
 
 import { validateEditorOrAdmin } from "@/core/auth/guards";
 
-export async function updateSession(data: z.infer<typeof updateSessionSchema>) {
+import { SessionRecord } from "@/core/db/generated/prisma/client";
+
+export async function updateSession(data: z.infer<typeof updateSessionSchema>): Promise<SessionRecord> {
   await validateEditorOrAdmin();
 
   const result = updateSessionSchema.safeParse(data);

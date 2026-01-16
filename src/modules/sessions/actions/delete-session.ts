@@ -13,7 +13,7 @@ const deleteSessionSchema = z.object({
 
 import { validateEditorOrAdmin } from "@/core/auth/guards";
 
-export async function deleteSession(data: z.infer<typeof deleteSessionSchema>) {
+export async function deleteSession(data: z.infer<typeof deleteSessionSchema>): Promise<void> {
   await validateEditorOrAdmin();
 
   const result = deleteSessionSchema.safeParse(data);

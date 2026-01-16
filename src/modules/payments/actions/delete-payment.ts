@@ -13,7 +13,7 @@ const deletePaymentSchema = z.object({
 
 import { validateEditorOrAdmin } from "@/core/auth/guards";
 
-export async function deletePayment(data: z.infer<typeof deletePaymentSchema>) {
+export async function deletePayment(data: z.infer<typeof deletePaymentSchema>): Promise<void> {
   await validateEditorOrAdmin();
 
   const result = deletePaymentSchema.safeParse(data);

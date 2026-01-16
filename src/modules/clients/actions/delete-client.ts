@@ -6,7 +6,7 @@ import { mapActionError } from "@/core/errors/error-mapping";
 
 import { validateEditorOrAdmin } from "@/core/auth/guards";
 
-export async function deleteClient(id: string) {
+export async function deleteClient(id: string): Promise<void> {
   await validateEditorOrAdmin();
 
   try {
