@@ -15,7 +15,9 @@ const createPackageSchema = z.object({
 
 import { validateEditorOrAdmin } from "@/core/auth/guards";
 
-export async function createPackage(data: z.infer<typeof createPackageSchema>) {
+import { ClientPackage } from "@/core/db/generated/prisma/client";
+
+export async function createPackage(data: z.infer<typeof createPackageSchema>): Promise<ClientPackage> {
   await validateEditorOrAdmin();
 
   const result = createPackageSchema.safeParse(data);

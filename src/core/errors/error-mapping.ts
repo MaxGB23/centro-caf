@@ -33,27 +33,39 @@ export function getErrorMessage(codeOrMessage: string): string {
  *   throw mapActionError(error);
  * }
  */
+interface PrismaErrorLike extends Error {
+  code?: string;
+  meta?: Record<string, unknown>;
+}
+
 export function mapActionError(error: unknown): Error {
   // 1. Handle Error Objects
   if (error instanceof Error) {
+    const prismaError = error as PrismaErrorLike;
     // Check if it's already a translated message (or a known code)
     const message = error.message;
 
     // Prisma Unique Constraint (P2002) - Global Fallback
     // Ideally, actions should catch this specifically to give better context (e.g. "Email already taken"),
     // but this serves as a safety net.
-    if ((error as any).code === PRISMA_ERROR_CODES.UNIQUE_CONSTRAINT_VIOLATION) {
+    if (prismaError.code === PRISMA_ERROR_CODES.UNIQUE_CONSTRAINT_VIOLATION) {
       return new Error("Ya existe un registro con estos datos.");
     }
 
     // Prisma Record Not Found (P2025)
-    if ((error as any).code === PRISMA_ERROR_CODES.RECORD_NOT_FOUND) {
+    if (prismaError.code === PRISMA_ERROR_CODES.RECORD_NOT_FOUND) {
       return new Error("El registro solicitado no existe.");
     }
 
     // Foreign key constraint violation (P2003)
-    if ((error as any).code === PRISMA_ERROR_CODES.FOREIGN_KEY_CONSTRAINT_FAILED) {
+    if (prismaError.code === PRISMA_ERROR_CODES.FOREIGN_KEY_CONSTRAINT_FAILED) {
       return new Error("El registro no puede ser eliminado porque tiene registros relacionados.");
+    }
+
+    // Better-Auth errors (tienen estructura error.body.code)
+    const betterAuthError = error as any;
+    if (betterAuthError.body?.code) {
+      return new Error(getErrorMessage(betterAuthError.body.code));
     }
 
     // Translate standard codes

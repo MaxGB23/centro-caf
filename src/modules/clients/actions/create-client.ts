@@ -17,7 +17,9 @@ const createClientSchema = z.object({
 
 import { validateEditorOrAdmin } from "@/core/auth/guards";
 
-export async function createClient(data: z.infer<typeof createClientSchema>) {
+import { Client } from "@/core/db/generated/prisma/client";
+
+export async function createClient(data: z.infer<typeof createClientSchema>): Promise<Client> {
   await validateEditorOrAdmin();
 
   const result = createClientSchema.safeParse(data);

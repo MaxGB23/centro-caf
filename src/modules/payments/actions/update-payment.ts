@@ -17,7 +17,9 @@ const updatePaymentSchema = z.object({
 
 import { validateEditorOrAdmin } from "@/core/auth/guards";
 
-export async function updatePayment(data: z.infer<typeof updatePaymentSchema>) {
+import { Payment } from "@/core/db/generated/prisma/client";
+
+export async function updatePayment(data: z.infer<typeof updatePaymentSchema>): Promise<Payment> {
   await validateEditorOrAdmin();
 
   const result = updatePaymentSchema.safeParse(data);

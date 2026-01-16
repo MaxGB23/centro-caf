@@ -53,11 +53,6 @@ export const UserManagementService = {
       }
     });
 
-    // const pass = await auth.api.updateUser({
-
-    // });
-
-
     if (password) {
       try {
         const hashedPassword = await secureHash(password);

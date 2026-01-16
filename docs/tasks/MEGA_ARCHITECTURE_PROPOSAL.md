@@ -106,3 +106,51 @@ Aplicar el **Patrón Universal** módulo por módulo.
 
 ## 5. Siguientes Pasos Inmediatos
 Sugiero comenzar con la **Fase 1 (Arquitectura de Errores)**, ya que refactorizar las actions sin esto resultaría en trabajo doble.
+
+---
+
+## 🎭 7. Manejo de Errores en la UI (Client Components)
+
+### El dilema: `mapAuthError` vs `getErrorMessage`
+
+En componentes de cliente, a veces recibimos un código de error (como `USER_ALREADY_EXISTS`) y necesitamos convertirlo a un mensaje amigable. Actualmente existen dos utilidades:
+
+1.  **`mapAuthError(code)`**: Solo conoce los errores definidos en `AUTH_ERRORS_ES`.
+2.  **`getErrorMessage(codeOrMessage)`**: Conoce **AMBOS** (`AUTH_ERRORS_ES` y `APP_ERRORS_ES`).
+
+### 🚦 Guía de Decisión para Componentes de Cliente
+
+| Origen del Error | Qué usar | Por qué |
+| :--- | :--- | :--- |
+| **`authClient` (Better-Auth)** | `mapAuthError(error.code)` | La librería de auth solo devuelve códigos definidos en el dominio de auth. |
+| **Server Actions (Propias)** | **Directo (`error.message`)** | Si la Action usa `mapActionError`, el mensaje ya viene traducido desde el servidor. |
+| **Peticiones Híbridas** | `getErrorMessage(error.message)` | Si no sabes si el error es de Auth o de Negocio, esta utilidad cubre ambos flancos. |
+
+### ✅ Recomendación para el Proyecto
+Para evitar confusiones, el estándar será:
+
+1.  **En el Servidor**: Siempre usar `mapActionError(error)`. Esto garantiza que lo que llegue al cliente sea texto legible.
+2.  **En el Cliente (Actions)**: Capturar el error y mostrar `error.message` directamente.
+3.  **En el Cliente (Better-Auth)**: Seguir usando `mapAuthError` o cambiar a `getErrorMessage` para mayor cobertura.
+
+### ❌ Qué NO hacer
+```typescript
+// 🚫 No re-mapear un error que ya viene traducido del servidor.
+// Si el servidor ya envió "El usuario ya existe", mapAuthError no lo encontrará
+// y devolverá un mensaje genérico de "Intenta de nuevo".
+const message = mapAuthError(error.message); 
+```
+
+### Ejemplo de Implementación Unificada (Dialogs)
+```typescript
+try {
+   await createUser(values);
+   toast.success("...");
+} catch (error: any) {
+   // Opción A (Si el servidor está estandarizado):
+   toast.error(error.message); 
+
+   // Opción B (Si queremos total seguridad ante códigos raw):
+   toast.error(getErrorMessage(error.message));
+}
+```

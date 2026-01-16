@@ -12,7 +12,7 @@ const deletePackageSchema = z.object({
 
 import { validateEditorOrAdmin } from "@/core/auth/guards";
 
-export async function deletePackage(data: z.infer<typeof deletePackageSchema>) {
+export async function deletePackage(data: z.infer<typeof deletePackageSchema>): Promise<void> {
   await validateEditorOrAdmin();
 
   const result = deletePackageSchema.safeParse(data);

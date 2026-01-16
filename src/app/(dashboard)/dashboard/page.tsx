@@ -1,5 +1,6 @@
 import { ClientsTable } from "@/modules/clients/components/tables/clients-table"
 import { SectionCards } from "@/modules/clients/components/section-cards"
+import { ErrorBoundaryTest } from "@/shared/components/dev/error-boundary-test";
 
 import { getDashboardClientsBase } from "@/modules/clients/queries/get-dashboard-clients-base";
 import { getDashboardStats } from "@/modules/clients/queries/get-dashboard-data";
@@ -32,6 +33,8 @@ export default async function DashboardPage({
             totalCount={clientsData.totalCount}
           />
         </div>
+        {/* 🧪 COMPONENTE DE PRUEBA - ELIMINAR DESPUÉS DE PROBAR */}
+        <ErrorBoundaryTest />
       </div>
     </div>
   )
