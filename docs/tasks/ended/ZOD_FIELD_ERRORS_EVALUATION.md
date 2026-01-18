@@ -5,6 +5,39 @@
 
 ---
 
+---
+
+## 🎯 Recomendación para Centro CAF
+
+### Veredicto: **No implementar ahora, pero documentar para el futuro**
+- El proyecto actual ya maneja validacion en cliente y validacion server con error general, aunque no se sepa el campo en concreto, la validacion client-side cubre el 95% de los casos, por lo que no justifica el esfuerzo de implementar `fieldErrors` de Zod.
+
+**Razones:**
+
+1. **Formularios son simples**
+   - 5-7 campos máximo
+   - Validación client-side ya cubre el 95%
+   - Errores de servidor son mayormente "Email duplicado" (1 campo)
+
+2. **React Hook Form ya valida**
+   - Los usuarios ven errores antes de enviar al servidor
+   - El servidor es "fallback", no la primera línea
+
+3. **Costo vs Beneficio**
+   - Refactor: ~10 archivos (actions + dialogs)
+   - Beneficio: Marcar 1-2 campos en rojo en lugar de toast
+   - **No justifica el esfuerzo**
+
+### Cuándo Reconsiderar
+
+Implementa `fieldErrors` si:
+- ✅ Agregas formularios con >10 campos
+- ✅ Tienes validaciones asíncronas complejas (ej: wizard multi-paso)
+- ✅ El equipo crece y necesitas estandarizar manejo de errores
+- ✅ Migras a un sistema de permisos granular por campo
+
+
+
 ## 📋 La Feature Propuesta
 
 ### Concepto Original
@@ -184,36 +217,6 @@ try {
 | **Refactor** | Solo formularios complejos | Ninguno |
 | **Mantenimiento** | Medio (dos patrones) | Bajo (un patrón) |
 | **Type Safety** | Alta (Result fuerza manejo) | Media (try/catch manual) |
-
----
-
-## 🎯 Recomendación para Centro CAF
-
-### Veredicto: **No implementar ahora, pero documentar para el futuro**
-
-**Razones:**
-
-1. **Tus formularios son simples**
-   - 5-7 campos máximo
-   - Validación client-side ya cubre el 95%
-   - Errores de servidor son mayormente "Email duplicado" (1 campo)
-
-2. **React Hook Form ya valida**
-   - Los usuarios ven errores antes de enviar al servidor
-   - El servidor es "fallback", no la primera línea
-
-3. **Costo vs Beneficio**
-   - Refactor: ~10 archivos (actions + dialogs)
-   - Beneficio: Marcar 1-2 campos en rojo en lugar de toast
-   - **No justifica el esfuerzo**
-
-### Cuándo Reconsiderar
-
-Implementa `fieldErrors` si:
-- ✅ Agregas formularios con >10 campos
-- ✅ Tienes validaciones asíncronas complejas (ej: wizard multi-paso)
-- ✅ El equipo crece y necesitas estandarizar manejo de errores
-- ✅ Migras a un sistema de permisos granular por campo
 
 ---
 

@@ -5,6 +5,8 @@
 
 ---
 
+## Conclusión final: Error boundarie global implementado (únicamente global)
+
 ## 🎯 ¿Qué son los Error Boundaries?
 
 ### Definición Simple
@@ -354,8 +356,8 @@ export default function DashboardError({
 
 ## 📋 Checklist de Implementación
 
-- [ ] Crear `src/app/error.tsx` (Error Boundary global)
-- [ ] Probar lanzando error en Client Component
+- [x] Crear `src/app/error.tsx` (Error Boundary global)
+- [x] Probar lanzando error en Client Component
 - [ ] (Opcional) Crear `src/app/(dashboard)/error.tsx`
 - [ ] (Opcional) Integrar con servicio de logging (Sentry)
 - [ ] Verificar que en desarrollo aún ves errores completos

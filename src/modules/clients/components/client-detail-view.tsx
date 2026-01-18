@@ -90,14 +90,13 @@ export function ClientDetailView({
 
   return (
     <div className="flex flex-col">
-      <div className="p-6 pt-4 ">
-
-        <div className="px-2 space-y-3 xl:px-12">
+      <div className="p-4 pt-4">
+        <div className="px-2 space-y-3 lg:px-8">
           <div className="flex items-center">
             <Button
               variant="ghost"
               onClick={handleBack}
-              className="flex items-center gap-2 text-sm text-muted-foreground font-semibold p-0! hover:bg-transparent! hover:text-blue-500 dark:hover:text-blue-300">
+              className="flex items-center gap-2 text-sm text-muted-foreground font-semibold p-0! hover:bg-transparent! hover:text-blue-600 dark:hover:text-blue-300">
               <ArrowLeft className="size-3" />
               <span>Volver a clientes</span>
             </Button>
