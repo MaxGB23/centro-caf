@@ -63,3 +63,234 @@ El enfoque actual de manejar errores genéricos en toasts estándar dentro de lo
 | **Control de Carga** | Manual / `.promise` | Automático / Centralizado |
 | **Estándar Next.js** | Muy Común | Patrón de Proyectos Grandes |
 | **Uso Recomendado** | CRUD General | Auth / Tareas Pesadas |
+
+---
+
+## 🔍 Análisis de Factibilidad: ¿Implementar `appToasts`?
+
+### Estado Actual del Proyecto
+
+**Patrón Existente:**
+```typescript
+// authToasts (ya implementado)
+const toastId = authToasts.loading("Iniciando sesión");
+// ... operación
+authToasts.dismiss(toastId);
+authToasts.success("Bienvenido");
+```
+
+**Patrón en CRUD (actual):**
+```typescript
+// Dialogs y componentes
+try {
+  await createClient(data);
+  toast.success("Cliente creado");
+} catch (error: any) {
+  toast.error(error.message);
+}
+```
+
+---
+
+### 🎯 Evaluación de Factibilidad
+
+#### ✅ Casos donde SÍ es Factible y Recomendado
+
+1. **Operaciones de Autenticación** (Ya implementado ✅)
+   - Login, registro, cambio de contraseña
+   - **Por qué:** Son críticas, pueden tardar >1s, requieren feedback claro
+
+2. **Procesos Largos o Multi-Paso**
+   ```typescript
+   // Ejemplo: Generación de reporte
+   const toastId = appToasts.loading("Generando reporte...");
+   const report = await generateReport(filters);
+   appToasts.dismiss(toastId);
+   appToasts.success("Reporte generado");
+   ```
+   **Por qué:** El usuario necesita saber que algo está pasando durante 5-10 segundos.
+
+3. **Imports/Exports Masivos**
+   ```typescript
+   // Ejemplo: Importar 100 clientes desde CSV
+   const toastId = appToasts.loading("Importando clientes...");
+   await importClients(file);
+   appToasts.success("100 clientes importados");
+   ```
+   **Por qué:** Operación larga que bloquea la UI.
+
+---
+
+#### ❌ Casos donde NO es Factible ni Necesario
+
+1. **CRUD Estándar con `useTransition`** (Tu caso actual)
+   ```typescript
+   // Ya tienes feedback visual con el botón
+   const [isPending, startTransition] = useTransition();
+   
+   startTransition(async () => {
+     await createClient(data);
+     toast.success("Cliente creado"); // ← Suficiente
+   });
+   
+   // El botón muestra spinner mientras isPending
+   <Button disabled={isPending}>
+     {isPending && <Loader2 className="animate-spin" />}
+     Guardar
+   </Button>
+   ```
+   **Por qué:** El botón ya indica que algo está pasando. Un toast de "Cargando..." sería redundante.
+
+2. **Operaciones Rápidas (<500ms)**
+   - Crear cliente, editar pago, borrar sesión
+   **Por qué:** Son tan rápidas que el toast de "Cargando" desaparece antes de que el usuario lo vea.
+
+3. **Validaciones Client-Side**
+   ```typescript
+   if (!email) {
+     toast.error("El email es requerido"); // ← Directo
+   }
+   ```
+   **Por qué:** No hay operación asíncrona, solo feedback inmediato.
+
+---
+
+### 📊 Análisis de Costo vs Beneficio
+
+#### Si Implementas `appToasts` para Todo:
+
+**Costo:**
+- ⏱️ **Tiempo:** 2-3 horas refactorizar todos los componentes
+- 📝 **Código:** +100 líneas (utilidad + tipos)
+- 🧠 **Complejidad:** Nuevo patrón que el equipo debe aprender
+
+**Beneficio:**
+- ✅ Consistencia en mensajes de carga
+- ✅ Fácil cambiar de librería de toasts en el futuro
+- ⚠️ Pero... ¿cuántas veces cambias de librería de toasts? (Casi nunca)
+
+**Veredicto:** **Costo > Beneficio** para CRUD estándar.
+
+---
+
+#### Si Mantienes el Patrón Actual:
+
+**Costo:**
+- ❌ Ninguno (ya funciona)
+
+**Beneficio:**
+- ✅ Simplicidad
+- ✅ Menos código que mantener
+- ✅ Más fácil para nuevos desarrolladores (patrón estándar de `sonner`)
+
+**Veredicto:** **Beneficio > Costo** para tu escala de proyecto.
+
+---
+
+### 🎯 Recomendación Final: Patrón Híbrido (Actual)
+
+**Mantén lo que tienes:**
+
+```typescript
+// 1. Auth → authToasts (ya implementado)
+const toastId = authToasts.loading("Iniciando sesión");
+authToasts.success("Bienvenido");
+
+// 2. CRUD → toast directo (actual)
+toast.success("Cliente creado");
+toast.error(error.message);
+
+// 3. Procesos largos → toast.promise (si necesitas)
+toast.promise(generateReport(), {
+  loading: "Generando reporte...",
+  success: "Reporte generado",
+  error: "Error al generar reporte"
+});
+```
+
+---
+
+### 🚦 Cuándo Reconsiderar `appToasts`
+
+Implementa `appToasts` solo si:
+- ✅ Agregas operaciones que tardan >3 segundos regularmente
+- ✅ Necesitas toasts con acciones personalizadas (ej: "Deshacer")
+- ✅ El equipo crece y necesitas estandarización estricta
+- ✅ Planeas cambiar de librería de toasts (muy improbable)
+
+**No implementes si:**
+- ❌ Solo tienes CRUD estándar (tu caso)
+- ❌ `useTransition` + botón con spinner ya dan feedback suficiente
+- ❌ Quieres mantener la simplicidad
+
+---
+
+### 💡 Alternativa: `toast.promise` (Recomendado para Casos Especiales)
+
+Si en el futuro necesitas feedback de carga sin crear `appToasts`, usa la primitiva de `sonner`:
+
+```typescript
+// Ejemplo: Operación larga
+const promise = generateMonthlyReport(filters);
+
+toast.promise(promise, {
+  loading: "Generando reporte mensual...",
+  success: (data) => `Reporte generado: ${data.fileName}`,
+  error: "Error al generar el reporte"
+});
+```
+
+**Ventajas:**
+- ✅ Maneja automáticamente loading → success/error
+- ✅ No necesitas crear abstracción
+- ✅ Funcionalidad nativa de `sonner`
+
+---
+
+## 🎓 Conclusión Final
+
+### ¿Es Factible Implementar `appToasts`?
+
+**SÍ, es técnicamente factible.** Pero...
+
+### ¿Es Recomendado para tu Proyecto?
+
+**NO, no es necesario.**
+
+**Razones:**
+
+1. **Tu patrón actual es correcto:**
+   - `authToasts` para auth (crítico, puede tardar)
+   - `toast.success/error` para CRUD (rápido, con feedback de botón)
+
+2. **Costo > Beneficio:**
+   - Refactorizar 30+ componentes para consistencia cosmética
+   - Agregar complejidad sin ganancia real de UX
+
+3. **Alternativas mejores:**
+   - `toast.promise` para casos especiales (sin abstracción)
+   - `useTransition` + botón con spinner (ya lo tienes)
+
+### 📋 Resumen de Decisiones
+
+| Escenario | Patrón Recomendado | Estado |
+|:---|:---|:---:|
+| **Autenticación** | `authToasts` | ✅ Implementado |
+| **CRUD estándar** | `toast.success/error` directo | ✅ Mantener |
+| **Procesos largos** | `toast.promise` (si surge la necesidad) | ⏸️ Futuro |
+| **`appToasts` global** | NO implementar | ❌ No necesario |
+
+### 🚀 Acción Recomendada
+
+**Mantener el status quo.**
+
+- ✅ `authToasts` para auth
+- ✅ `toast` directo para CRUD
+- ✅ Documentar este análisis para futuras decisiones
+
+**No refactorizar a menos que:**
+- Agregues operaciones que tarden >3 segundos regularmente
+- El equipo crezca y necesite estandarización estricta
+
+**Tu arquitectura actual es simple, efectiva, y apropiada para la escala del proyecto.**
+

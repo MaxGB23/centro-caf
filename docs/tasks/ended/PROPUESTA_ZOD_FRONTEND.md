@@ -8,6 +8,8 @@ Empower the frontend to display **specific field errors** returned by the server
 
 ---
 
+## Conclusión final: Revisar ZOD_FIELD_ERRORS
+
 ## 🏗️ Proposed Architecture (Future Feature)
 
 ### 1. The `ActionResponse` Type

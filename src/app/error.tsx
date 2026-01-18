@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { Button } from '@/core/ui/button';
 import { AlertTriangle, Home, RefreshCw } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 
 export default function Error({
   error,
@@ -18,6 +18,18 @@ export default function Error({
   }, [error]);
 
   const router = useRouter();
+  const pathname = usePathname()
+
+  const goHomeOrReset = () => {
+    if (pathname === '/dashboard') {
+      reset()
+      return
+    }
+
+    router.replace('/dashboard')
+  }
+
+
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
@@ -58,7 +70,7 @@ export default function Error({
           </Button>
           <Button
             variant="outline"
-            onClick={() => router.push('/dashboard')}
+            onClick={() => goHomeOrReset()}
             className="gap-2"
           >
             <Home className="h-4 w-4" />

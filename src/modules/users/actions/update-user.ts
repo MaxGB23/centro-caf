@@ -11,7 +11,7 @@ export async function updateUser(data: UpdateUserInput) {
 
     let result;
     try {
-        // result = { warning: "FAILED_TO_UPDATE_PASSWORD" };
+        // result = { warning: "VALIDATION_ERROR" };
         result = await UserManagementService.updateUserAsAdmin(data.id, data);
     } catch (error: any) {
         // email duplicado

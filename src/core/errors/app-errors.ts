@@ -1,7 +1,7 @@
 export const APP_ERRORS_ES = {
   // Generic
   UNKNOWN_ERROR: "Ha ocurrido un error inesperado",
-  VALIDATION_ERROR: "Datos inválidos",
+  VALIDATION_ERROR: "Un campo contiene información no permitida, por favor revisa con cuidado",
 
   // User
   USER_ALREADY_EXISTS: "El usuario ya existe",

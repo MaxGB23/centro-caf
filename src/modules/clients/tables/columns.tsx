@@ -48,7 +48,7 @@ export const columns: ColumnDef<Client>[] = [
     cell: ({ row }) => (
       <Link
         href={`/dashboard/cliente/${row.original.id}`} prefetch={false}
-        className="text-primary font-medium hover:text-blue-700 dark:hover:text-blue-300"
+        className="text-primary font-medium hover:text-blue-600 dark:hover:text-blue-300"
       >
         {row.original.nombre}
       </Link>
@@ -184,7 +184,7 @@ export const columns: ColumnDef<Client>[] = [
           <div className="">
             {format(sessionDate, "dd 'de' MMMM", { locale: es })}
           </div>
-          <span className={`text-xs ${isOverdue ? "font-medium text-destructive/80 dark:text-destructive dark:brightness-110" : "font-medium text-blue-500/85 dark:text-blue-300"}`}>
+          <span className={`text-xs ${isOverdue ? "font-medium text-destructive/80 dark:text-destructive dark:brightness-110" : "font-medium text-blue-500/90 dark:text-blue-300"}`}>
             {isOverdue ? "Atrasada " : "Cita en "}
             {formatDistanceToNow(sessionDate, {
               addSuffix: false,

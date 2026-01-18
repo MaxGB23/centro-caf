@@ -179,7 +179,7 @@ export default function ProfileInfoPage({ user }: ProfileInfoPageProps) {
                 {/* Edit Button */}
                 <div className="mb-4">
                   {!isEditing && (
-                    <Button onClick={() => setIsEditing(true)} className="gap-2 bg-blue-500 text-white dark:bg-primary dark:text-primary-foreground">
+                    <Button onClick={() => setIsEditing(true)} className="gap-2 bg-blue-500 text-white dark:bg-primary dark:text-primary-foreground hover:bg-blue-600 dark:hover:opacity-90">
                       <Pencil className="h-4 w-4" />
                       Editar perfil
                     </Button>
@@ -209,7 +209,7 @@ export default function ProfileInfoPage({ user }: ProfileInfoPageProps) {
                 <Card className="border-0 bg-transparent shadow-none">
                   <CardHeader className="p-0">
                     <CardTitle className="text-lg font-semibold">Información Personal</CardTitle>
-                    <CardDescription>Información personal</CardDescription>
+                    <CardDescription>Información de contacto</CardDescription>
                   </CardHeader>
                   <CardContent className="p-0 space-y-4">
                     <div>
@@ -298,7 +298,7 @@ export default function ProfileInfoPage({ user }: ProfileInfoPageProps) {
                         <Button
                           type="submit"
                           disabled={isPendingPersonalInfo}
-                          className="gap-2 bg-blue-500 text-white dark:bg-primary dark:text-primary-foreground"
+                          className="gap-2 bg-blue-500 text-white dark:bg-primary dark:text-primary-foreground hover:bg-blue-600 dark:hover:opacity-90"
                         >
                           {isPendingPersonalInfo && <Loader2 className="h-4 w-4 animate-spin" />}
                           <Save className="h-4 w-4" />
@@ -386,7 +386,7 @@ export default function ProfileInfoPage({ user }: ProfileInfoPageProps) {
                         <Button
                           type="submit"
                           disabled={isPendingPassword}
-                          className="gap-2 bg-blue-500 text-white dark:bg-primary dark:text-primary-foreground"
+                          className="gap-2 bg-blue-500 text-white dark:bg-primary dark:text-primary-foreground hover:bg-blue-600 dark:hover:opacity-90  "
                         >
                           {isPendingPassword && <Loader2 className="h-4 w-4 animate-spin" />}
                           <Save className="h-4 w-4" />
