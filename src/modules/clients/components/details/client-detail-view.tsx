@@ -8,17 +8,18 @@ import { clientDetailSearchParams } from "@/shared/lib/searchparams"
 import { Button } from "@/core/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/core/ui/tabs"
 
-import { ClientInfo } from "@/modules/clients/components/client-info"
-import { ClientSummary } from "@/modules/clients/components/client-summary"
+import { ClientInfo } from "./client-info"
+import { ClientSummary } from "./client-summary"
 import { PackagesList } from "@/modules/packages/components/packages-list"
 import { CreatePackageDialog } from "@/modules/packages/components/create-package-dialog"
-import { ClientHistory } from "@/modules/clients/components/client-history"
+import { ClientHistory } from "./client-history"
 
 import { Badge } from "@/core/ui/badge"
 import { formatCurrency } from "@/shared/utils/format"
-import Link from "next/link"
 import { Skeleton } from "@/core/ui/skeleton"
 import { useRouter } from "next/navigation"
+
+export type ClientStatus = "Activo" | "Inactivo"
 
 interface ClientDetailViewProps {
   client: {
@@ -27,9 +28,9 @@ interface ClientDetailViewProps {
     age: number
     email: string | null
     phone: string | null
-    patologia: string
+    pathology: string
     notes: string | null
-    status: string
+    status: ClientStatus
     totalDebt: number
     activePackage: {
       id: string
@@ -105,7 +106,7 @@ export function ClientDetailView({
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
               <h1 className="text-3xl font-bold tracking-tight">{client.name}</h1>
-              <p className="text-muted-foreground mt-1 mb-2">{client.patologia}</p>
+              <p className="text-muted-foreground mt-1 mb-2">{client.pathology}</p>
             </div>
             <div className="flex flex-wrap gap-4 md:flex-row md:gap-2 mb-4">
               <Badge className="px-4 py-2" variant={client.status === "Activo" ? "default" : "secondary"}>Paciente {client.status}</Badge>

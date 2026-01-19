@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useTransition } from "react"
 import { toast } from "sonner"
 
 import { Button } from "@/core/ui/button"
@@ -23,21 +23,25 @@ interface DeleteSessionDialogProps {
 }
 
 export function DeleteSessionDialog({ sessionId, clientId, open, onOpenChange }: DeleteSessionDialogProps) {
-  const [isDeletingSession, setIsDeletingSession] = useState(false)
+  const [isPending, startTransition] = useTransition()
 
-  async function onDeleteSession() {
-    if (!sessionId) return
-    setIsDeletingSession(true)
+  function onDeleteSession() {
+    if (!sessionId) {
+      toast.error("Error interno: Sesión no encontrada. Vuelve a intentarlo")
+      return
+    }
 
-    try {
-      await deleteSession({ sessionId: sessionId, clientId: clientId })
+    startTransition(async () => {
+      const result = await deleteSession({ sessionId: sessionId, clientId: clientId })
+
+      if (!result.success) {
+        toast.error(result.error)
+        return
+      }
+
       toast.success("Sesión eliminada correctamente")
       onOpenChange(false)
-    } catch (error: any) {
-      toast.error(error.message || "Error al eliminar la sesión")
-    } finally {
-      setIsDeletingSession(false)
-    }
+    })
   }
 
   return (
@@ -51,8 +55,8 @@ export function DeleteSessionDialog({ sessionId, clientId, open, onOpenChange }:
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button variant="destructive" onClick={onDeleteSession} disabled={isDeletingSession}>
-            {isDeletingSession ? "Eliminando..." : "Eliminar"}
+          <Button variant="destructive" onClick={onDeleteSession} disabled={isPending}>
+            {isPending ? "Eliminando..." : "Eliminar"}
           </Button>
         </DialogFooter>
       </DialogContent>

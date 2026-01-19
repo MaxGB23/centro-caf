@@ -1,26 +1,14 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useEffect, useTransition } from "react"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { toast } from "sonner"
 
 import { Button } from "@/core/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/core/ui/dialog"
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/core/ui/field"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/core/ui/dialog"
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/core/ui/field"
 import { Input } from "@/core/ui/input"
 import { Label } from "@/core/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/core/ui/select"
@@ -52,7 +40,7 @@ const updatePaymentSchema = z.object({
 type PaymentFormValues = z.input<typeof updatePaymentSchema>
 
 export function EditPaymentDialog({ payment, clientId, open, onOpenChange }: EditPaymentDialogProps) {
-  const [isEditingPayment, setIsEditingPayment] = useState(false)
+  const [isPending, startTransition] = useTransition()
 
   const editPaymentForm = useForm<PaymentFormValues>({
     resolver: zodResolver(updatePaymentSchema),
@@ -75,27 +63,32 @@ export function EditPaymentDialog({ payment, clientId, open, onOpenChange }: Edi
     }
   }, [payment, open, editPaymentForm])
 
-  async function onSubmitEditPayment(data: PaymentFormValues) {
-    if (!payment) return
-    setIsEditingPayment(true)
+  function onSubmitEditPayment(data: PaymentFormValues) {
+    if (!payment) {
+      toast.error("Error interno: Pago no encontrado. Vuelve a intentarlo")
+      return
+    }
 
-    try {
-      await updatePayment({
+    startTransition(async () => {
+      const { amount, paymentDate, method, notes } = data
+
+      const result = await updatePayment({
         paymentId: payment.id,
-        amount: Number(data.amount),
-        paymentDate: parseDateOnly(data.paymentDate),
-        method: data.method as "Efectivo" | "Otro",
-        notes: data.notes,
+        amount: Number(amount),
+        paymentDate: parseDateOnly(paymentDate),
+        method: method as "Efectivo" | "Otro",
+        notes,
         clientId: clientId,
       })
 
+      if (!result.success) {
+        toast.error(result.error)
+        return
+      }
+
       toast.success("Pago actualizado correctamente")
       onOpenChange(false)
-    } catch (error: any) {
-      toast.error(error.message || "Error al actualizar el pago")
-    } finally {
-      setIsEditingPayment(false)
-    }
+    })
   }
 
   return (
@@ -106,7 +99,7 @@ export function EditPaymentDialog({ payment, clientId, open, onOpenChange }: Edi
             <DialogTitle>Editar pago</DialogTitle>
             <DialogDescription>Modificar los detalles del pago</DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
+          <fieldset disabled={isPending} className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
             <FieldGroup>
               <Controller
                 control={editPaymentForm.control}
@@ -114,13 +107,7 @@ export function EditPaymentDialog({ payment, clientId, open, onOpenChange }: Edi
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor="edit-pay-amount">Monto</FieldLabel>
-                    <Input
-                      {...field}
-                      id="edit-pay-amount"
-                      type="number"
-                      value={(field.value as number | string) ?? ""}
-                      onChange={e => field.onChange(e.target.value)}
-                    />
+                    <Input {...field} id="edit-pay-amount" type="number" value={(field.value as number | string) ?? ""} onChange={e => field.onChange(e.target.value)} />
                     {fieldState.error && <FieldError errors={[fieldState.error]} />}
                   </Field>
                 )}
@@ -166,11 +153,11 @@ export function EditPaymentDialog({ payment, clientId, open, onOpenChange }: Edi
                 )}
               />
             </FieldGroup>
-          </div>
+          </fieldset>
           <DialogFooter className="p-6 pt-2">
             <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>Cancelar</Button>
-            <Button type="submit" disabled={isEditingPayment}>
-              {isEditingPayment ? "Guardando..." : "Guardar cambios"}
+            <Button type="submit" disabled={isPending}>
+              {isPending ? "Guardando..." : "Guardar cambios"}
             </Button>
           </DialogFooter>
         </form>

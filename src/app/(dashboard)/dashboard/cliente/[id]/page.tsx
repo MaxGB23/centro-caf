@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation"
-import { ClientDetailView } from "@/modules/clients/components/client-detail-view"
+import { ClientDetailView } from "@/modules/clients/components/details/client-detail-view"
 import { getClientInfoData } from "@/modules/clients/queries/get-client-info-data"
 import { getClientPayments } from "@/modules/payments/queries/get-client-payments"
 import { getClientSessions } from "@/modules/sessions/queries/get-client-sessions"

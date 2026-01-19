@@ -1,10 +1,9 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useTransition } from "react"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { Plus } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/core/ui/button"
@@ -15,7 +14,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/core/ui/dialog"
 import {
   Field,
@@ -29,7 +27,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 import { createPackage } from "@/modules/packages/actions/create-package"
 import { packageCosts } from "@/shared/constants/packages"
-import { getLocalDateInputValue, parseDateOnly } from "@/shared/utils/date-helpers"
+import { getLocalDateInputValue } from "@/shared/utils/date-helpers"
+import { createPackageFormSchema, CreatePackageFormValues } from "../schemas"
 
 interface CreatePackageDialogProps {
   clientId: string
@@ -37,22 +36,11 @@ interface CreatePackageDialogProps {
   onOpenChange: (open: boolean) => void
 }
 
-const createPackageSchema = z.object({
-  clientId: z.string().uuid(),
-  packageType: z.enum(["S1", "S5", "S10", "S15", "S20"]),
-  totalPrice: z.coerce.number().min(0, "El precio es requerido"),
-  startDate: z.string().refine((date) => !isNaN(Date.parse(date)), {
-    message: "Fecha inválida",
-  }),
-})
-
-type PackageFormValues = z.input<typeof createPackageSchema>
-
 export function CreatePackageDialog({ clientId, open, onOpenChange }: CreatePackageDialogProps) {
-  const [isCreatingPackage, setIsCreatingPackage] = useState(false)
+  const [isPending, startTransition] = useTransition()
 
-  const packageForm = useForm<PackageFormValues>({
-    resolver: zodResolver(createPackageSchema),
+  const packageForm = useForm<CreatePackageFormValues>({
+    resolver: zodResolver(createPackageFormSchema),
     defaultValues: {
       clientId: clientId,
       packageType: "S1",
@@ -69,18 +57,24 @@ export function CreatePackageDialog({ clientId, open, onOpenChange }: CreatePack
     }
   }, [watchedPackageType, packageForm])
 
-  async function onSubmitPackage(data: PackageFormValues) {
-    setIsCreatingPackage(true)
+  function onSubmitPackage(data: CreatePackageFormValues) {
+    startTransition(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 2000))
 
-    try {
+      const { clientId, packageType, totalPrice, startDate } = data
       const formattedData = {
-        clientId: data.clientId,
-        packageType: data.packageType,
-        totalPrice: Number(data.totalPrice),
-        startDate: parseDateOnly(data.startDate),
+        clientId,
+        packageType,
+        totalPrice: Number(totalPrice),
+        startDate, // Send as string
       }
 
-      await createPackage(formattedData)
+      const result = await createPackage(formattedData)
+
+      if (!result.success) {
+        toast.error(result.error)
+        return
+      }
 
       toast.success("Paquete creado correctamente")
       packageForm.reset({
@@ -90,11 +84,7 @@ export function CreatePackageDialog({ clientId, open, onOpenChange }: CreatePack
         startDate: getLocalDateInputValue(),
       })
       onOpenChange(false)
-    } catch (error: any) {
-      toast.error(error.message || "Error al crear el paquete")
-    } finally {
-      setIsCreatingPackage(false)
-    }
+    })
   }
 
   return (
@@ -105,7 +95,7 @@ export function CreatePackageDialog({ clientId, open, onOpenChange }: CreatePack
             <DialogTitle>Agregar nuevo paquete</DialogTitle>
             <DialogDescription>Crea un nuevo paquete de sesiones para el cliente</DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
+          <fieldset disabled={isPending} className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
             <FieldGroup>
               <Controller
                 control={packageForm.control}
@@ -113,7 +103,7 @@ export function CreatePackageDialog({ clientId, open, onOpenChange }: CreatePack
                 render={({ field }) => (
                   <div className="grid gap-4">
                     <Label htmlFor="package-type">Tipo de paquete</Label>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isPending}>
                       <SelectTrigger id="package-type">
                         <SelectValue placeholder="Selecciona un paquete" />
                       </SelectTrigger>
@@ -161,11 +151,11 @@ export function CreatePackageDialog({ clientId, open, onOpenChange }: CreatePack
                 />
               </div>
             </FieldGroup>
-          </div>
+          </fieldset>
           <DialogFooter className="p-6 pt-2">
             <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>Cancelar</Button>
-            <Button type="submit" disabled={isCreatingPackage}>
-              {isCreatingPackage ? "Guardando..." : "Guardar paquete"}
+            <Button type="submit" disabled={isPending}>
+              {isPending ? "Guardando..." : "Guardar paquete"}
             </Button>
           </DialogFooter>
         </form>

@@ -27,13 +27,20 @@ description: Apply for auth, sessions, roles, server actions, protected routes, 
 
 
 ## 3. Server Actions Discipline
-- **Fail Secure**: Throw errors (`Unauthorized`).
-- **Validation**: Zod `safeParse` is the source of truth.
+- **Result Pattern**: Las acciones deben retornar `ActionResult` (`success: boolean`).
+- **Authorization Failures**: Si falla la validación de permisos:
+  - Lanza `UnauthorizedError` o `ForbiddenError` (de `src/core/errors/custom-errors`).
+  - `handleActionError` convertirá estos errores en feedback visual seguro.
+- **Validation**: Zod `safeParse` es la fuente de verdad.
+- **Fail Secure**: Ante duda, lanza excepción (Throw). Mejor crashear que filtrar datos.
 - **Role Types**: Use strict unions (`"Admin" | "Editor"`), never strings/any.
 
 ## 4. Error Semantics
-- **Pages**: `redirect`
-- **Actions**: `throw Error`
+- **Pages**: `redirect` (para auth) o `notFound`.
+- **Actions**:
+  - Negocio/Validación -> Retorna `{ success: false, code: ... }`
+  - Auth/Permisos -> Throw `ForbiddenError` (capturado por `handleActionError`).
+  - Técnico -> Throw `Error` (capturado por `handleActionError` como fatal).
 - **Exposure**: Do not leak sensitive info in error messages.
 
 ## 5. Action Wrappers (`action-utils.ts`)
@@ -51,3 +58,5 @@ return adminAction(async ({ user }) => {
 // ❌ No uses wrapper - solo validación
 await validateEditorOrAdmin();
 ```
+
+

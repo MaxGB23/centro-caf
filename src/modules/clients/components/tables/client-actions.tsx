@@ -1,0 +1,43 @@
+"use client"
+
+import { useState } from "react"
+import { IconDotsVertical, IconTrash } from "@tabler/icons-react"
+import { Button } from "@/core/ui/button"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/core/ui/dropdown-menu"
+import { DeleteClientDialog } from "../dialogs/delete-client-dialog"
+
+export function ClientActions({ id }: { id: string }) {
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
+
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            className="data-[state=open]:bg-muted text-muted-foreground flex size-8"
+            size="icon"
+          >
+            <IconDotsVertical />
+            <span className="sr-only">Abrir menu</span>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-40">
+          <DropdownMenuItem
+            variant="default"
+            onSelect={() => setIsDeleteDialogOpen(true)}
+          >
+            <IconTrash className="mr-2 h-4 w-4 text-destructive" />
+            Eliminar
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <DeleteClientDialog
+        open={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+        clientId={id}
+      />
+    </>
+  )
+}

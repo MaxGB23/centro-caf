@@ -5,10 +5,10 @@ import { es } from "date-fns/locale"
 import { IconCircleCheckFilled, IconX } from "@tabler/icons-react"
 import { Badge } from "@/core/ui/badge"
 import { Checkbox } from "@/core/ui/checkbox"
-import { Client } from "../schemas"
-import { packageMap } from "../constants"
+import { Client } from "../../schemas"
+import { packageMap } from "../../constants"
 import { DragHandle } from "@/shared/components/data-table/components/drag-handle"
-import { ClientActions } from "../components/client-actions"
+import { ClientActions } from "./client-actions"
 
 export const columns: ColumnDef<Client>[] = [
   {
@@ -64,11 +64,11 @@ export const columns: ColumnDef<Client>[] = [
       </div>
     ),
   }, {
-    accessorKey: "patologia",
+    accessorKey: "pathology",
     header: "Patología",
     cell: ({ row }) => (
       <div className="text-sm whitespace-normal wrap-break-word">
-        {row.original.patologia}
+        {row.original.pathology}
       </div>
     ),
   },

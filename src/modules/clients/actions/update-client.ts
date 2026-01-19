@@ -3,42 +3,41 @@
 import { revalidatePath } from "next/cache";
 import prisma from "@/core/db/prisma";
 import { z } from "zod";
-import { mapActionError } from "@/core/errors/error-mapping";
+import { getErrorMessage } from "@/core/errors/error-mapping";
+import { handleActionError } from "@/core/errors/handle-action-error";
 import { APP_ERROR_CODES } from "@/core/errors/error-codes";
+import { ActionResult } from "@/types";
 
-const updateClientSchema = z.object({
-  id: z.string().uuid(),
-  name: z.string().min(1, "El nombre es requerido"),
-  age: z.coerce.number().min(1, "La edad es requerida"),
-  patologia: z.string().min(1, "La patología es requerida"),
-  email: z.string().email("Email inválido").optional().or(z.literal("")),
-  phone: z.string().optional().or(z.literal("")),
-  notes: z.string().optional().or(z.literal("")),
-  status: z.enum(["Activo", "Inactivo"]),
-});
-
+import { updateClientFormSchema } from "../schemas";
 import { validateEditorOrAdmin } from "@/core/auth/guards";
-
 import { Client } from "@/core/db/generated/prisma/client";
 
-export async function updateClient(data: z.infer<typeof updateClientSchema>): Promise<Client> {
+const updateClientActionSchema = updateClientFormSchema.extend({
+  id: z.string().uuid(),
+});
+
+export async function updateClient(data: z.infer<typeof updateClientActionSchema>): Promise<ActionResult<Client>> {
   await validateEditorOrAdmin();
 
-  const result = updateClientSchema.safeParse(data);
+  const result = updateClientActionSchema.safeParse(data);
 
   if (!result.success) {
-    throw new Error(APP_ERROR_CODES.VALIDATION_ERROR);
+    return {
+      success: false,
+      code: APP_ERROR_CODES.VALIDATION_ERROR,
+      error: getErrorMessage(APP_ERROR_CODES.VALIDATION_ERROR),
+    };
   }
 
   try {
-    const { id, name, age, patologia, email, phone, notes, status } = result.data;
+    const { id, name, age, pathology, email, phone, notes, status } = result.data;
 
     const client = await prisma.client.update({
       where: { id },
       data: {
         name,
         age,
-        pathology: patologia,
+        pathology,
         email: email || null,
         phone: phone || null,
         notes: notes || null,
@@ -48,8 +47,8 @@ export async function updateClient(data: z.infer<typeof updateClientSchema>): Pr
 
     revalidatePath(`/dashboard/cliente/${id}`);
 
-    return client;
+    return { success: true, data: client };
   } catch (error) {
-    throw mapActionError(error);
+    return handleActionError(error);
   }
 }

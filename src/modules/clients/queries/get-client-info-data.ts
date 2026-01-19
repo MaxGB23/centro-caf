@@ -88,8 +88,8 @@ export const getClientInfoData = async (clientId: string) => {
   // We don't filter by date here - the UI will show if it's overdue
   const nextSession = activePackage
     ? activePackage.sessions
-        .filter(s => s.status === "Pendiente" && s.sessionDate)
-        .sort((a, b) => (a.sessionDate?.getTime() ?? 0) - (b.sessionDate?.getTime() ?? 0))[0]
+      .filter(s => s.status === "Pendiente" && s.sessionDate)
+      .sort((a, b) => (a.sessionDate?.getTime() ?? 0) - (b.sessionDate?.getTime() ?? 0))[0]
     : null;
 
   // Debt for active/current package
@@ -103,7 +103,7 @@ export const getClientInfoData = async (clientId: string) => {
     age: client.age,
     email: client.email,
     phone: client.phone,
-    patologia: client.pathology,
+    pathology: client.pathology,
     notes: client.notes,
     status: client.status,
 
@@ -111,13 +111,13 @@ export const getClientInfoData = async (clientId: string) => {
 
     activePackage: activePackage
       ? {
-          id: activePackage.id,
-          type: activePackage.packageType,
-          sessionsRemaining: totalSessions - completedSessions,
-          sessionsTotal: totalSessions,
-          currentDebt: activePackageDebt,
-          nextSessionDate: nextSession?.sessionDate || null,
-        }
+        id: activePackage.id,
+        type: activePackage.packageType,
+        sessionsRemaining: totalSessions - completedSessions,
+        sessionsTotal: totalSessions,
+        currentDebt: activePackageDebt,
+        nextSessionDate: nextSession?.sessionDate || null,
+      }
       : null,
   };
 };

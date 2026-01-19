@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useTransition } from "react"
 import { toast } from "sonner"
 
 import { Button } from "@/core/ui/button"
@@ -22,21 +22,25 @@ interface DeletePackageDialogProps {
 }
 
 export function DeletePackageDialog({ packageId, open, onOpenChange }: DeletePackageDialogProps) {
-  const [isDeletingPackage, setIsDeletingPackage] = useState(false)
+  const [isPending, startTransition] = useTransition()
 
-  async function onDeletePackage() {
-    if (!packageId) return
-    setIsDeletingPackage(true)
+  function onDeletePackage() {
+    if (!packageId) {
+      toast.error("Error interno: Paquete no encontrado. Vuelve a intentarlo")
+      return
+    }
 
-    try {
-      await deletePackage({ packageId: packageId })
+    startTransition(async () => {
+      const result = await deletePackage({ packageId: packageId })
+
+      if (!result.success) {
+        toast.error(result.error)
+        return
+      }
+
       toast.success("Paquete eliminado correctamente")
       onOpenChange(false)
-    } catch (error: any) {
-      toast.error(error.message || "Error al eliminar el paquete")
-    } finally {
-      setIsDeletingPackage(false)
-    }
+    })
   }
 
   return (
@@ -50,8 +54,8 @@ export function DeletePackageDialog({ packageId, open, onOpenChange }: DeletePac
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button variant="destructive" onClick={onDeletePackage} disabled={isDeletingPackage}>
-            {isDeletingPackage ? "Eliminando..." : "Eliminar"}
+          <Button variant="destructive" onClick={onDeletePackage} disabled={isPending}>
+            {isPending ? "Eliminando..." : "Eliminar"}
           </Button>
         </DialogFooter>
       </DialogContent>

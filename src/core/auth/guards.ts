@@ -3,7 +3,7 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth, type Session, type User, type Role } from "./auth";
-import { ForbiddenError, UnauthorizedError } from "./errors";
+import { ForbiddenError, UnauthorizedError } from "@/core/errors/custom-errors";
 
 /* -------------------------------------------------------------------------- */
 /*                                    TYPES                                   */
@@ -49,11 +49,11 @@ const getSession = cache(async (): Promise<AuthContext | null> => {
  */
 export async function requireSession(): Promise<AuthContext> {
   const ctx = await getSession();
-  
+
   if (!ctx) {
     redirect("/login");
   }
-  
+
   return ctx;
 }
 
@@ -63,11 +63,11 @@ export async function requireSession(): Promise<AuthContext> {
  */
 export async function requireAdmin(): Promise<AuthContext> {
   const ctx = await requireSession();
-  
+
   if (ctx.user.role !== "Admin") {
     redirect("/dashboard");
   }
-  
+
   return ctx;
 }
 
@@ -77,10 +77,10 @@ export async function requireAdmin(): Promise<AuthContext> {
  */
 export async function requireEditorOrAdmin(): Promise<AuthContext> {
   const ctx = await requireSession();
-  
+
   const role = ctx.user.role as Role;
   const allowed: Role[] = ["Admin", "Editor"];
-  
+
   if (!allowed.includes(role)) {
     redirect("/dashboard");
   }
@@ -97,11 +97,11 @@ export async function requireEditorOrAdmin(): Promise<AuthContext> {
  */
 export async function validateSession(): Promise<AuthContext> {
   const ctx = await getSession();
-  
+
   if (!ctx) {
     throw new UnauthorizedError();
   }
-  
+
   return ctx;
 }
 
@@ -111,11 +111,11 @@ export async function validateSession(): Promise<AuthContext> {
  */
 export async function validateAdmin(): Promise<AuthContext> {
   const ctx = await validateSession();
-  
+
   if (ctx.user.role !== "Admin") {
     throw new ForbiddenError();
   }
-  
+
   return ctx;
 }
 
@@ -125,13 +125,13 @@ export async function validateAdmin(): Promise<AuthContext> {
  */
 export async function validateEditorOrAdmin(): Promise<AuthContext> {
   const ctx = await validateSession();
-  
+
   const role = ctx.user.role as Role;
   const allowed: Role[] = ["Admin", "Editor"];
-  
+
   if (!allowed.includes(role)) {
     throw new ForbiddenError();
   }
-  
+
   return ctx;
 }

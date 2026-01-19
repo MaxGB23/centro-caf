@@ -17,11 +17,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { passwordSchema } from "@/core/validation"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { authClient } from "@/core/auth/auth-client";
 import { LoadingButton } from "@/shared/components/ui/loading-button"
-import { mapAuthError } from "@/core/auth/auth-errors";
-import { authToasts } from "@/core/auth/auth-toasts";
-
+import { getErrorMessage } from "@/core/errors/error-mapping";
+import { toast } from "sonner";
+import { authClient } from "@/core/auth/auth-client";
+import Link from "next/link";
+import { Button } from "@/core/ui/button";
+import { ArrowLeft, HomeIcon, UserPlusIcon } from "lucide-react";
 
 const signUpSchema = z
   .object({
@@ -55,22 +57,20 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
 
   async function onSubmit(values: SignUpValues) {
     setError(null);
-    const toastId = authToasts.loading("Registrando usuario...");
-
+    const toastId = toast.loading("Registrando usuario...");
     const { error } = await authClient.signUp.email({
       email: values.email,
       password: values.password,
       name: values.name,
     });
-
-    authToasts.dismiss(toastId);
-
+    toast.dismiss(toastId);
     if (error?.code) {
-      const message = mapAuthError(error.code);
+      const message = getErrorMessage(error.code);
       setError(message);
-      authToasts.error(message);
+      toast.error(message);
     } else {
-      authToasts.success("Usuario registrado con éxito!");
+      toast.success("Cuenta creada exitosamente");
+      router.refresh();
       router.push("/dashboard");
     }
   }
@@ -80,11 +80,11 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
   return (
     <form
       onSubmit={form.handleSubmit(onSubmit)}
-      className={cn("flex flex-col gap-6", className)}
+      className={cn("", className)}
       {...props}
     >
       <FieldGroup>
-        <div className="flex flex-col items-center gap-4 text-center">
+        <div className="flex flex-col items-center gap-2 text-center">
           <h1 className="text-2xl font-bold">Registrar Usuario</h1>
           <p className="text-muted-foreground text-sm text-balance">
             Llena el siguiente formulario para crear un usuario
@@ -103,7 +103,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
                 <FieldError className="pl-1" errors={[fieldState.error]} />
               ) : (
                 <FieldDescription className="pl-1">
-                  Nombre y apellido
+                  Ingresa tu nombre completo
                 </FieldDescription>
               )}
             </Field>
@@ -178,9 +178,12 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
           </div>
         )}
         {/* BOTONES */}
-        <Field>
-          <LoadingButton type="submit" className="w-full" loading={loading}>
-            Crear cuenta
+        <Field className="grid grid-cols-2 gap-2">
+          <Link href="/dashboard" prefetch={false}>
+            <Button variant="outline" className="w-full"><HomeIcon />Regresar</Button>
+          </Link>
+          <LoadingButton type="submit" loading={loading}>
+            <UserPlusIcon />Crear cuenta
           </LoadingButton>
         </Field>
 

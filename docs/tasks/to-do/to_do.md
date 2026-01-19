@@ -4,41 +4,113 @@
 
 > **Contexto:** Definido en `PROPUESTA_NEG_VS_TEC.md`. Separación estricta entre errores de negocio (Resultados) y técnicos (Excepciones).
 
-## 🏗️ Arquitectura & Errores (Result Pattern)
+### 📜 Rule oficial
 
-> **Contexto:** Definido en `PROPUESTA_NEG_VS_TEC.md`. Separación estricta entre errores de negocio (Resultados) y técnicos (Excepciones).
+handleActionError:
+- loggea siempre
+- SOLO transforma errores conocidos
+- SI duda → lanza (throw)
+
+Las Server Actions:
+- no leen .message
+- no conocen códigos técnicos
+- solo retornan ActionResult
+
+El Frontend:
+- reacciona a success
+
+### ✅ Implementación Estrategia de Errores (handleActionError)
+Implementación técnica del nuevo contrato de errores (Result Pattern estricto).
+
+- [x] **1. Contratos de Tipo (`types/index.ts`):** Añadir `code` (con legacy optional support temporal o mandatory fix inmediato) a `ActionResult`.
+- [x] **2. Core Logic (`handle-action-error.ts`):** Crear función central "portero" que clasifica vs explota.
+- [x] **3. Refactor Clients Actions:** Actualizar `create/update/delete` para usar `handleActionError`.
+- [x] **4. Refactor Clients UI:** Verificar que `create-client-dialog` y otros componentes manejen bien el nuevo objeto.
 
 ### 📋 Fase 1: Core de Negocio (Prioridad Alta)
 Refactorizar estos módulos primero para validar la arquitectura en flujos de alto uso.
-- [ ] **Clients:** Migrar acciones a `ActionResult` (`return { success: false }`).
-- [ ] **Payments:** Migrar acciones.
-- [ ] **Sessions:** Migrar acciones.
-- [ ] **Packages (Asignaciones):** Migrar acciones.
+
+**Checklist por módulo:**
+- ✅ Migrar acciones a `ActionResult` + `handleActionError`
+- ✅ Aplicar `useTransition` en componentes UI
+- ✅ Unificar naming (inglés, alineado con Prisma)
+- ✅ Usar `safeParse` + `result.data` (no `.parse()` directo)
+- ✅ Usar destructuring en actions (ej: `const { name, age } = result.data`)
+
+#### Clients ✅ COMPLETO
+- [x] Actions migradas a `ActionResult`
+- [x] UI `useTransition` (3/3 completo)
+- [x] **Naming:** Unificado a `pathology` (inglés)
+- [x] **Destructuring:** Estandarizado en todas las actions
+
+#### Payments
+- [x] Actions migradas a `ActionResult`
+- [x] UI `useTransition` completo (3/3)
+- [x] **Naming:** OK (`method` se mantiene para evitar conflicto con palabra reservada `type`)
+
+#### Sessions ✅ COMPLETO
+- [x] Actions: Migrar a `ActionResult` completo (actualmente usan `throw`)
+- [x] UI `useTransition`
+- [x] **Naming:** Verificar consistencia inglés
+
+#### Packages (Asignaciones) ✅ COMPLETO
+- [x] Actions: Migrar a `ActionResult`
+- [x] UI `useTransition`
+- [x] **Naming:** Verificar consistencia inglés
+- [x] **Destructuring:** Estandarizado en actions
 
 ### 📋 Fase 2: Módulos Administrativos (Prioridad Baja)
 Estos módulos son más complejos o de uso interno, se migrarán al final una vez estabilizada la Fase 1.
 - [ ] **Users (Admin):** Refactorizar como "Modelo de Oro" para administración.
 - [ ] **Package Definitions (Futuro):** *Pendiente de implementación*. Heredará la estructura pulida de `Users`.
 
-### 📂 Estrategia de Archivos de Errores
-Plan para limpiar la dispersión actual de definiciones de error.
-
-**Objetivo:** Unificar en `src/core/errors/*` y eliminar redundancia en `src/core/auth/*`.
-
-1.  **`src/core/errors/error-codes.ts`**: ✅ **Mantener**. Fuente única de verdad para constantes de negocio (`APP_ERROR_CODES`).
-2.  **`src/core/errors/app-errors.ts`**: 🔄 **Renombrar a `error-messages.ts`**. Mejor semántica (_Codes_ vs _Messages_). Mapeo de constantes a mensajes legibles (Español).
-3.  **`src/core/errors/error-mapping.ts`**: ⚠️ **Refactorizar**. Simplificar lógica. Debe servir solo para traducir códigos a texto (`getErrorMessage`), eliminando lógica compleja de mapeo de excepciones.
-4.  **`src/core/auth/auth-errors.ts`** & **`src/core/auth/errors.ts`**: 🗑️ **Deprecar/Fusionar**.
-    *   Mover códigos específicos de Auth a `error-codes.ts`.
-    *   Mover mensajes a `app-errors.ts`.
-    *   Eliminar los archivos originales para evitar tener dos fuentes de verdad.
-
 --- 
 
-## 🎨 UX & Feedback (Toasts)
+### 📂 Estrategia de Archivos de Errores (Centralización)
+Plan para limpiar la dispersión actual de definiciones de error y unificar la lógica.
 
-> **Contexto:** Definido en `ABSTRACCION_TOAST.md`.
+#### 🏗️ Componentes del Sistema
+1.  **`src/core/errors/error-codes.ts`**: 🧠 **Códigos**. Constantes duras (`APP_ERROR_CODES`). Única fuente de verdad para IFs y lógica programática (`if (code === APP_ERROR_CODES.LIMIT_REACHED)`).
+2.  **`src/core/errors/error-messages.ts`**: 🗣️ **Mensajes**. Diccionario de Textos (`APP_ERRORS_ES`). Solo para traducción humana. El código nunca debería depender de estos strings para lógica, solo para mostrar.
+3.  **`src/core/errors/handle-action-error.ts`**: 🛡️ **El Portero**. Función (`handleActionError`) que atrapa `unknown` en Server Actions. Decide si es un error recuperable (retorna `result`) o fatal (hace `throw`).
+4.  **`src/core/errors/error-mapping.ts`**: 🛠️ **Utilidades**. Helpers pequeños (`getErrorMessage`) para traducir códigos. *Legacy: ya no debe contener lógica de mapeo compleja*.
+
+#### 🧹 Tareas de Limpieza y Migración
+- [x] **Deprecar `auth-errors.ts` y `errors.ts`:** Códigos movidos a `error-codes.ts` y Mensajes a `error-messages.ts`.
+- [x] **Limpiar Diccionario:** Eliminar claves de error no utilizadas (`FAILED_TO_UNLINK...`) detectadas en análisis previo.
+- [ ] **Eliminar `mapActionError`:** Borrar función obsoleta de `error-mapping.ts`.
+- [x] **Migrar Errores de Guards:** Movidos a `src/core/errors/custom-errors.ts`.
+
+
+## 🎨 UX & Feedback (Toasts & Loading)
+
+> **Contexto:** Definido en `ABSTRACCION_TOAST.md` y `LOADING_PATTERNS_DRAFT.md`.
 
 ### 📋 Tareas Pendientes
-- [ ] **Eliminar Deuda Técnica:** Borrar `src/core/auth/auth-toasts.ts`.
-- [ ] **Migrar Login:** Refactorizar `LoginForm` para usar `toast` nativo (sin wrappers intermedios).
+- [x] **Eliminar Deuda Técnica:** Borrar `src/core/auth/auth-toasts.ts`.
+- [x] **Migrar Login:** Refactorizar `LoginForm` para usar `toast` nativo (sin wrappers intermedios).
+- [ ] **Estandarizar Loading (useTransition):** Implementar patrón en módulos `Clients`, `Sessions`, `Payments` a medida que se refactorizan.
+    - [ ] Clients 
+        - [x] CreateClientDialog
+        - [ ] ClientInfo (Update) - Pendiente migración manual
+        - [ ] ClientActions (Delete) - Pendiente migración manual
+    - [ ] Sessions
+    - [x] Payments (completo)
+
+### 📏 Reglas de Ubicación de Mensajes
+
+#### 1. Backend (Server Action) - Fuente de Verdad 🧠
+Define el mensaje aquí si describe **por qué** falló el sistema o la regla de negocio.
+*   ✅ **Sí:** Estado del sistema, DB, Permisos, Reglas de Negocio.
+*   📝 *Ejemplo:* `"Tu paquete ha expirado"`, `"Email ya registrado"`.
+*   ❌ **No:** Instrucciones visuales (`"Haz click en el botón rojo"`).
+
+#### 2. Frontend (Componente UI) - Feedback UX 🎨
+Define el mensaje aquí si es feedback visual inmediato o éxito.
+*   ✅ **Sí:** Toasts de éxito, estados vacíos, validaciones de UI locales.
+*   📝 *Ejemplo:* `"Cambios guardados"`, `"Selecciona una opción"`.
+*   ❌ **No:** Adivinar errores de negocio (`if 400 -> "Usuario existe"` 🚫).
+
+#### 3. Prohibido 🚫
+*   ❌ **Frontend Adivino:** Nunca inventes la causa de un error en el cliente basándote solo en un status genérico.
+*   ❌ **Backend Diseñador:** Nunca mandes instrucciones de UI desde el servidor.

@@ -13,8 +13,8 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useState } from "react"
 import { LoadingButton } from "@/shared/components/ui/loading-button";
-import { mapAuthError } from "@/core/auth/auth-errors";
-import { authToasts } from "@/core/auth/auth-toasts";
+import { getErrorMessage } from "@/core/errors/error-mapping";
+import { toast } from "sonner";
 import Image from "next/image"
 
 const signInSchema = z.object({
@@ -51,7 +51,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
     const safeRedirect =
       redirect?.startsWith("/") ? redirect : "/dashboard";
 
-    const toastId = authToasts.loading("Iniciando sesión")
+    const toastId = toast.loading("Iniciando sesión")
 
     const { error } = await authClient.signIn.email({
       email,
@@ -60,14 +60,14 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
     });
 
     setLoading(false);
-    authToasts.dismiss(toastId)
+    toast.dismiss(toastId)
 
     if (error?.code) {
-      const message = mapAuthError(error.code);
+      const message = getErrorMessage(error.code);
       setError(message);
-      authToasts.error(message);
+      toast.error(message);
     } else {
-      authToasts.success("Bienvenido de nuevo!");
+      toast.success("Bienvenido de nuevo!");
       router.push(safeRedirect);
     }
   }
