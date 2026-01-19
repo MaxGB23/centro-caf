@@ -3,28 +3,30 @@
 import { revalidatePath } from "next/cache";
 import prisma from "@/core/db/prisma";
 import { z } from "zod";
-import { mapActionError } from "@/core/errors/error-mapping";
+import { handleActionError } from "@/core/errors/handle-action-error";
+import { getErrorMessage } from "@/core/errors/error-mapping";
 import { APP_ERROR_CODES } from "@/core/errors/error-codes";
+import { validateEditorOrAdmin } from "@/core/auth/guards";
+import { ClientPackage } from "@/core/db/generated/prisma/client";
+import { ActionResult } from "@/types";
 
-const updatePackageSchema = z.object({
+import { editPackageFormSchema } from "../schemas";
+
+const updatePackageActionSchema = editPackageFormSchema.extend({
   packageId: z.string().uuid(),
   clientId: z.string().uuid(),
-  packageType: z.enum(["S1", "S5", "S10", "S15", "S20"]),
-  totalPrice: z.coerce.number().min(0, "El precio debe ser mayor o igual a 0"),
-  status: z.enum(["Activo", "Terminado"]),
 });
 
-import { validateEditorOrAdmin } from "@/core/auth/guards";
-
-import { ClientPackage } from "@/core/db/generated/prisma/client";
-
-export async function updatePackage(data: z.infer<typeof updatePackageSchema>): Promise<ClientPackage> {
+export async function updatePackage(data: z.infer<typeof updatePackageActionSchema>): Promise<ActionResult<ClientPackage>> {
   await validateEditorOrAdmin();
-
-  const result = updatePackageSchema.safeParse(data);
+  const result = updatePackageActionSchema.safeParse(data);
 
   if (!result.success) {
-    throw new Error(APP_ERROR_CODES.VALIDATION_ERROR);
+    return {
+      success: false,
+      code: APP_ERROR_CODES.VALIDATION_ERROR,
+      error: getErrorMessage(APP_ERROR_CODES.VALIDATION_ERROR),
+    };
   }
 
   try {
@@ -55,8 +57,8 @@ export async function updatePackage(data: z.infer<typeof updatePackageSchema>): 
 
     revalidatePath(`/dashboard/cliente/${clientId}`);
 
-    return updatedPackage;
+    return { success: true, data: updatedPackage };
   } catch (error) {
-    throw mapActionError(error);
+    return handleActionError(error);
   }
 }

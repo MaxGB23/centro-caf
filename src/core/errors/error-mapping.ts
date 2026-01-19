@@ -1,83 +1,104 @@
-import { APP_ERRORS_ES } from "./app-errors";
-import { AUTH_ERRORS_ES } from "@/core/auth/auth-errors";
+import { APP_ERRORS_ES } from "./error-messages";
 import { PRISMA_ERROR_CODES } from "./error-codes";
+import { ForbiddenError, UnauthorizedError } from "./custom-errors";
 
-/**
- * Tries to translate an error code or message into a user-friendly Spanish string.
- * Checks APP_ERRORS and AUTH_ERRORS.
- */
-export function getErrorMessage(codeOrMessage: string): string {
-  if (!codeOrMessage) return APP_ERRORS_ES.UNKNOWN_ERROR;
-
-  // Check App Errors
-  if (codeOrMessage in APP_ERRORS_ES) {
-    return APP_ERRORS_ES[codeOrMessage as keyof typeof APP_ERRORS_ES];
-  }
-
-  // Check Auth Errors
-  if (codeOrMessage in AUTH_ERRORS_ES) {
-    return AUTH_ERRORS_ES[codeOrMessage as keyof typeof AUTH_ERRORS_ES];
-  }
-
-  // Fallback: Return the original string (allows simple custom messages like "Monto inválido")
-  return codeOrMessage;
+export interface AppError {
+  code: string;
+  message: string;
 }
 
 /**
- * Normalized Error Mapper for Server Actions.
- * Catches unknown errors, Prisma errors, etc., and returns a standardized Error object
- * with a translated message.
- * 
- * Usage in Actions:
- * } catch (error) {
- *   throw mapActionError(error);
- * }
+ * Helper simple para traducir códigos conocidos a mensajes.
  */
-interface PrismaErrorLike extends Error {
-  code?: string;
-  meta?: Record<string, unknown>;
+export function getErrorMessage(code: string): string {
+  if (code in APP_ERRORS_ES) {
+    return APP_ERRORS_ES[code as keyof typeof APP_ERRORS_ES];
+  }
+  return code;
 }
 
-export function mapActionError(error: unknown): Error {
-  // 1. Handle Error Objects
+/**
+ * Intenta convertir un error desconocido (Prisma, Auth, Custom) en un AppError recuperable.
+ * Retorna null si el error no es reconocido y debería ser tratado como fatal.
+ */
+export function mapToAppError(error: unknown): AppError | null {
+  // 1. Error Objects
   if (error instanceof Error) {
-    const prismaError = error as PrismaErrorLike;
-    // Check if it's already a translated message (or a known code)
-    const message = error.message;
+    // Custom Guard Errors
+    if (error instanceof UnauthorizedError) {
+      return {
+        code: "UNAUTHORIZED",
+        message: error.message
+      };
+    }
 
-    // Prisma Unique Constraint (P2002) - Global Fallback
-    // Ideally, actions should catch this specifically to give better context (e.g. "Email already taken"),
-    // but this serves as a safety net.
+    if (error instanceof ForbiddenError) {
+      return {
+        code: "FORBIDDEN",
+        message: error.message
+      };
+    }
+
+    const prismaError = error as any; // PrismaErrorLike
+
+    // Prisma Unique Constraint (P2002)
     if (prismaError.code === PRISMA_ERROR_CODES.UNIQUE_CONSTRAINT_VIOLATION) {
-      return new Error("Ya existe un registro con estos datos.");
+      return {
+        code: "UNIQUE_CONSTRAINT",
+        message: "Ya existe un registro con estos datos.",
+      };
     }
 
     // Prisma Record Not Found (P2025)
     if (prismaError.code === PRISMA_ERROR_CODES.RECORD_NOT_FOUND) {
-      return new Error("El registro solicitado no existe.");
+      return {
+        code: "RECORD_NOT_FOUND",
+        message: "El registro solicitado no existe.",
+      };
     }
 
-    // Foreign key constraint violation (P2003)
+    // Foreign Key Constraint (P2003)
     if (prismaError.code === PRISMA_ERROR_CODES.FOREIGN_KEY_CONSTRAINT_FAILED) {
-      return new Error("El registro no puede ser eliminado porque tiene registros relacionados.");
+      return {
+        code: "FOREIGN_KEY_CONSTRAINT",
+        message: "El registro no puede ser eliminado porque tiene registros relacionados.",
+      };
     }
 
-    // Better-Auth errors (tienen estructura error.body.code)
+    // Better-Auth Errors (error.body.code)
     const betterAuthError = error as any;
     if (betterAuthError.body?.code) {
-      return new Error(getErrorMessage(betterAuthError.body.code));
+      const code = betterAuthError.body.code;
+      return {
+        code: code,
+        message: getErrorMessage(code)
+      };
     }
 
-    // Translate standard codes
-    return new Error(getErrorMessage(message));
+    // Si el mensaje "suena" a código conocido (ej. validaciones manuales legacy)
+    if (error.message in APP_ERRORS_ES) {
+      return {
+        code: error.message,
+        message: APP_ERRORS_ES[error.message as keyof typeof APP_ERRORS_ES],
+      };
+    }
   }
 
-  // 2. Handle Strings
+  // 2. Strings Directos (ej. throw "ERROR_CODE")
   if (typeof error === "string") {
-    return new Error(getErrorMessage(error));
+    if (error in APP_ERRORS_ES) {
+      return {
+        code: error,
+        message: APP_ERRORS_ES[error as keyof typeof APP_ERRORS_ES],
+      };
+    }
+    // Fallback para strings desconocidos
+    return {
+      code: "UNKNOWN_ERROR",
+      message: error,
+    };
   }
 
-  // 3. Fallback for unknown objects
-  console.error("Unknown Action Error:", error);
-  return new Error(APP_ERRORS_ES.UNKNOWN_ERROR);
+  // No reconocido -> Fatal
+  return null;
 }

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useEffect, useTransition } from "react"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
@@ -27,6 +27,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 import { updatePackage } from "@/modules/packages/actions/update-package"
 import { packageCosts } from "@/shared/constants/packages"
+import { editPackageFormSchema, EditPackageFormValues } from "../schemas"
 
 interface EditPackageDialogProps {
   package: {
@@ -40,19 +41,11 @@ interface EditPackageDialogProps {
   onOpenChange: (open: boolean) => void
 }
 
-const editPackageSchema = z.object({
-  packageType: z.enum(["S1", "S5", "S10", "S15", "S20"]),
-  totalPrice: z.coerce.number().min(0, "El precio debe ser mayor o igual a 0"),
-  status: z.enum(["Activo", "Terminado"]),
-})
-
-type EditPackageFormValues = z.input<typeof editPackageSchema>
-
 export function EditPackageDialog({ package: pkg, clientId, open, onOpenChange }: EditPackageDialogProps) {
-  const [isEditingPackage, setIsEditingPackage] = useState(false)
+  const [isPending, startTransition] = useTransition()
 
   const editPackageForm = useForm<EditPackageFormValues>({
-    resolver: zodResolver(editPackageSchema),
+    resolver: zodResolver(editPackageFormSchema),
     defaultValues: {
       packageType: "S1",
       totalPrice: 0,
@@ -75,33 +68,35 @@ export function EditPackageDialog({ package: pkg, clientId, open, onOpenChange }
   useEffect(() => {
     if (open && watchedEditPackageType && packageCosts[watchedEditPackageType]) {
       // Only update price if it's not the initial load to preserve custom prices if any
-      // A simple heuristic is to check if form is dirty or if current price is 0
       // For now, let's just update it to standard cost when type changes
-      // You might want to refine this logic
       editPackageForm.setValue("totalPrice", packageCosts[watchedEditPackageType])
     }
   }, [watchedEditPackageType, open, editPackageForm])
 
-  async function onSubmitEditPackage(data: EditPackageFormValues) {
-    if (!pkg) return
-    setIsEditingPackage(true)
+  function onSubmitEditPackage(data: EditPackageFormValues) {
+    if (!pkg) {
+      toast.error("Error interno: No se identificó el paquete. Vuelve a intentarlo")
+      return
+    }
 
-    try {
-      await updatePackage({
+    startTransition(async () => {
+      const { packageType, totalPrice, status } = data
+      const result = await updatePackage({
         packageId: pkg.id,
         clientId: clientId,
-        packageType: data.packageType,
-        totalPrice: Number(data.totalPrice),
-        status: data.status,
+        packageType: packageType,
+        totalPrice: Number(totalPrice),
+        status: status,
       })
+
+      if (!result.success) {
+        toast.error(result.error)
+        return
+      }
 
       toast.success("Paquete actualizado correctamente")
       onOpenChange(false)
-    } catch (error: any) {
-      toast.error(error.message || "Error al actualizar el paquete")
-    } finally {
-      setIsEditingPackage(false)
-    }
+    })
   }
 
   return (
@@ -112,7 +107,7 @@ export function EditPackageDialog({ package: pkg, clientId, open, onOpenChange }
             <DialogTitle>Editar paquete</DialogTitle>
             <DialogDescription>Modificar los detalles del paquete</DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
+          <fieldset disabled={isPending} className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
             <FieldGroup>
               <Controller
                 control={editPackageForm.control}
@@ -173,11 +168,11 @@ export function EditPackageDialog({ package: pkg, clientId, open, onOpenChange }
                 )}
               />
             </FieldGroup>
-          </div>
+          </fieldset>
           <DialogFooter className="p-6 pt-2">
             <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>Cancelar</Button>
-            <Button type="submit" disabled={isEditingPackage}>
-              {isEditingPackage ? "Guardando..." : "Guardar cambios"}
+            <Button type="submit" disabled={isPending}>
+              {isPending ? "Guardando..." : "Guardar cambios"}
             </Button>
           </DialogFooter>
         </form>

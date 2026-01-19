@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useTransition } from "react"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
@@ -45,7 +45,7 @@ const createPaymentSchema = z.object({
 type PaymentFormValues = z.input<typeof createPaymentSchema>
 
 export function CreatePaymentDialog({ packageId, open, onOpenChange }: CreatePaymentDialogProps) {
-  const [isCreatingPayment, setIsCreatingPayment] = useState(false)
+  const [isPending, startTransition] = useTransition()
 
   const paymentForm = useForm<PaymentFormValues>({
     resolver: zodResolver(createPaymentSchema),
@@ -57,27 +57,32 @@ export function CreatePaymentDialog({ packageId, open, onOpenChange }: CreatePay
     },
   })
 
-  async function onSubmitPayment(data: PaymentFormValues) {
-    if (!packageId) return
-    setIsCreatingPayment(true)
+  function onSubmitPayment(data: PaymentFormValues) {
+    if (!packageId) {
+      toast.error("Error interno: Paquete relacionado no encontrado. Vuelve a intentarlo")
+      return
+    }
 
-    try {
-      await createPayment({
-        packageId: packageId,
-        amount: Number(data.amount),
-        paymentDate: parseDateOnly(data.paymentDate),
-        method: data.method as "Efectivo" | "Otro",
-        notes: data.notes,
+    startTransition(async () => {
+      const { amount, paymentDate, method, notes } = data
+
+      const result = await createPayment({
+        packageId,
+        amount: Number(amount),
+        paymentDate: parseDateOnly(paymentDate),
+        method: method as "Efectivo" | "Otro",
+        notes,
       })
+
+      if (!result.success) {
+        toast.error(result.error)
+        return
+      }
 
       toast.success("Pago registrado correctamente")
       paymentForm.reset()
       onOpenChange(false)
-    } catch (error: any) {
-      toast.error(error.message || "Error al registrar el pago")
-    } finally {
-      setIsCreatingPayment(false)
-    }
+    })
   }
 
   return (
@@ -88,7 +93,7 @@ export function CreatePaymentDialog({ packageId, open, onOpenChange }: CreatePay
             <DialogTitle>Agregar pago</DialogTitle>
             <DialogDescription>Registrar un nuevo pago para el cliente</DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
+          <fieldset disabled={isPending} className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
             <FieldGroup>
               <Controller
                 control={paymentForm.control}
@@ -148,11 +153,11 @@ export function CreatePaymentDialog({ packageId, open, onOpenChange }: CreatePay
                 )}
               />
             </FieldGroup>
-          </div>
+          </fieldset>
           <DialogFooter className="p-6 pt-2">
             <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>Cancelar</Button>
-            <Button type="submit" disabled={isCreatingPayment}>
-              {isCreatingPayment ? "Guardando..." : "Guardar pago"}
+            <Button type="submit" disabled={isPending}>
+              {isPending ? "Guardando..." : "Guardar pago"}
             </Button>
           </DialogFooter>
         </form>

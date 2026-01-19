@@ -94,7 +94,13 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
         url: "/dashboard/administracion",
         icon: IconUsers,
       }] : []),
+      ...(user.role === "Editor" ? [{
+        title: "Registro (Limitado)",
+        url: "/registro",
+        icon: IconUsers,
+      }] : []),
     ],
+
     navClouds: [
       {
         title: "Capture",

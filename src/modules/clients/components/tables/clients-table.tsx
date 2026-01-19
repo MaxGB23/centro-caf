@@ -26,7 +26,7 @@ import { useQueryStates } from "nuqs"
 import { Tabs, TabsContent } from "@/core/ui/tabs"
 import { dashboardSearchParams } from "@/shared/lib/searchparams"
 import { Client } from "../../schemas"
-import { columns } from "../../tables/columns"
+import { columns } from "./clients-columns"
 import { ClientsTableToolbar } from "./clients-table-toolbar"
 import { useColumnVisibilityPersistence } from "@/shared/components/data-table/hooks/use-table-persistence"
 import { DataTable } from "@/shared/components/data-table/data-table"
@@ -78,7 +78,7 @@ export function ClientsTable({
 
   const [sorting, setSorting] = React.useState<SortingState>([])
 
-  const [openCreateClient, setOpenCreateClient] = React.useState(false)
+  const [isCreateClientOpen, setIsCreateClientOpen] = React.useState(false)
 
   const sortableId = React.useId()
   const sensors = useSensors(
@@ -150,8 +150,8 @@ export function ClientsTable({
     >
       <ClientsTableToolbar
         table={table}
-        openCreateClient={openCreateClient}
-        setOpenCreateClient={setOpenCreateClient}
+        isCreateClientOpen={isCreateClientOpen}
+        setIsCreateClientOpen={setIsCreateClientOpen}
       />
       <TabsContent
         value="outline"

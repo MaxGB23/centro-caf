@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useTransition } from "react"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
@@ -44,7 +44,7 @@ const createSessionSchema = z.object({
 type SessionFormValues = z.input<typeof createSessionSchema>
 
 export function CreateSessionDialog({ packageId, open, onOpenChange }: CreateSessionDialogProps) {
-  const [isCreatingSession, setIsCreatingSession] = useState(false)
+  const [isPending, startTransition] = useTransition()
 
   const sessionForm = useForm<SessionFormValues>({
     resolver: zodResolver(createSessionSchema),
@@ -55,29 +55,33 @@ export function CreateSessionDialog({ packageId, open, onOpenChange }: CreateSes
     },
   })
 
-  async function onSubmitSession(data: SessionFormValues) {
-    if (!packageId) return
-    setIsCreatingSession(true)
+  function onSubmitSession(data: SessionFormValues) {
+    if (!packageId) {
+      toast.error("Error interno: No se identificó el paquete. Vuelve a intentarlo")
+      return
+    }
 
-    try {
+    startTransition(async () => {
       // Combine date and time
-      const dateTimeString = `${data.sessionDate}T${data.sessionTime}:00`
-      const sessionDate = new Date(dateTimeString)
+      const { sessionDate, sessionTime, status } = data
+      const dateTimeString = `${sessionDate}T${sessionTime}:00`
+      const sessionDateObj = new Date(dateTimeString)
 
-      await createSession({
-        packageId: packageId,
-        sessionDate: sessionDate,
-        status: data.status as "Pendiente" | "Asistida" | "Cancelada",
+      const result = await createSession({
+        packageId,
+        sessionDate: sessionDateObj,
+        status: status as "Pendiente" | "Asistida" | "Cancelada",
       })
+
+      if (!result.success) {
+        toast.error(result.error)
+        return
+      }
 
       toast.success("Sesión registrada correctamente")
       sessionForm.reset()
       onOpenChange(false)
-    } catch (error: any) {
-      toast.error(error.message || "Error al registrar la sesión")
-    } finally {
-      setIsCreatingSession(false)
-    }
+    })
   }
 
   return (
@@ -88,7 +92,7 @@ export function CreateSessionDialog({ packageId, open, onOpenChange }: CreateSes
             <DialogTitle>Agregar sesión</DialogTitle>
             <DialogDescription>Registrar asistencia a una sesión</DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
+          <fieldset disabled={isPending} className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
             <FieldGroup>
               <div className="grid grid-cols-2 gap-4">
                 <Controller
@@ -135,11 +139,11 @@ export function CreateSessionDialog({ packageId, open, onOpenChange }: CreateSes
                 )}
               />
             </FieldGroup>
-          </div>
+          </fieldset>
           <DialogFooter className="p-6 pt-2">
             <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>Cancelar</Button>
-            <Button type="submit" disabled={isCreatingSession}>
-              {isCreatingSession ? "Guardando..." : "Guardar sesión"}
+            <Button type="submit" disabled={isPending}>
+              {isPending ? "Guardando..." : "Guardar sesión"}
             </Button>
           </DialogFooter>
         </form>

@@ -1,5 +1,5 @@
 import { ClientsTable } from "@/modules/clients/components/tables/clients-table"
-import { SectionCards } from "@/modules/clients/components/section-cards"
+import { SectionCards } from "@/modules/clients/components/dashboard/section-cards"
 import { ErrorBoundaryTest } from "@/shared/components/dev/error-boundary-test";
 
 import { getDashboardClientsBase } from "@/modules/clients/queries/get-dashboard-clients-base";

@@ -11,13 +11,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/core/ui/dropdown-menu"
-import { UpdateUserDialog } from "./dialogs/update-user-dialog"
-import { DeleteUserDialog } from "./dialogs/delete-user-dialog"
-import { UserData } from "../schemas"
+import { EditUserDialog } from "../dialogs/edit-user-dialog"
+import { DeleteUserDialog } from "../dialogs/delete-user-dialog"
+import { UserData } from "../../schemas"
 
 export function UserActions({ user }: { user: UserData }) {
-  const [showUpdateDialog, setShowUpdateDialog] = useState(false)
-  const [showDeleteDialog, setShowDeleteDialog] = useState(false)
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
 
   return (
     <>
@@ -30,20 +30,20 @@ export function UserActions({ user }: { user: UserData }) {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Acciones</DropdownMenuLabel>
-          <DropdownMenuItem onClick={() => setShowUpdateDialog(true)}>
+          <DropdownMenuItem onClick={() => setIsEditDialogOpen(true)}>
             <IconPencil className="mr-0.5 h-4 w-4 text-blue-500 dark:text-blue-400" />
             Editar
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={() => setShowDeleteDialog(true)} className="">
+          <DropdownMenuItem onClick={() => setIsDeleteDialogOpen(true)} className="">
             <IconTrash className="mr-0.5 h-4 w-4 text-destructive" />
             Eliminar
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <UpdateUserDialog user={user} open={showUpdateDialog} onOpenChange={setShowUpdateDialog} />
-      <DeleteUserDialog userId={user.id} open={showDeleteDialog} onOpenChange={setShowDeleteDialog} />
+      <EditUserDialog user={user} open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen} />
+      <DeleteUserDialog userId={user.id} open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen} />
     </>
   )
 }

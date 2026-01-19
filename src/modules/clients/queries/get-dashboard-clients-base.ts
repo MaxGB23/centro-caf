@@ -102,7 +102,7 @@ export const getDashboardClientsBase = async (
     const totalSessions = activePackage
       ? getPackageSessionsTotal(activePackage.packageType)
       : 0; */
-    
+
     const paid = activePackage
       ? calculateTotalPaid(activePackage.payments)
       : 0;
@@ -115,7 +115,7 @@ export const getDashboardClientsBase = async (
 
     // Calculate UI status based on business logic
     let estatusPaqueteUI: "Activo" | "Terminado" | null = null;
-    
+
     if (activePackage) {
       if (activePackage.status === "Terminado") {
         estatusPaqueteUI = "Terminado";
@@ -129,9 +129,9 @@ export const getDashboardClientsBase = async (
       id: client.id,
       nombre: client.name,
       edad: client.age,
-      patologia: client.pathology,
+      pathology: client.pathology,
       paqueteActivo: activePackage?.packageType ?? null,
-      sesiones: activePackage 
+      sesiones: activePackage
         ? `${activePackage._count.sessions} / ${getPackageSessionsTotal(activePackage.packageType)}`
         : "0 / 0",
       estatusCliente: client.status,

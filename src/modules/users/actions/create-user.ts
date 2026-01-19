@@ -4,18 +4,16 @@ import { validateAdmin } from "@/core/auth/guards";
 import { UserManagementService } from "../services/user-management.service";
 import { CreateUserInput } from "../schemas";
 import { revalidatePath } from "next/cache";
-import { PRISMA_ERROR_CODES, APP_ERROR_CODES } from "@/core/errors/error-codes";
-import { mapActionError } from "@/core/errors/error-mapping";
+import { handleActionError } from "@/core/errors/handle-action-error";
 
 export async function createUser(data: CreateUserInput) {
     await validateAdmin();
 
     try {
-        await UserManagementService.createUserAsAdmin(data);
+        const user = await UserManagementService.createUserAsAdmin(data);
+        revalidatePath("/dashboard/administracion/usuarios");
+        return { success: true, data: user };
     } catch (error) {
-        throw mapActionError(error);
+        return handleActionError(error);
     }
-
-    revalidatePath("/dashboard/administracion/usuarios");
-    return { success: true };
 }

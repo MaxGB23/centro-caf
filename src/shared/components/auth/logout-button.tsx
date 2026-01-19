@@ -4,8 +4,8 @@ import { LoadingButton } from "@/shared/components/ui/loading-button";
 import { authClient } from "@/core/auth/auth-client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { authToasts } from "@/core/auth/auth-toasts";
-import { mapAuthError } from "@/core/auth/auth-errors";
+import { toast } from "sonner";
+import { getErrorMessage } from "@/core/errors/error-mapping";
 
 export function LogoutButton() {
   const [loading, setLoading] = useState(false);
@@ -14,19 +14,18 @@ export function LogoutButton() {
   async function handleLogout() {
     setLoading(true);
 
-    const toastId = authToasts.loading("Cerrando sesión");
-
+    const toastId = toast.loading("Cerrando sesión");
     const { error } = await authClient.signOut();
 
     setLoading(false);
-    authToasts.dismiss(toastId);
+    toast.dismiss(toastId);
 
     if (error) {
-      authToasts.error(mapAuthError(error.code));
+      toast.error(getErrorMessage(error.code ?? ""));
       return;
     }
 
-    authToasts.success("Sesión cerrada, vuelve pronto!");
+    toast.success("Sesión cerrada, vuelve pronto!");
     router.push("/login");
   }
 

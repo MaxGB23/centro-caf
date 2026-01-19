@@ -1,8 +1,8 @@
 "use client"
 
 import { ColumnDef } from "@tanstack/react-table"
-import { UserData } from "../schemas"
-import { UserActions } from "../components/user-actions"
+import { UserData } from "../../schemas"
+import { UserActions } from "./user-actions"
 import { Badge } from "@/core/ui/badge"
 import { IconCircleCheckFilled } from "@tabler/icons-react"
 

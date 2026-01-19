@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useTransition } from "react"
 import { toast } from "sonner"
 
 import { Button } from "@/core/ui/button"
@@ -23,21 +23,22 @@ interface DeletePaymentDialogProps {
 }
 
 export function DeletePaymentDialog({ paymentId, clientId, open, onOpenChange }: DeletePaymentDialogProps) {
-  const [isDeletingPayment, setIsDeletingPayment] = useState(false)
+  const [isPending, startTransition] = useTransition()
 
-  async function onDeletePayment() {
+  function onDeletePayment() {
     if (!paymentId) return
-    setIsDeletingPayment(true)
 
-    try {
-      await deletePayment({ paymentId: paymentId, clientId: clientId })
+    startTransition(async () => {
+      const result = await deletePayment({ paymentId: paymentId, clientId: clientId })
+
+      if (!result.success) {
+        toast.error(result.error)
+        return
+      }
+
       toast.success("Pago eliminado correctamente")
       onOpenChange(false)
-    } catch (error: any) {
-      toast.error(error.message || "Error al eliminar el pago")
-    } finally {
-      setIsDeletingPayment(false)
-    }
+    })
   }
 
   return (
@@ -51,8 +52,8 @@ export function DeletePaymentDialog({ paymentId, clientId, open, onOpenChange }:
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button variant="destructive" onClick={onDeletePayment} disabled={isDeletingPayment}>
-            {isDeletingPayment ? "Eliminando..." : "Eliminar"}
+          <Button variant="destructive" onClick={onDeletePayment} disabled={isPending}>
+            {isPending ? "Eliminando..." : "Eliminar"}
           </Button>
         </DialogFooter>
       </DialogContent>

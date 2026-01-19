@@ -3,52 +3,33 @@
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import { useState, useTransition } from "react"
-import { Loader2 } from "lucide-react"
+import { useTransition } from "react"
 
+import { Loader2 } from "lucide-react"
 import { Button } from "@/core/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/core/ui/dialog"
-import {
-  Field,
-  FieldLabel,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-} from "@/core/ui/field"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, } from "@/core/ui/dialog"
+import { Field, FieldLabel, FieldDescription, FieldError, FieldGroup, } from "@/core/ui/field"
 import { Input } from "@/core/ui/input"
 import { PasswordInput } from "@/core/ui/password-input"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/core/ui/select"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, } from "@/core/ui/select"
 
 import { updateUser } from "../../actions/update-user";
 import { updateUserSchema, UpdateUserInput, UserData } from "../../schemas";
-import { mapAuthError } from "@/core/auth/auth-errors";
+import { getErrorMessage } from "@/core/errors/error-mapping";
 
 const roles = ["Admin", "Editor", "Viewer"];
 const positions = ["Fisioterapeuta", "Secretaria", "Secretario", "Otro"];
 
-interface UpdateUserDialogProps {
+interface EditUserDialogProps {
   user: UserData;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-export function UpdateUserDialog({ user, open, onOpenChange: setOpen }: UpdateUserDialogProps) {
+export function EditUserDialog({ user, open, onOpenChange: setOpen }: EditUserDialogProps) {
   const [isPending, startTransition] = useTransition();
 
-  const form = useForm<UpdateUserInput>({
+  const editUserForm = useForm<UpdateUserInput>({
     resolver: zodResolver(updateUserSchema),
     defaultValues: {
       id: user.id,
@@ -69,7 +50,7 @@ export function UpdateUserDialog({ user, open, onOpenChange: setOpen }: UpdateUs
 
         if (result.warning) {
           // Éxito parcial: datos actualizados pero contraseña falló
-          const warningMessage = mapAuthError(result.warning);
+          const warningMessage = getErrorMessage(result.warning);
           toast.warning(`Usuario actualizado, pero ${warningMessage.toLowerCase()}`);
         } else {
           // Éxito total
@@ -77,7 +58,7 @@ export function UpdateUserDialog({ user, open, onOpenChange: setOpen }: UpdateUs
         }
         setOpen(false);
       } catch (error: any) {
-        const message = mapAuthError(error.message);
+        const message = getErrorMessage(error.message);
         toast.error(message);
       }
     });
@@ -86,7 +67,7 @@ export function UpdateUserDialog({ user, open, onOpenChange: setOpen }: UpdateUs
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent scrollable >
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full overflow-hidden">
+        <form onSubmit={editUserForm.handleSubmit(onSubmit)} className="flex flex-col h-full overflow-hidden">
           <DialogHeader className="p-6 pb-2">
             <DialogTitle>Editar Usuario</DialogTitle>
             <DialogDescription>
@@ -98,7 +79,7 @@ export function UpdateUserDialog({ user, open, onOpenChange: setOpen }: UpdateUs
             <FieldGroup>
               <Controller
                 name="name"
-                control={form.control}
+                control={editUserForm.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel className="gap-0.5" htmlFor="name">Nombre<span className="text-red-500">*</span></FieldLabel>
@@ -110,7 +91,7 @@ export function UpdateUserDialog({ user, open, onOpenChange: setOpen }: UpdateUs
 
               <Controller
                 name="email"
-                control={form.control}
+                control={editUserForm.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel className="gap-0.5" htmlFor="email">Email<span className="text-red-500">*</span></FieldLabel>
@@ -123,7 +104,7 @@ export function UpdateUserDialog({ user, open, onOpenChange: setOpen }: UpdateUs
               <div className="grid grid-cols-2 gap-4">
                 <Controller
                   name="role"
-                  control={form.control}
+                  control={editUserForm.control}
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
                       <FieldLabel className="gap-0.5" htmlFor="role">Rol<span className="text-red-500">*</span></FieldLabel>
@@ -142,7 +123,7 @@ export function UpdateUserDialog({ user, open, onOpenChange: setOpen }: UpdateUs
 
                 <Controller
                   name="position"
-                  control={form.control}
+                  control={editUserForm.control}
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
                       <FieldLabel className="gap-0.5" htmlFor="position">Puesto<span className="text-red-500">*</span></FieldLabel>
@@ -162,7 +143,7 @@ export function UpdateUserDialog({ user, open, onOpenChange: setOpen }: UpdateUs
 
               <Controller
                 name="password"
-                control={form.control}
+                control={editUserForm.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel className="gap-0.5" htmlFor="password">
@@ -183,7 +164,7 @@ export function UpdateUserDialog({ user, open, onOpenChange: setOpen }: UpdateUs
 
               <Controller
                 name="confirmPassword"
-                control={form.control}
+                control={editUserForm.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel className="gap-0.5" htmlFor="confirmPassword">

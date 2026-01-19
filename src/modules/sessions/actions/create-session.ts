@@ -4,8 +4,12 @@ import { revalidatePath } from "next/cache";
 import prisma from "@/core/db/prisma";
 import { SessionStatus } from "@/core/db/generated/prisma/client";
 import { z } from "zod";
-import { mapActionError } from "@/core/errors/error-mapping";
+import { handleActionError } from "@/core/errors/handle-action-error";
+import { getErrorMessage } from "@/core/errors/error-mapping";
 import { APP_ERROR_CODES } from "@/core/errors/error-codes";
+import { validateEditorOrAdmin } from "@/core/auth/guards";
+import { SessionRecord } from "@/core/db/generated/prisma/client";
+import { ActionResult } from "@/types";
 
 const createSessionSchema = z.object({
   packageId: z.string().uuid(),
@@ -14,17 +18,17 @@ const createSessionSchema = z.object({
   notes: z.string().optional(),
 });
 
-import { validateEditorOrAdmin } from "@/core/auth/guards";
-
-import { SessionRecord } from "@/core/db/generated/prisma/client";
-
-export async function createSession(data: z.infer<typeof createSessionSchema>): Promise<SessionRecord> {
+export async function createSession(data: z.infer<typeof createSessionSchema>): Promise<ActionResult<SessionRecord>> {
   await validateEditorOrAdmin();
 
   const result = createSessionSchema.safeParse(data);
 
   if (!result.success) {
-    throw new Error(APP_ERROR_CODES.VALIDATION_ERROR);
+    return {
+      success: false,
+      code: APP_ERROR_CODES.VALIDATION_ERROR,
+      error: getErrorMessage(APP_ERROR_CODES.VALIDATION_ERROR),
+    };
   }
 
   try {
@@ -39,7 +43,11 @@ export async function createSession(data: z.infer<typeof createSessionSchema>): 
     });
 
     if (!clientPackage) {
-      throw new Error(APP_ERROR_CODES.PACKAGE_NOT_FOUND);
+      return {
+        success: false,
+        code: APP_ERROR_CODES.PACKAGE_NOT_FOUND,
+        error: getErrorMessage(APP_ERROR_CODES.PACKAGE_NOT_FOUND),
+      };
     }
 
     // Mapeo de tipos de paquete a número máximo de sesiones
@@ -56,7 +64,11 @@ export async function createSession(data: z.infer<typeof createSessionSchema>): 
 
     // Validar que no se exceda el límite de sesiones
     if (currentSessionsCount >= maxSessions) {
-      throw new Error(APP_ERROR_CODES.MAX_SESSIONS_REACHED);
+      return {
+        success: false,
+        code: APP_ERROR_CODES.MAX_SESSIONS_REACHED,
+        error: getErrorMessage(APP_ERROR_CODES.MAX_SESSIONS_REACHED),
+      };
     }
 
     const session = await prisma.sessionRecord.create({
@@ -70,8 +82,8 @@ export async function createSession(data: z.infer<typeof createSessionSchema>): 
 
     revalidatePath(`/dashboard/cliente/${clientPackage.clientId}`);
 
-    return session;
+    return { success: true, data: session };
   } catch (error: any) {
-    throw mapActionError(error);
+    return handleActionError(error);
   }
 }

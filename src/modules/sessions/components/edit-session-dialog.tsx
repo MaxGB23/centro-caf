@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useEffect, useTransition } from "react"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
@@ -27,7 +27,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 import { updateSession } from "@/modules/sessions/actions/update-session"
 import { formatToLocalInputDate, getLocalDateInputValue } from "@/shared/utils/date-helpers"
-
 import { formatSessionTimeInput } from "@/shared/utils/format"
 
 interface EditSessionDialogProps {
@@ -50,7 +49,7 @@ const updateSessionSchema = z.object({
 type SessionFormValues = z.input<typeof updateSessionSchema>
 
 export function EditSessionDialog({ session, clientId, open, onOpenChange }: EditSessionDialogProps) {
-  const [isEditingSession, setIsEditingSession] = useState(false)
+  const [isPending, startTransition] = useTransition()
 
   const editSessionForm = useForm<SessionFormValues>({
     resolver: zodResolver(updateSessionSchema),
@@ -72,29 +71,33 @@ export function EditSessionDialog({ session, clientId, open, onOpenChange }: Edi
     }
   }, [session, open, editSessionForm])
 
-  async function onSubmitEditSession(data: SessionFormValues) {
-    if (!session) return
-    setIsEditingSession(true)
+  function onSubmitEditSession(data: SessionFormValues) {
+    if (!session) {
+      toast.error("Error interno: No se identificó la sesión. Vuelve a intentarlo")
+      return
+    }
 
-    try {
+    startTransition(async () => {
       // Combine date and time
-      const dateTimeString = `${data.sessionDate}T${data.sessionTime}:00`
-      const sessionDate = new Date(dateTimeString)
+      const { sessionDate, sessionTime, status } = data
+      const dateTimeString = `${sessionDate}T${sessionTime}:00`
+      const sessionDateObj = new Date(dateTimeString)
 
-      await updateSession({
+      const result = await updateSession({
         sessionId: session.id,
-        sessionDate: sessionDate,
-        status: data.status as "Pendiente" | "Asistida" | "Cancelada",
+        sessionDate: sessionDateObj,
+        status: status as "Pendiente" | "Asistida" | "Cancelada",
         clientId: clientId,
       })
 
+      if (!result.success) {
+        toast.error(result.error)
+        return
+      }
+
       toast.success("Sesión actualizada correctamente")
       onOpenChange(false)
-    } catch (error: any) {
-      toast.error(error.message || "Error al actualizar la sesión")
-    } finally {
-      setIsEditingSession(false)
-    }
+    })
   }
 
   return (
@@ -105,7 +108,7 @@ export function EditSessionDialog({ session, clientId, open, onOpenChange }: Edi
             <DialogTitle>Editar sesión</DialogTitle>
             <DialogDescription>Modificar los detalles de la sesión</DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
+          <fieldset disabled={isPending} className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
             <FieldGroup>
               <div className="grid grid-cols-2 gap-4">
                 <Controller
@@ -152,11 +155,11 @@ export function EditSessionDialog({ session, clientId, open, onOpenChange }: Edi
                 )}
               />
             </FieldGroup>
-          </div>
+          </fieldset>
           <DialogFooter className="p-6 pt-2">
             <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>Cancelar</Button>
-            <Button type="submit" disabled={isEditingSession}>
-              {isEditingSession ? "Guardando..." : "Guardar cambios"}
+            <Button type="submit" disabled={isPending}>
+              {isPending ? "Guardando..." : "Guardar cambios"}
             </Button>
           </DialogFooter>
         </form>

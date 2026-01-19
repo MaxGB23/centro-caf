@@ -68,7 +68,7 @@ export function SessionsList({
               <TableHead>Fecha</TableHead>
               <TableHead>Hora</TableHead>
               <TableHead>Paquete</TableHead>
-              <TableHead>Estado</TableHead>
+              <TableHead className="pl-4">Estado</TableHead>
               <TableHead className="text-right">Acciones</TableHead>
             </TableRow>
           </TableHeader>
@@ -77,7 +77,7 @@ export function SessionsList({
               <TableRow key={session.id}>
                 <TableCell className="font-medium">Sesión #{session.sessionNumber}</TableCell>
                 <TableCell>
-                  <div className="flex items-center gap-2 p-2">
+                  <div className="flex items-center gap-2">
                     <Calendar className="h-4 w-4 text-muted-foreground" />
                     {formatDate(session.date)}
                   </div>

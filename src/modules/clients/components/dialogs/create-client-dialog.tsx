@@ -1,28 +1,17 @@
 "use client"
 
-import * as React from "react"
+import { useTransition } from "react"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { IconPlus, IconLoader } from "@tabler/icons-react"
 import { toast } from "sonner"
 import { Button } from "@/core/ui/button"
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger
 } from "@/core/ui/dialog"
 import { Input } from "@/core/ui/input"
 import { Textarea } from "@/core/ui/textarea"
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/core/ui/field"
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/core/ui/field"
 import { createClient } from "@/modules/clients/actions/create-client"
 import { clientFormSchema, ClientFormValues } from "../../schemas"
 
@@ -32,7 +21,7 @@ interface CreateClientDialogProps {
 }
 
 export function CreateClientDialog({ open, onOpenChange }: CreateClientDialogProps) {
-  const [isCreating, setIsCreating] = React.useState(false)
+  const [isPending, startTransition] = useTransition()
 
   const form = useForm<ClientFormValues>({
     resolver: zodResolver(clientFormSchema),
@@ -46,22 +35,28 @@ export function CreateClientDialog({ open, onOpenChange }: CreateClientDialogPro
     },
   })
 
-  async function onSubmit(data: ClientFormValues) {
-    setIsCreating(true)
+  function onSubmit(data: ClientFormValues) {
+    startTransition(async () => {
+      const { name, age, pathology, email, phone, notes } = data
 
-    try {
-      const parsed = clientFormSchema.parse(data)
+      const result = await createClient({
+        name,
+        age: Number(age),
+        pathology,
+        email,
+        phone,
+        notes,
+      })
 
-      await createClient(parsed)
+      if (!result.success) {
+        toast.error(result.error)
+        return
+      }
 
       toast.success("Cliente creado correctamente")
       form.reset()
       onOpenChange(false)
-    } catch (error: any) {
-      toast.error(error.message || "Error al crear el cliente")
-    } finally {
-      setIsCreating(false)
-    }
+    })
   }
 
   return (
@@ -181,8 +176,8 @@ export function CreateClientDialog({ open, onOpenChange }: CreateClientDialogPro
             <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={isCreating}>
-              {isCreating ? (
+            <Button type="submit" disabled={isPending}>
+              {isPending ? (
                 <>
                   <IconLoader className="mr-2 h-4 w-4 animate-spin" />
                   Guardando...

@@ -1,7 +1,7 @@
-import { requireAdmin } from "@/core/auth/guards";
+import { requireEditorOrAdmin } from "@/core/auth/guards";
 import RegisterPage from "./register-page";
 
 export default async function SignupPage() {
-  await requireAdmin();
+  await requireEditorOrAdmin();
   return <RegisterPage />;
 }

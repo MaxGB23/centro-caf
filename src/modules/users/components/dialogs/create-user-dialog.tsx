@@ -69,7 +69,7 @@ export function CreateUserDialog({ open: controlledOpen, onOpenChange: setContro
     startTransition(async () => {
       try {
         await createUser(values);
-        toast.success("Usuario creado con éxito");
+        toast.success("Usuario registrado con éxito");
         setOpen(false);
         form.reset();
       } catch (error: any) {

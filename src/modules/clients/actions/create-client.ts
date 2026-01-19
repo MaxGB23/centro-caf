@@ -3,47 +3,46 @@
 import { revalidatePath } from "next/cache";
 import prisma from "@/core/db/prisma";
 import { z } from "zod";
-import { mapActionError } from "@/core/errors/error-mapping";
+import { getErrorMessage } from "@/core/errors/error-mapping";
+import { handleActionError } from "@/core/errors/handle-action-error";
 import { APP_ERROR_CODES } from "@/core/errors/error-codes";
+import { ActionResult } from "@/types";
 
-const createClientSchema = z.object({
-  name: z.string().min(1, "El nombre es requerido"),
-  age: z.coerce.number().min(1, "La edad es requerida"),
-  pathology: z.string().min(1, "La patología es requerida"),
-  email: z.string().email("Email inválido").optional().or(z.literal("")),
-  phone: z.string().optional().or(z.literal("")),
-  notes: z.string().optional().or(z.literal("")),
-});
-
+import { clientFormSchema } from "../schemas";
 import { validateEditorOrAdmin } from "@/core/auth/guards";
-
 import { Client } from "@/core/db/generated/prisma/client";
 
-export async function createClient(data: z.infer<typeof createClientSchema>): Promise<Client> {
+export async function createClient(data: z.infer<typeof clientFormSchema>): Promise<ActionResult<Client>> {
   await validateEditorOrAdmin();
 
-  const result = createClientSchema.safeParse(data);
+  const result = clientFormSchema.safeParse(data);
 
   if (!result.success) {
-    throw new Error(APP_ERROR_CODES.VALIDATION_ERROR);
+    return {
+      success: false,
+      code: APP_ERROR_CODES.VALIDATION_ERROR,
+      error: getErrorMessage(APP_ERROR_CODES.VALIDATION_ERROR)
+    };
   }
 
   try {
+    const { name, age, pathology, email, phone, notes } = result.data;
+
     const client = await prisma.client.create({
       data: {
-        name: result.data.name,
-        age: result.data.age,
-        pathology: result.data.pathology,
-        email: result.data.email || null,
-        phone: result.data.phone || null,
-        notes: result.data.notes || null,
+        name,
+        age,
+        pathology,
+        email: email || null,
+        phone: phone || null,
+        notes: notes || null,
         status: "Activo",
       },
     });
 
     revalidatePath("/dashboard", "page");
-    return client;
+    return { success: true, data: client };
   } catch (error) {
-    throw mapActionError(error);
+    return handleActionError(error);
   }
 }

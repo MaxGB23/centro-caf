@@ -16,7 +16,7 @@ import { useQueryStates } from "nuqs"
 import { Tabs, TabsContent } from "@/core/ui/tabs"
 import { usersSearchParams } from "@/shared/lib/searchparams"
 import { UserData } from "../../schemas"
-import { columns } from "../../tables/user-columns"
+import { columns } from "./users-columns"
 import { UsersTableToolbar } from "./users-table-toolbar"
 import { DataTable } from "@/shared/components/data-table/data-table"
 import {

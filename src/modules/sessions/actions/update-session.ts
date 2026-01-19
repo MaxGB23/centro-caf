@@ -4,8 +4,12 @@ import { revalidatePath } from "next/cache";
 import prisma from "@/core/db/prisma";
 import { SessionStatus } from "@/core/db/generated/prisma/client";
 import { z } from "zod";
-import { mapActionError } from "@/core/errors/error-mapping";
+import { handleActionError } from "@/core/errors/handle-action-error";
+import { getErrorMessage } from "@/core/errors/error-mapping";
 import { APP_ERROR_CODES } from "@/core/errors/error-codes";
+import { validateEditorOrAdmin } from "@/core/auth/guards";
+import { SessionRecord } from "@/core/db/generated/prisma/client";
+import { ActionResult } from "@/types";
 
 const updateSessionSchema = z.object({
   sessionId: z.string().uuid(),
@@ -14,17 +18,17 @@ const updateSessionSchema = z.object({
   clientId: z.string().uuid(),
 });
 
-import { validateEditorOrAdmin } from "@/core/auth/guards";
-
-import { SessionRecord } from "@/core/db/generated/prisma/client";
-
-export async function updateSession(data: z.infer<typeof updateSessionSchema>): Promise<SessionRecord> {
+export async function updateSession(data: z.infer<typeof updateSessionSchema>): Promise<ActionResult<SessionRecord>> {
   await validateEditorOrAdmin();
 
   const result = updateSessionSchema.safeParse(data);
 
   if (!result.success) {
-    throw new Error(APP_ERROR_CODES.VALIDATION_ERROR);
+    return {
+      success: false,
+      code: APP_ERROR_CODES.VALIDATION_ERROR,
+      error: getErrorMessage(APP_ERROR_CODES.VALIDATION_ERROR),
+    };
   }
 
   try {
@@ -40,8 +44,8 @@ export async function updateSession(data: z.infer<typeof updateSessionSchema>): 
 
     revalidatePath(`/dashboard/cliente/${clientId}`);
 
-    return session;
+    return { success: true, data: session };
   } catch (error) {
-    throw mapActionError(error);
+    return handleActionError(error);
   }
 }

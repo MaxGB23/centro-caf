@@ -2,11 +2,12 @@
 
 import prisma from "@/core/db/prisma";
 import { revalidatePath } from "next/cache";
-import { mapActionError } from "@/core/errors/error-mapping";
+import { handleActionError } from "@/core/errors/handle-action-error";
+import { ActionResult } from "@/types";
 
 import { validateEditorOrAdmin } from "@/core/auth/guards";
 
-export async function deleteClient(id: string): Promise<void> {
+export async function deleteClient(id: string): Promise<ActionResult<void>> {
   await validateEditorOrAdmin();
 
   try {
@@ -15,7 +16,8 @@ export async function deleteClient(id: string): Promise<void> {
     });
 
     revalidatePath("/dashboard", "page");
+    return { success: true, data: undefined };
   } catch (error) {
-    throw mapActionError(error);
+    return handleActionError(error);
   }
 }

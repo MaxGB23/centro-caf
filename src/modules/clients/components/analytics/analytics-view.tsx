@@ -3,7 +3,7 @@
 import { Card, CardHeader, CardTitle, CardContent } from "@/core/ui/card";
 import { formatCurrency, formatCurrentMonth } from "@/shared/utils/format";
 import { Calendar, TrendingUp, History, RefreshCcw } from "lucide-react";
-import { ChartBarMultiple } from "@/modules/clients/components/chart-bar-multiple";
+import { ChartBarMultiple } from "./chart-bar-multiple";
 import { useState } from "react";
 import { getHistoricalAnalyticsAction, revalidateAnalyticsBaseStats, revalidateHistoricalAnalytics } from "@/modules/clients/actions/get-chart-data-action";
 import { Button } from "@/core/ui/button";
