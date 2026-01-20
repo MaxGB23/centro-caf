@@ -13,19 +13,21 @@ const MOTIVATIONAL_QUOTES = [
   "Tu bienestar es tu mayor riqueza",
 ]
 
-function useMotivationalQuote(quotes = MOTIVATIONAL_QUOTES) {
+function useMotivationalQuote(quotes = MOTIVATIONAL_QUOTES, seed?: number) {
   return useMemo(() => {
-    const day = new Date().getDate()
+    //  hydration fix: use seed if provided (server time), otherwise client time
+    const day = seed ?? new Date().getDate()
     return quotes[day % quotes.length]
-  }, [quotes])
+  }, [quotes, seed])
 }
 
 interface QuoteProps {
   className?: string
+  seed?: number
 }
 
-export function MotivationalQuoteCompact({ className }: QuoteProps) {
-  const todayQuote = useMotivationalQuote()
+export function MotivationalQuoteCompact({ className, seed }: QuoteProps) {
+  const todayQuote = useMotivationalQuote(MOTIVATIONAL_QUOTES, seed)
 
   return (
     <div className={`flex items-center gap-2 font-medium ${className}`}>
@@ -39,8 +41,8 @@ export function MotivationalQuoteCompact({ className }: QuoteProps) {
   )
 }
 
-export function MotivationalQuoteCard({ className }: QuoteProps) {
-  const todayQuote = useMotivationalQuote()
+export function MotivationalQuoteCard({ className, seed }: QuoteProps) {
+  const todayQuote = useMotivationalQuote(MOTIVATIONAL_QUOTES, seed)
 
   return (
     <div className={`px-4 lg:px-6 ${className}`}>

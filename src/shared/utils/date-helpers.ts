@@ -71,18 +71,18 @@ export const getCDMXDailyRange = () => {
     month: 'numeric',
     day: 'numeric'
   })
-  
+
   const parts = formatter.format(now).split('/')
   const month = parseInt(parts[0])
   const day = parseInt(parts[1])
   const year = parseInt(parts[2])
-  
-  const isoDate = `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`
-  
+
+  const isoDate = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+
   // Construct range using fixed offset -06:00
   const start = new Date(`${isoDate}T00:00:00-06:00`)
   const end = new Date(`${isoDate}T23:59:59.999-06:00`)
-  
+
   return { start, end }
 }
 
@@ -105,18 +105,18 @@ export const getCDMXMonthRange = () => {
     month: 'numeric',
     day: 'numeric'
   })
-  
+
   // Get current CDMX parts
   const parts = formatter.format(now).split('/')
   const month = parseInt(parts[0]) // 1-12
   const year = parseInt(parts[2])
-  
+
   // Construct UTC range for the entire month
   // Note: Month in Date constructor is 0-indexed
   const start = new Date(Date.UTC(year, month - 1, 1, 0, 0, 0))
   // End of month: Day 0 of next month gives last day of current
   const end = new Date(Date.UTC(year, month, 0, 23, 59, 59, 999))
-  
+
   return { start, end }
 }
 
@@ -125,27 +125,27 @@ export const getCDMXMonthRange = () => {
  * Example: If CDMX is in January, returns start of November -> end of January.
  */
 export const getCDMXLast3MonthsRange = () => {
-    const now = new Date()
-    const formatter = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'America/Mexico_City',
-      year: 'numeric',
-      month: 'numeric',
-      day: 'numeric'
-    })
-    
-    const parts = formatter.format(now).split('/')
-    const currentMonth = parseInt(parts[0]) // 1-12
-    const currentYear = parseInt(parts[2])
-    
-    // Go back 2 months from current (total 3)
-    // Logic: If current is Jan (1), 2 months back is Nov (11) of prev year.
-    // Date.UTC handles negative months automatically
-    // (month - 1) - 2 => month - 3
-    
-    const start = new Date(Date.UTC(currentYear, currentMonth - 3, 1, 0, 0, 0))
-    const end = new Date(Date.UTC(currentYear, currentMonth, 0, 23, 59, 59, 999))
-    
-    return { start, end }
+  const now = new Date()
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Mexico_City',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric'
+  })
+
+  const parts = formatter.format(now).split('/')
+  const currentMonth = parseInt(parts[0]) // 1-12
+  const currentYear = parseInt(parts[2])
+
+  // Go back 2 months from current (total 3)
+  // Logic: If current is Jan (1), 2 months back is Nov (11) of prev year.
+  // Date.UTC handles negative months automatically
+  // (month - 1) - 2 => month - 3
+
+  const start = new Date(Date.UTC(currentYear, currentMonth - 3, 1, 0, 0, 0))
+  const end = new Date(Date.UTC(currentYear, currentMonth, 0, 23, 59, 59, 999))
+
+  return { start, end }
 }
 
 
@@ -172,3 +172,15 @@ export const getUTCEndOfDayFromLocalStart = (localStartDate: Date) => {
   return utcEndOfDay
 }
 
+
+/**
+ * Returns the current day of the month (1-31) in CDMX timezone.
+ * Use for simple daily logic (like quotes) that should sync with local users.
+ */
+export const getCDMXCurrentDay = () => {
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Mexico_City',
+    day: 'numeric'
+  })
+  return parseInt(formatter.format(new Date()))
+}
