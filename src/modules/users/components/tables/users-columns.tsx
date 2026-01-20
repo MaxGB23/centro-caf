@@ -8,6 +8,7 @@ import { IconCircleCheckFilled } from "@tabler/icons-react"
 
 import { Checkbox } from "@/core/ui/checkbox"
 import { DragHandle } from "@/shared/components/data-table/components/drag-handle"
+import { formatDate } from "@/shared/utils/format"
 
 export const columns: ColumnDef<UserData>[] = [
   {
@@ -72,7 +73,11 @@ export const columns: ColumnDef<UserData>[] = [
     header: "Registrado",
     cell: ({ row }) => {
       // Use client-side safe formatting, or keep it simple
-      return new Date(row.getValue("createdAt")).toLocaleDateString();
+      return (
+        <span suppressHydrationWarning>
+          {formatDate(row.getValue("createdAt"))}
+        </span >
+      )
     }
   },
   {
