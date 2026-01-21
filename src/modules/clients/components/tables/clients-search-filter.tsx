@@ -69,13 +69,15 @@ export function ClientsSearchFilter({ table }: ClientsSearchFilterProps) {
   }
 
   // 🎯 hasFilters is true only if values are different from defaults
-  const hasFilters = (search && search.trim() !== '') || (status && status !== 'all')
+  // const hasFilters = (search && search.trim() !== '') || (status && status !== 'all')
+  const hasFilters = (status && status !== 'all')
 
   return (
     <div className="flex flex-1 items-center space-x-2">
       <div className="relative max-w-sm flex-1">
         <IconSearch className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
         <Input
+          type="search"
           placeholder="Buscar clientes"
           value={localSearch}
           onChange={(event) => handleSearchChange(event.target.value)}

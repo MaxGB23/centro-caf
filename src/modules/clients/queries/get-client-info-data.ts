@@ -21,7 +21,25 @@ import {
  * - Complete sessions list (only what's needed for active package summary)
  * - Complete payments list (only what's needed for debt calculation)
  */
+import { validateSession } from "@/core/auth/guards";
+
+/**
+ * Fetch client data with active package summary for the "info" tab.
+ * This query respects fetching boundaries by only bringing data visible in the info tab.
+ * 
+ * Fetches:
+ * - Client base data (name, age, email, phone, pathology, notes, status)
+ * - Active package with sessions and payments (for summary card)
+ * - Total debt across all packages (for header badge)
+ * 
+ * Does NOT fetch:
+ * - Historical packages (only active)
+ * - Complete sessions list (only what's needed for active package summary)
+ * - Complete payments list (only what's needed for debt calculation)
+ */
 export const getClientInfoData = async (clientId: string) => {
+  await validateSession();
+
   const [client, debtAggregates] = await Promise.all([
     // Query 1: Client data + Active/Most Recent Package
     // We only fetch the most recent package to show in the summary.

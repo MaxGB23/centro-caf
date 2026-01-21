@@ -1,3 +1,4 @@
+import { validateSession } from "@/core/auth/guards";
 import prisma from "@/core/db/prisma";
 import {
   selectActivePackage,
@@ -32,6 +33,7 @@ interface GetDashboardClientsOptions {
 export const getDashboardClientsBase = async (
   options: GetDashboardClientsOptions = {}
 ) => {
+  await validateSession();
   const { page = 1, pageSize = 6, search, status } = options;
 
   const where: any = {};

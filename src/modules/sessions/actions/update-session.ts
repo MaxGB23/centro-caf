@@ -11,17 +11,17 @@ import { validateEditorOrAdmin } from "@/core/auth/guards";
 import { SessionRecord } from "@/core/db/generated/prisma/client";
 import { ActionResult } from "@/types";
 
-const updateSessionSchema = z.object({
-  sessionId: z.string().uuid(),
-  sessionDate: z.coerce.date(),
-  status: z.nativeEnum(SessionStatus),
-  clientId: z.string().uuid(),
-});
+import { updateSessionFormSchema } from "../schemas";
+import { parseCDMXToUTC } from "@/shared/utils/date-helpers";
 
-export async function updateSession(data: z.infer<typeof updateSessionSchema>): Promise<ActionResult<SessionRecord>> {
+const updateSessionActionSchema = updateSessionFormSchema.extend({
+  sessionId: z.string().uuid(),
+})
+
+export async function updateSession(data: z.infer<typeof updateSessionActionSchema>): Promise<ActionResult<SessionRecord>> {
   await validateEditorOrAdmin();
 
-  const result = updateSessionSchema.safeParse(data);
+  const result = updateSessionActionSchema.safeParse(data);
 
   if (!result.success) {
     return {
@@ -32,12 +32,12 @@ export async function updateSession(data: z.infer<typeof updateSessionSchema>): 
   }
 
   try {
-    const { sessionId, sessionDate, status, clientId } = result.data;
+    const { sessionId, sessionDate, sessionTime, status, clientId } = result.data;
 
     const session = await prisma.sessionRecord.update({
       where: { id: sessionId },
       data: {
-        sessionDate,
+        sessionDate: parseCDMXToUTC(sessionDate, sessionTime), // ✅ Safe helper usage
         status,
       },
     });

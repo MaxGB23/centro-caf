@@ -1,14 +1,14 @@
 import { auth } from "@/core/auth/auth";
 import { secureHash } from "@/core/auth/crypto-utils";
 import prisma from "@/core/db/prisma";
-import type { CreateUserInput, UpdateUserInput } from "../schemas";
+import type { CreateUserFormValues, UpdateUserFormValues } from "../schemas";
 
 export const UserManagementService = {
   /**
    * Creates a user and ensures the consistency of their role.
    * Implements a fallback transaction: if role assignment fails, deletes the user.
    */
-  async createUserAsAdmin(data: CreateUserInput) {
+  async createUserAsAdmin(data: CreateUserFormValues) {
     let newUserId: string | null = null;
 
     try {
@@ -43,7 +43,7 @@ export const UserManagementService = {
     }
   },
 
-  async updateUserAsAdmin(id: string, data: UpdateUserInput) {
+  async updateUserAsAdmin(id: string, data: UpdateUserFormValues) {
     const { password, confirmPassword, ...rest } = data;
 
     await prisma.user.update({

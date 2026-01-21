@@ -1,3 +1,5 @@
+import { TIMEZONE_CDMX } from "./date-helpers"
+
 export const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(amount)
 }
@@ -11,7 +13,7 @@ export const formatDate = (date: Date | string | null) => {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
-    timeZone: 'America/Mexico_City'
+    timeZone: TIMEZONE_CDMX
   })
 }
 
@@ -23,7 +25,7 @@ export const formatTime = (date: Date | string | null) => {
   return new Date(date).toLocaleTimeString('es-MX', {
     hour: '2-digit',
     minute: '2-digit',
-    timeZone: 'America/Mexico_City'
+    timeZone: TIMEZONE_CDMX
   })
 }
 
@@ -37,7 +39,7 @@ export const formatSessionDate = (date: Date | string | null) => {
     weekday: 'long',
     day: 'numeric',
     month: 'short',
-    timeZone: 'America/Mexico_City'
+    timeZone: TIMEZONE_CDMX
   })
 }
 
@@ -50,7 +52,7 @@ export const formatSessionTime = (date: Date | string | null) => {
   return new Date(date).toLocaleTimeString('es-MX', {
     hour: '2-digit',
     minute: '2-digit',
-    timeZone: 'America/Mexico_City'
+    timeZone: TIMEZONE_CDMX
   })
 }
 
@@ -64,7 +66,7 @@ export const formatSessionTime12h = (date: Date | string | null) => {
     hour: '2-digit',
     minute: '2-digit',
     hour12: true,
-    timeZone: 'America/Mexico_City'
+    timeZone: TIMEZONE_CDMX
   })
 }
 export const formatSessionDateFull = (date: Date | string | null) => {
@@ -74,35 +76,23 @@ export const formatSessionDateFull = (date: Date | string | null) => {
 
   const weekday = d.toLocaleDateString('es-MX', {
     weekday: 'long',
-    timeZone: 'America/Mexico_City',
+    timeZone: TIMEZONE_CDMX,
   })
 
   const day = d.toLocaleDateString('es-MX', {
     day: 'numeric',
-    timeZone: 'America/Mexico_City',
+    timeZone: TIMEZONE_CDMX,
   })
 
   const month = d.toLocaleDateString('es-MX', {
     month: 'long',
-    timeZone: 'America/Mexico_City',
+    timeZone: TIMEZONE_CDMX,
   })
 
   return `${weekday} ${day} ${month}`
 }
 
-/**
- * Formats a session time for HTML input (HH:mm) in CDMX timezone.
- */
-export const formatSessionTimeInput = (date: Date | string | null) => {
-  if (!date) return "00:00"
-  // Note: we use hour12: false and slice(0, 5) to get HH:mm
-  return new Date(date).toLocaleTimeString('es-MX', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-    timeZone: 'America/Mexico_City'
-  }).slice(0, 5)
-}
+
 
 // Display helper for dates that should be treated as absolute Dates (UTC Midnight)
 // Used for Packages and Payments where precision is strictly YYYY-MM-DD
@@ -127,9 +117,9 @@ export const formatPackageDate = formatUTCDate
  * Useful for titles like "Ganancias de [Mes]"
  */
 export const formatCurrentMonth = () => {
-  return new Date().toLocaleDateString('es-MX', { 
+  return new Date().toLocaleDateString('es-MX', {
     month: 'long',
-    timeZone: 'America/Mexico_City'
+    timeZone: TIMEZONE_CDMX
   })
 }
 
@@ -168,17 +158,17 @@ export const formatChartMonth = (dateString: string) => {
 export const formatChartWeek = (dateString: string) => {
   const [y, m, d] = dateString.split('-').map(Number)
   if (!y || !m || !d) return dateString
-  
+
   // Start date (Mon). Use noon to avoid timezone shift issues.
   const start = new Date(y, m - 1, d, 12, 0, 0)
-  
+
   // End date (Sun) = Start + 6 days
   const end = new Date(start)
   end.setDate(end.getDate() + 6)
 
   const startMonth = start.toLocaleDateString('es-MX', { month: 'short' })
   const endMonth = end.toLocaleDateString('es-MX', { month: 'short' })
-  
+
   // Remove trailing dots if any (some browsers might add 'ene.') and capitalize
   const cleanMonth = (mon: string) => {
     const c = mon.replace('.', '')
@@ -206,7 +196,7 @@ export const formatChartWeek = (dateString: string) => {
 export const formatChartQuincena = (dateString: string) => {
   const [y, m, d] = dateString.split('-').map(Number)
   if (!y || !m || !d) return dateString
-  
+
   const date = new Date(y, m - 1, d, 12, 0, 0)
   const monthName = date.toLocaleDateString('es-MX', { month: 'short' }).replace('.', '')
   const month = monthName.charAt(0).toUpperCase() + monthName.slice(1)

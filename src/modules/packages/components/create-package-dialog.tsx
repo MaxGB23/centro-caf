@@ -27,7 +27,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 import { createPackage } from "@/modules/packages/actions/create-package"
 import { packageCosts } from "@/shared/constants/packages"
-import { getLocalDateInputValue } from "@/shared/utils/date-helpers"
+import { getBrowserLocalInputValue } from "@/shared/utils/date-helpers"
 import { createPackageFormSchema, CreatePackageFormValues } from "../schemas"
 
 interface CreatePackageDialogProps {
@@ -39,29 +39,28 @@ interface CreatePackageDialogProps {
 export function CreatePackageDialog({ clientId, open, onOpenChange }: CreatePackageDialogProps) {
   const [isPending, startTransition] = useTransition()
 
-  const packageForm = useForm<CreatePackageFormValues>({
+  const form = useForm<CreatePackageFormValues>({
     resolver: zodResolver(createPackageFormSchema),
     defaultValues: {
-      clientId: clientId,
       packageType: "S1",
       totalPrice: packageCosts["S1"],
-      startDate: getLocalDateInputValue(),
+      startDate: getBrowserLocalInputValue(),
     },
   })
 
   // Watch package type to update price
-  const watchedPackageType = packageForm.watch("packageType")
+  const watchedPackageType = form.watch("packageType")
   useEffect(() => {
     if (watchedPackageType && packageCosts[watchedPackageType]) {
-      packageForm.setValue("totalPrice", packageCosts[watchedPackageType])
+      form.setValue("totalPrice", packageCosts[watchedPackageType])
     }
-  }, [watchedPackageType, packageForm])
+  }, [watchedPackageType, form])
 
   function onSubmitPackage(data: CreatePackageFormValues) {
     startTransition(async () => {
       await new Promise((resolve) => setTimeout(resolve, 2000))
 
-      const { clientId, packageType, totalPrice, startDate } = data
+      const { packageType, totalPrice, startDate } = data
       const formattedData = {
         clientId,
         packageType,
@@ -77,11 +76,10 @@ export function CreatePackageDialog({ clientId, open, onOpenChange }: CreatePack
       }
 
       toast.success("Paquete creado correctamente")
-      packageForm.reset({
-        clientId: clientId,
+      form.reset({
         packageType: "S1",
         totalPrice: packageCosts["S1"],
-        startDate: getLocalDateInputValue(),
+        startDate: getBrowserLocalInputValue(),
       })
       onOpenChange(false)
     })
@@ -90,7 +88,7 @@ export function CreatePackageDialog({ clientId, open, onOpenChange }: CreatePack
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent scrollable>
-        <form onSubmit={packageForm.handleSubmit(onSubmitPackage)} className="flex flex-col h-full overflow-hidden">
+        <form onSubmit={form.handleSubmit(onSubmitPackage)} className="flex flex-col h-full overflow-hidden">
           <DialogHeader className="p-6 pb-2">
             <DialogTitle>Agregar nuevo paquete</DialogTitle>
             <DialogDescription>Crea un nuevo paquete de sesiones para el cliente</DialogDescription>
@@ -98,7 +96,7 @@ export function CreatePackageDialog({ clientId, open, onOpenChange }: CreatePack
           <fieldset disabled={isPending} className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
             <FieldGroup>
               <Controller
-                control={packageForm.control}
+                control={form.control}
                 name="packageType"
                 render={({ field }) => (
                   <div className="grid gap-4">
@@ -121,7 +119,7 @@ export function CreatePackageDialog({ clientId, open, onOpenChange }: CreatePack
 
               <div className="grid gap-6">
                 <Controller
-                  control={packageForm.control}
+                  control={form.control}
                   name="totalPrice"
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
@@ -139,7 +137,7 @@ export function CreatePackageDialog({ clientId, open, onOpenChange }: CreatePack
                 />
 
                 <Controller
-                  control={packageForm.control}
+                  control={form.control}
                   name="startDate"
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>

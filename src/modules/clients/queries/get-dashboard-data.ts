@@ -8,6 +8,8 @@ import {
 } from "@/shared/utils/package-utils";
 import { getCDMXDailyRange, getCDMXMonthRange } from "@/shared/utils/date-helpers";
 
+import { validateSession } from "@/core/auth/guards";
+
 /**
  * Fetch all clients with their packages for the dashboard.
  * This query includes nested relations for backward compatibility.
@@ -16,6 +18,8 @@ import { getCDMXDailyRange, getCDMXMonthRange } from "@/shared/utils/date-helper
  * consider using getClientsBase() + separate queries for active packages.
  */
 export async function getDashboardClients() {
+  await validateSession();
+
   const clients = await prisma.client.findMany({
     include: {
       packages: {
@@ -33,14 +37,14 @@ export async function getDashboardClients() {
     // Select active package using shared utility
     const activePackage = selectActivePackage(client.packages);
 
-    const sessionsUsed = activePackage
-      ? calculateSessionsCompleted(activePackage.sessions)
-      : 0;
+    // const sessionsUsed = activePackage
+    //   ? calculateSessionsCompleted(activePackage.sessions)
+    //   : 0;
 
-    const totalSessions = activePackage
-      ? getPackageSessionsTotal(activePackage.packageType)
-      : 0;
-    
+    // const totalSessions = activePackage
+    //   ? getPackageSessionsTotal(activePackage.packageType)
+    //   : 0;
+
     const paid = activePackage
       ? calculateTotalPaid(activePackage.payments)
       : 0;
@@ -53,7 +57,7 @@ export async function getDashboardClients() {
 
     // Calculate UI status based on business logic
     let estatusPaqueteUI: "Activo" | "Terminado" | null = null;
-    
+
     if (activePackage) {
       if (activePackage.status === "Terminado") {
         estatusPaqueteUI = "Terminado";
@@ -83,10 +87,12 @@ export async function getDashboardClients() {
 
 
 export const getDashboardStats = async () => {
+  await validateSession();
+
   const { start: todayStart, end: todayEnd } = getCDMXDailyRange();
   // Ensure "Start of Month" follows CDMX logic
   const { start: startOfMonth, end: endOfMonth } = getCDMXMonthRange();
-  
+
   const [monthlyEarnings, todaySessions, activeClientsCount, totalClientsCount] = await Promise.all([
     prisma.payment.aggregate({
       where: {

@@ -60,43 +60,47 @@ export function UsersSearchFilter({ table }: UsersSearchFilterProps) {
     })
   }
 
-  const hasFilters = (search && search.trim() !== "") || (role && role !== "all")
+  // const hasFilters = (search && search.trim() !== "") || (role && role !== "all")
+  const hasFilters = (role && role !== "all")
 
   return (
     <div className="flex flex-1 items-center space-x-2">
       <div className="relative max-w-sm flex-1">
         <IconSearch className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
         <Input
+          type="search"
           placeholder="Buscar usuarios"
           value={localSearch}
           onChange={(event) => setLocalSearch(event.target.value)}
           className="pl-9"
         />
       </div>
-      <div className="flex items-center space-x-2">
-        <Select value={role || "all"} onValueChange={handleRoleChange}>
-          <SelectTrigger className="lg:w-[130px]">
-            <IconFilter className="mr-2 h-4 w-4" />
-            <SelectValue placeholder="Rol" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todos</SelectItem>
-            <SelectItem value="Admin">Admin</SelectItem>
-            <SelectItem value="Editor">Editor</SelectItem>
-            <SelectItem value="Viewer">Viewer</SelectItem>
-          </SelectContent>
-        </Select>
-        {hasFilters && (
-          <Button
-            variant="outline"
-            onClick={clearFilters}
-            className="h-8 px-2 lg:px-3"
-          >
-            <IconX className="h-4 w-4" />
-            <span className="hidden lg:inline ml-2">Limpiar</span>
-          </Button>
-        )}
-      </div>
+      {table.getColumn("role") && (
+        <div className="flex items-center space-x-2">
+          <Select value={role || "all"} onValueChange={handleRoleChange}>
+            <SelectTrigger className="lg:w-[130px]">
+              <IconFilter className="mr-2 h-4 w-4" />
+              <SelectValue placeholder="Rol" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos</SelectItem>
+              <SelectItem value="Admin">Admin</SelectItem>
+              <SelectItem value="Editor">Editor</SelectItem>
+              <SelectItem value="Viewer">Viewer</SelectItem>
+            </SelectContent>
+          </Select>
+          {hasFilters && (
+            <Button
+              variant="outline"
+              onClick={clearFilters}
+              className="h-8 px-2 lg:px-3"
+            >
+              <IconX className="h-4 w-4" />
+              <span className="hidden lg:inline ml-2">Limpiar filtros</span>
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   )
 }

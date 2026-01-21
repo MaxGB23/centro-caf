@@ -11,17 +11,13 @@ import { validateEditorOrAdmin } from "@/core/auth/guards";
 import { SessionRecord } from "@/core/db/generated/prisma/client";
 import { ActionResult } from "@/types";
 
-const createSessionSchema = z.object({
-  packageId: z.string().uuid(),
-  sessionDate: z.coerce.date(),
-  status: z.nativeEnum(SessionStatus),
-  notes: z.string().optional(),
-});
+import { createSessionFormSchema } from "../schemas";
+import { parseCDMXToUTC } from "@/shared/utils/date-helpers";
 
-export async function createSession(data: z.infer<typeof createSessionSchema>): Promise<ActionResult<SessionRecord>> {
+export async function createSession(data: z.infer<typeof createSessionFormSchema>): Promise<ActionResult<SessionRecord>> {
   await validateEditorOrAdmin();
 
-  const result = createSessionSchema.safeParse(data);
+  const result = createSessionFormSchema.safeParse(data);
 
   if (!result.success) {
     return {
@@ -32,7 +28,7 @@ export async function createSession(data: z.infer<typeof createSessionSchema>): 
   }
 
   try {
-    const { packageId, sessionDate, status } = result.data;
+    const { packageId, sessionDate, sessionTime, status } = result.data; // Now strings
 
     // Obtener el paquete para verificar el tipo y las sesiones existentes
     const clientPackage = await prisma.clientPackage.findUnique({
@@ -75,7 +71,7 @@ export async function createSession(data: z.infer<typeof createSessionSchema>): 
       data: {
         clientPackageId: packageId,
         sessionNumber: currentSessionsCount + 1,
-        sessionDate,
+        sessionDate: parseCDMXToUTC(sessionDate, sessionTime), // ✅ Safe helper usage
         status,
       },
     });

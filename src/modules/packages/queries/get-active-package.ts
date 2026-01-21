@@ -1,3 +1,4 @@
+import { validateSession } from "@/core/auth/guards";
 import prisma from "@/core/db/prisma";
 
 /**
@@ -5,6 +6,7 @@ import prisma from "@/core/db/prisma";
  * Returns the package with status "Activo", or the most recent package if none are active.
  */
 export async function getActivePackage(clientId: string) {
+  await validateSession();
   // First try to find an active package
   const activePackage = await prisma.clientPackage.findFirst({
     where: {

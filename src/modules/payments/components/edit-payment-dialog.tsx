@@ -15,7 +15,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/core/ui/textarea"
 
 import { updatePayment } from "@/modules/payments/actions/update-payment"
-import { formatToUTCInputDate, getLocalDateInputValue, parseDateOnly } from "@/shared/utils/date-helpers"
+import { formatToUTCInputDate, getBrowserLocalInputValue } from "@/shared/utils/date-helpers"
+import { updatePaymentFormSchema, UpdatePaymentFormValues } from "../schemas"
 
 interface EditPaymentDialogProps {
   payment: {
@@ -30,23 +31,14 @@ interface EditPaymentDialogProps {
   onOpenChange: (open: boolean) => void
 }
 
-const updatePaymentSchema = z.object({
-  amount: z.coerce.number().min(1, "El monto es requerido"),
-  paymentDate: z.string().refine((date) => !isNaN(Date.parse(date)), { message: "Fecha inválida" }),
-  method: z.enum(["Efectivo", "Otro"]),
-  notes: z.string().optional(),
-})
-
-type PaymentFormValues = z.input<typeof updatePaymentSchema>
-
 export function EditPaymentDialog({ payment, clientId, open, onOpenChange }: EditPaymentDialogProps) {
   const [isPending, startTransition] = useTransition()
 
-  const editPaymentForm = useForm<PaymentFormValues>({
-    resolver: zodResolver(updatePaymentSchema),
+  const form = useForm<UpdatePaymentFormValues>({
+    resolver: zodResolver(updatePaymentFormSchema),
     defaultValues: {
       amount: 0,
-      paymentDate: getLocalDateInputValue(),
+      paymentDate: getBrowserLocalInputValue(),
       method: "Efectivo",
       notes: "",
     },
@@ -54,16 +46,16 @@ export function EditPaymentDialog({ payment, clientId, open, onOpenChange }: Edi
 
   useEffect(() => {
     if (payment && open) {
-      editPaymentForm.reset({
+      form.reset({
         amount: payment.amount,
         paymentDate: formatToUTCInputDate(payment.date),
         method: payment.method as "Efectivo" | "Otro",
         notes: payment.notes || "",
       })
     }
-  }, [payment, open, editPaymentForm])
+  }, [payment, open, form])
 
-  function onSubmitEditPayment(data: PaymentFormValues) {
+  function onSubmitEditPayment(data: UpdatePaymentFormValues) {
     if (!payment) {
       toast.error("Error interno: Pago no encontrado. Vuelve a intentarlo")
       return
@@ -75,8 +67,8 @@ export function EditPaymentDialog({ payment, clientId, open, onOpenChange }: Edi
       const result = await updatePayment({
         paymentId: payment.id,
         amount: Number(amount),
-        paymentDate: parseDateOnly(paymentDate),
-        method: method as "Efectivo" | "Otro",
+        paymentDate, // Send as string
+        method: method,
         notes,
         clientId: clientId,
       })
@@ -94,7 +86,7 @@ export function EditPaymentDialog({ payment, clientId, open, onOpenChange }: Edi
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent scrollable>
-        <form onSubmit={editPaymentForm.handleSubmit(onSubmitEditPayment)} className="flex flex-col h-full overflow-hidden">
+        <form onSubmit={form.handleSubmit(onSubmitEditPayment)} className="flex flex-col h-full overflow-hidden">
           <DialogHeader className="p-6 pb-2">
             <DialogTitle>Editar pago</DialogTitle>
             <DialogDescription>Modificar los detalles del pago</DialogDescription>
@@ -102,7 +94,7 @@ export function EditPaymentDialog({ payment, clientId, open, onOpenChange }: Edi
           <fieldset disabled={isPending} className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
             <FieldGroup>
               <Controller
-                control={editPaymentForm.control}
+                control={form.control}
                 name="amount"
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
@@ -113,7 +105,7 @@ export function EditPaymentDialog({ payment, clientId, open, onOpenChange }: Edi
                 )}
               />
               <Controller
-                control={editPaymentForm.control}
+                control={form.control}
                 name="paymentDate"
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
@@ -124,7 +116,7 @@ export function EditPaymentDialog({ payment, clientId, open, onOpenChange }: Edi
                 )}
               />
               <Controller
-                control={editPaymentForm.control}
+                control={form.control}
                 name="method"
                 render={({ field }) => (
                   <div className="grid gap-2">
@@ -142,7 +134,7 @@ export function EditPaymentDialog({ payment, clientId, open, onOpenChange }: Edi
                 )}
               />
               <Controller
-                control={editPaymentForm.control}
+                control={form.control}
                 name="notes"
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>

@@ -4,7 +4,7 @@ import { passwordSchema } from "@/core/validation";
 export const roleEnum = z.enum(["Admin", "Editor", "Viewer"]);
 export const positionEnum = z.enum(["Fisioterapeuta", "Secretaria", "Secretario", "Otro"]);
 
-export const createUserSchema = z.object({
+export const createUserFormSchema = z.object({
   name: z.string().min(1, "El nombre es obligatorio"),
   email: z.email("Email inválido"),
   password: passwordSchema,
@@ -16,7 +16,7 @@ export const createUserSchema = z.object({
   path: ["confirmPassword"],
 });
 
-export const updateUserSchema = z.object({
+export const updateUserFormSchema = z.object({
   id: z.string(),
   name: z.string().min(1, "El nombre es obligatorio").optional(),
   email: z.email("Email inválido").optional(),
@@ -34,8 +34,8 @@ export const updateUserSchema = z.object({
   path: ["confirmPassword"],
 });
 
-export type CreateUserInput = z.infer<typeof createUserSchema>;
-export type UpdateUserInput = z.infer<typeof updateUserSchema>;
+export type CreateUserFormValues = z.input<typeof createUserFormSchema>;
+export type UpdateUserFormValues = z.input<typeof updateUserFormSchema>;
 
 // Define shape of User data used in functionality
 export type UserData = {

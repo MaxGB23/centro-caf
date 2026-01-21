@@ -1,3 +1,4 @@
+import { validateSession } from "@/core/auth/guards";
 import prisma from "@/core/db/prisma";
 import {
   getPackageSessionsTotal,
@@ -11,6 +12,7 @@ import {
  * For new code, prefer using getClientPackagesBase + separate summary queries.
  */
 export const getClientPackages = async (clientId: string) => {
+  await validateSession();
   const packages = await prisma.clientPackage.findMany({
     where: { clientId },
     include: {

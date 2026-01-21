@@ -209,6 +209,7 @@ export function PackagesList({ clientId, packages }: PackagesListProps) {
 
       <DeletePackageDialog
         packageId={selectedPackage?.id}
+        clientId={clientId}
         open={openDeletePackage}
         onOpenChange={setOpenDeletePackage}
       />

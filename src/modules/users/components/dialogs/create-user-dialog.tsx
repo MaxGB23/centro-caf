@@ -34,7 +34,7 @@ import {
 } from "@/core/ui/select"
 
 import { createUser } from "../../actions/create-user";
-import { createUserSchema, CreateUserInput } from "../../schemas";
+import { createUserFormSchema, CreateUserFormValues } from "../../schemas";
 
 
 const roles = ["Admin", "Editor", "Viewer"];
@@ -53,8 +53,8 @@ export function CreateUserDialog({ open: controlledOpen, onOpenChange: setContro
 
   const [isPending, startTransition] = useTransition();
 
-  const form = useForm<CreateUserInput>({
-    resolver: zodResolver(createUserSchema),
+  const form = useForm<CreateUserFormValues>({
+    resolver: zodResolver(createUserFormSchema),
     defaultValues: {
       name: "",
       email: "",
@@ -65,7 +65,7 @@ export function CreateUserDialog({ open: controlledOpen, onOpenChange: setContro
     },
   });
 
-  function onSubmit(values: CreateUserInput) {
+  function onSubmit(values: CreateUserFormValues) {
     startTransition(async () => {
       try {
         await createUser(values);

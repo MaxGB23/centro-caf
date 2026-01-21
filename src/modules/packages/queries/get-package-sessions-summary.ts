@@ -1,3 +1,4 @@
+import { validateSession } from "@/core/auth/guards";
 import prisma from "@/core/db/prisma";
 import { calculateSessionsCompleted, getPackageSessionsTotal } from "@/shared/utils/package-utils";
 
@@ -6,6 +7,7 @@ import { calculateSessionsCompleted, getPackageSessionsTotal } from "@/shared/ut
  * Returns session counts without fetching individual session records.
  */
 export async function getPackageSessionsSummary(packageId: string) {
+  await validateSession();
   const packageData = await prisma.clientPackage.findUnique({
     where: { id: packageId },
     select: {

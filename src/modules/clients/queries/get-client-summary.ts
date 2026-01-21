@@ -5,7 +5,14 @@ import { selectActivePackage, calculatePackageDebt } from "@/shared/utils/packag
  * Fetch client summary data for the summary card.
  * Returns total debt across all packages and active package summary.
  */
+import { validateSession } from "@/core/auth/guards";
+
+/**
+ * Fetch client summary data for the summary card.
+ * Returns total debt across all packages and active package summary.
+ */
 export async function getClientSummary(clientId: string) {
+  await validateSession();
   const packages = await prisma.clientPackage.findMany({
     where: { clientId },
     include: {

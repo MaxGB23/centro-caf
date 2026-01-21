@@ -1,9 +1,40 @@
 /**
- * Returns the current date in YYYY-MM-DD format based on LOCAL time.
- * Use this for <input type="date"> default values.
+ * Constants for Centralized Timezone Management
+ * NOTE: Acámbaro, Guanajuato follows 'America/Mexico_City'.
+ * As of recent laws, DST is abolished, so UTC-6 is the permanent standard.
+ * We hardcode this offset for server-side stability where creating dynamic TZs might be inconsistent.
+ */
+// Fixed offset for CDMX post-2022 (no DST).
+// Do NOT reuse for other regions or historical dates.
+export const TIMEZONE_CDMX = 'America/Mexico_City'
+export const CDMX_OFFSET = '-06:00'
+
+/**
+ * INTERNAL HELPER: Extracts Year, Month (1-12), Day from a date in CDMX timezone.
+ * Uses Intl to correctly shift the date before extracting parts.
+ */
+const getCDMXParts = (date: Date = new Date()) => {
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: TIMEZONE_CDMX,
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric'
+  })
+
+  const parts = formatter.format(date).split('/')
+  return {
+    month: parseInt(parts[0]), // 1-12
+    day: parseInt(parts[1]),
+    year: parseInt(parts[2])
+  }
+}
+
+/**
+ * Returns the current date in YYYY-MM-DD format based on BROWSER LOCAL time.
+ * Use this for <input type="date"> default values in the UI.
  * Avoids new Date().toISOString() which creates timezone issues (off-by-one).
  */
-export const getLocalDateInputValue = () => {
+export const getBrowserLocalInputValue = () => {
   const now = new Date()
   const year = now.getFullYear()
   const month = String(now.getMonth() + 1).padStart(2, '0')
@@ -23,11 +54,11 @@ export const parseDateOnly = (dateString: string) => {
 }
 
 /**
- * Parses a YYYY-MM-DD string as a LOCAL midnight Date.
- * Use for "Events" (Sessions) where we want the date to represent 
- * the local day start, preserving the user's timezone offset when saved.
+ * Parses a YYYY-MM-DD string as a BROWSER LOCAL midnight Date.
+ * Use this ONLY in Client Components when you explicitly want the local user's start of day.
+ * WARNING: Result depends on the user's system clock/timezone.
  */
-export const parseLocalDay = (dateString: string) => {
+export const parseBrowserLocalMidnight = (dateString: string) => {
   const [y, m, d] = dateString.split('-').map(Number)
   return new Date(y, m - 1, d)
 }
@@ -60,28 +91,14 @@ export const formatToUTCInputDate = (date: Date | string) => {
 /**
  * Returns the start and end Date objects for "Today" in CDMX (UTC-6).
  * Used for server-side filtering of "Today's" events.
- * Acámbaro, Guanajuato is permanently UTC-6.
  */
 export const getCDMXDailyRange = () => {
-  const now = new Date()
-  // Get CDMX date parts
-  const formatter = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Mexico_City',
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric'
-  })
-
-  const parts = formatter.format(now).split('/')
-  const month = parseInt(parts[0])
-  const day = parseInt(parts[1])
-  const year = parseInt(parts[2])
-
+  const { year, month, day } = getCDMXParts()
   const isoDate = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 
-  // Construct range using fixed offset -06:00
-  const start = new Date(`${isoDate}T00:00:00-06:00`)
-  const end = new Date(`${isoDate}T23:59:59.999-06:00`)
+  // Construct range using fixed offset
+  const start = new Date(`${isoDate}T00:00:00${CDMX_OFFSET}`)
+  const end = new Date(`${isoDate}T23:59:59.999${CDMX_OFFSET}`)
 
   return { start, end }
 }
@@ -98,18 +115,7 @@ export const getCDMXDailyRange = () => {
  * Range: Jan 1st 00:00 UTC -> Jan 31st 23:59:59 UTC
  */
 export const getCDMXMonthRange = () => {
-  const now = new Date()
-  const formatter = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Mexico_City',
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric'
-  })
-
-  // Get current CDMX parts
-  const parts = formatter.format(now).split('/')
-  const month = parseInt(parts[0]) // 1-12
-  const year = parseInt(parts[2])
+  const { year, month } = getCDMXParts()
 
   // Construct UTC range for the entire month
   // Note: Month in Date constructor is 0-indexed
@@ -125,25 +131,14 @@ export const getCDMXMonthRange = () => {
  * Example: If CDMX is in January, returns start of November -> end of January.
  */
 export const getCDMXLast3MonthsRange = () => {
-  const now = new Date()
-  const formatter = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Mexico_City',
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric'
-  })
-
-  const parts = formatter.format(now).split('/')
-  const currentMonth = parseInt(parts[0]) // 1-12
-  const currentYear = parseInt(parts[2])
+  const { year, month } = getCDMXParts()
 
   // Go back 2 months from current (total 3)
   // Logic: If current is Jan (1), 2 months back is Nov (11) of prev year.
-  // Date.UTC handles negative months automatically
-  // (month - 1) - 2 => month - 3
+  // Date.UTC handles negative months automatically: (month - 1) - 2 => month - 3
 
-  const start = new Date(Date.UTC(currentYear, currentMonth - 3, 1, 0, 0, 0))
-  const end = new Date(Date.UTC(currentYear, currentMonth, 0, 23, 59, 59, 999))
+  const start = new Date(Date.UTC(year, month - 3, 1, 0, 0, 0))
+  const end = new Date(Date.UTC(year, month, 0, 23, 59, 59, 999))
 
   return { start, end }
 }
@@ -178,9 +173,46 @@ export const getUTCEndOfDayFromLocalStart = (localStartDate: Date) => {
  * Use for simple daily logic (like quotes) that should sync with local users.
  */
 export const getCDMXCurrentDay = () => {
-  const formatter = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Mexico_City',
-    day: 'numeric'
-  })
-  return parseInt(formatter.format(new Date()))
+  const { day } = getCDMXParts()
+  return day
+}
+
+/**
+ * Combines a YYYY-MM-DD string and HH:mm string (CDMX Time) into a UTC Date object.
+ * Logic: "2024-01-20" + "10:00" (CDMX) -> 2024-01-20T16:00:00Z (UTC)
+ */
+export const parseCDMXToUTC = (dateStr: string, timeStr: string) => {
+  // We use this strict offset instead of dynamic lookup for simplicity and stability in this region.
+  return new Date(`${dateStr}T${timeStr}:00${CDMX_OFFSET}`)
+}
+
+/**
+ * Formats a Date object for HTML time input (HH:mm) in CDMX timezone.
+ * Previously known as formatSessionTimeInput in format.ts
+ */
+export const formatToLocalInputTime = (date: Date | string | null) => {
+  if (!date) return "00:00"
+  // Note: we use hour12: false and slice(0, 5) to get HH:mm
+  return new Date(date).toLocaleTimeString('es-MX', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: TIMEZONE_CDMX
+  }).slice(0, 5)
+}
+
+/**
+ * Checks if a session date is in the past compared to specific reference or Now (CDMX aware).
+ * Logic based on ABSOLUTE TIMESTAMPS.
+ * If 22:00 UTC > 21:59 UTC, it is overdue, regardless of where the server is.
+ */
+export const isSessionOverdue = (sessionDate: Date) => {
+  return sessionDate.getTime() < Date.now()
+}
+
+/**
+ * General helper to check if a date is in the past (Absolute comparison).
+ */
+export const isPastDate = (date: Date) => {
+  return date.getTime() < Date.now()
 }

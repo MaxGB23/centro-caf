@@ -14,7 +14,7 @@ import { PasswordInput } from "@/core/ui/password-input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, } from "@/core/ui/select"
 
 import { updateUser } from "../../actions/update-user";
-import { updateUserSchema, UpdateUserInput, UserData } from "../../schemas";
+import { updateUserFormSchema, UpdateUserFormValues, UserData } from "../../schemas";
 import { getErrorMessage } from "@/core/errors/error-mapping";
 
 const roles = ["Admin", "Editor", "Viewer"];
@@ -29,8 +29,8 @@ interface EditUserDialogProps {
 export function EditUserDialog({ user, open, onOpenChange: setOpen }: EditUserDialogProps) {
   const [isPending, startTransition] = useTransition();
 
-  const editUserForm = useForm<UpdateUserInput>({
-    resolver: zodResolver(updateUserSchema),
+  const form = useForm<UpdateUserFormValues>({
+    resolver: zodResolver(updateUserFormSchema),
     defaultValues: {
       id: user.id,
       name: user.name,
@@ -42,7 +42,7 @@ export function EditUserDialog({ user, open, onOpenChange: setOpen }: EditUserDi
     },
   });
 
-  function onSubmit(values: UpdateUserInput) {
+  function onSubmit(values: UpdateUserFormValues) {
     startTransition(async () => {
       try {
 
@@ -67,7 +67,7 @@ export function EditUserDialog({ user, open, onOpenChange: setOpen }: EditUserDi
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent scrollable >
-        <form onSubmit={editUserForm.handleSubmit(onSubmit)} className="flex flex-col h-full overflow-hidden">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full overflow-hidden">
           <DialogHeader className="p-6 pb-2">
             <DialogTitle>Editar Usuario</DialogTitle>
             <DialogDescription>
@@ -79,7 +79,7 @@ export function EditUserDialog({ user, open, onOpenChange: setOpen }: EditUserDi
             <FieldGroup>
               <Controller
                 name="name"
-                control={editUserForm.control}
+                control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel className="gap-0.5" htmlFor="name">Nombre<span className="text-red-500">*</span></FieldLabel>
@@ -91,7 +91,7 @@ export function EditUserDialog({ user, open, onOpenChange: setOpen }: EditUserDi
 
               <Controller
                 name="email"
-                control={editUserForm.control}
+                control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel className="gap-0.5" htmlFor="email">Email<span className="text-red-500">*</span></FieldLabel>
@@ -104,7 +104,7 @@ export function EditUserDialog({ user, open, onOpenChange: setOpen }: EditUserDi
               <div className="grid grid-cols-2 gap-4">
                 <Controller
                   name="role"
-                  control={editUserForm.control}
+                  control={form.control}
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
                       <FieldLabel className="gap-0.5" htmlFor="role">Rol<span className="text-red-500">*</span></FieldLabel>
@@ -123,7 +123,7 @@ export function EditUserDialog({ user, open, onOpenChange: setOpen }: EditUserDi
 
                 <Controller
                   name="position"
-                  control={editUserForm.control}
+                  control={form.control}
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
                       <FieldLabel className="gap-0.5" htmlFor="position">Puesto<span className="text-red-500">*</span></FieldLabel>
@@ -143,7 +143,7 @@ export function EditUserDialog({ user, open, onOpenChange: setOpen }: EditUserDi
 
               <Controller
                 name="password"
-                control={editUserForm.control}
+                control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel className="gap-0.5" htmlFor="password">
@@ -164,7 +164,7 @@ export function EditUserDialog({ user, open, onOpenChange: setOpen }: EditUserDi
 
               <Controller
                 name="confirmPassword"
-                control={editUserForm.control}
+                control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel className="gap-0.5" htmlFor="confirmPassword">

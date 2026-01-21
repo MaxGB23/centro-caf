@@ -16,7 +16,7 @@ export const clientSchema = z.object({
 
 export type Client = z.infer<typeof clientSchema>
 
-export const clientFormSchema = z.object({
+export const createClientFormSchema = z.object({
   name: z.string().min(1, "El nombre es requerido"),
   age: z.coerce.number().min(1, "La edad es requerida"),
   pathology: z.string().min(1, "La patología es requerida"),
@@ -25,9 +25,9 @@ export const clientFormSchema = z.object({
   notes: z.string().optional(),
 })
 
-export type ClientFormValues = z.input<typeof clientFormSchema>
+export type CreateClientFormValues = z.input<typeof createClientFormSchema>
 
-export const updateClientFormSchema = clientFormSchema.extend({
+export const updateClientFormSchema = createClientFormSchema.extend({
   status: z.enum(["Activo", "Inactivo"]),
 })
 

@@ -45,7 +45,7 @@ export async function updateClient(data: z.infer<typeof updateClientActionSchema
       },
     });
 
-    revalidatePath(`/dashboard/cliente/${id}`);
+    revalidatePath(`/dashboard/cliente/${id}`, "page");
 
     return { success: true, data: client };
   } catch (error) {

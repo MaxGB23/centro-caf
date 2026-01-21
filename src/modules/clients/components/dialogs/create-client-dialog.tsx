@@ -13,7 +13,7 @@ import { Input } from "@/core/ui/input"
 import { Textarea } from "@/core/ui/textarea"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/core/ui/field"
 import { createClient } from "@/modules/clients/actions/create-client"
-import { clientFormSchema, ClientFormValues } from "../../schemas"
+import { createClientFormSchema, CreateClientFormValues } from "../../schemas"
 
 interface CreateClientDialogProps {
   open: boolean
@@ -23,8 +23,8 @@ interface CreateClientDialogProps {
 export function CreateClientDialog({ open, onOpenChange }: CreateClientDialogProps) {
   const [isPending, startTransition] = useTransition()
 
-  const form = useForm<ClientFormValues>({
-    resolver: zodResolver(clientFormSchema),
+  const form = useForm<CreateClientFormValues>({
+    resolver: zodResolver(createClientFormSchema),
     defaultValues: {
       name: "",
       age: 0,
@@ -35,7 +35,7 @@ export function CreateClientDialog({ open, onOpenChange }: CreateClientDialogPro
     },
   })
 
-  function onSubmit(data: ClientFormValues) {
+  function onSubmit(data: CreateClientFormValues) {
     startTransition(async () => {
       const { name, age, pathology, email, phone, notes } = data
 
@@ -60,7 +60,13 @@ export function CreateClientDialog({ open, onOpenChange }: CreateClientDialogPro
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(newOpen) => {
+        if (!newOpen && isPending) return
+        onOpenChange(newOpen)
+      }}
+    >
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
           <IconPlus />
@@ -75,7 +81,7 @@ export function CreateClientDialog({ open, onOpenChange }: CreateClientDialogPro
               Ingresa los datos del nuevo cliente para registrarlo en el sistema.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
+          <fieldset disabled={isPending} className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
             <FieldGroup>
               <Controller
                 name="name"
@@ -171,9 +177,9 @@ export function CreateClientDialog({ open, onOpenChange }: CreateClientDialogPro
                 )}
               />
             </FieldGroup>
-          </div>
+          </fieldset>
           <DialogFooter className="p-6 pt-2">
-            <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>
+            <Button variant="outline" type="button" onClick={() => onOpenChange(false)} disabled={isPending}>
               Cancelar
             </Button>
             <Button type="submit" disabled={isPending}>

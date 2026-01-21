@@ -18,21 +18,26 @@ description: Apply for dates, times, calendars, payments, packages, sessions, an
   - ✅ Has time, Depends on User TZ (CDMX).
   - Store in UTC. Display in Local TZ (CDMX).
 
-## 2. Inputs (`<input type="date">`)
-- Must receive **pure local strings** (`YYYY-MM-DD`).
-- ❌ No `Date` objects, No `toISOString()`, No manual hour adjustments.
-- Use shared helpers to get correct local date.
+## 2. Official Timezone Convention
+- **Local / Browser**: The user's browser context (Nav). Use only for `<input>` defaults or client-only logic.
+- **CDMX**: The source of truth for Business Logic (Acámbaro). All schedules, ranges, and reports align to this.
+- **UTC**: The storage format (Database). All persistence happens here.
 
-## 3. Database Persistence
-- **Date-only**: Store as `Date` (UTC 00:00). Convert from local string.
+## 3. Naming Convention
+All helpers **MUST** indicate input and output timezone in their name:
+- `parse[InputZone]To[OutputZone]`
+- Examples:
+  - `parseBrowserLocalToUTC` (Client -> Server)
+  - `parseCDMXToUTC` (Business Logic -> Server)
+  - `getBrowserLocalInputValue` (Browser -> UI)
+
+## 4. Database Persistence
+- **Date-only**: Store as `Date` (UTC 00:00).
 - **DateTime**: Store always in UTC.
 
-## 4. Shared Helpers
-- **Mandatory**: All conversions must use centralized helpers (e.g., `getLocalTodayISO`, `localDateToUTCDate`).
+## 5. Shared Helpers
+- **Mandatory**: All conversions must use centralized helpers.
 - ❌ **Prohibited**: Direct manipulation in components, `new Date(string)` without TZ control, `toISOString` for inputs.
-
-## 5. Golden Rule
-> If a date changes when crossing timezones, it is **modeled incorrectly**.
 
 ## 6. Logic vs Presentation Segregation
 - **Helpers (`date-helpers.ts`)**: TECHNICAL TRUTH.

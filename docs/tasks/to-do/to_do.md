@@ -96,6 +96,7 @@ Plan para limpiar la dispersión actual de definiciones de error y unificar la l
         - [ ] ClientActions (Delete) - Pendiente migración manual
     - [ ] Sessions
     - [x] Payments (completo)
+    - [ ] **Dialog Safety:** Implementar bloqueo de cierre (`onOpenChange` shield) en diálogos durante submits (`DIALOG_SAFETY_UX.md`).
 
 ### 📏 Reglas de Ubicación de Mensajes
 

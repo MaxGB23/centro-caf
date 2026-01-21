@@ -64,7 +64,7 @@ export const columns: ColumnDef<Client>[] = [
       </div>
     ),
   }, {
-    accessorKey: "pathology",
+    accessorKey: "patología",
     header: "Patología",
     cell: ({ row }) => (
       <div className="text-sm whitespace-normal wrap-break-word">
@@ -186,7 +186,7 @@ export const columns: ColumnDef<Client>[] = [
           </div>
           <span
             suppressHydrationWarning
-            className={`text-xs ${isOverdue ? "font-medium text-destructive/80 dark:text-destructive dark:brightness-110" : "font-medium text-blue-500/90 dark:text-blue-300"}`}
+            className={`text-xs ${isOverdue ? "font-medium text-destructive/90 dark:text-destructive dark:brightness-110" : "font-medium text-blue-500/90 dark:text-blue-300"}`}
           >
             {isOverdue ? "Atrasada " : "Cita en "}
             {formatDistanceToNow(sessionDate, {

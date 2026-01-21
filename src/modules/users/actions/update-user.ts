@@ -2,11 +2,11 @@
 
 import { validateAdmin } from "@/core/auth/guards";
 import { UserManagementService } from "../services/user-management.service";
-import { UpdateUserInput } from "../schemas";
+import { UpdateUserFormValues } from "../schemas";
 import { revalidatePath } from "next/cache";
 import { PRISMA_ERROR_CODES, APP_ERROR_CODES } from "@/core/errors/error-codes";
 
-export async function updateUser(data: UpdateUserInput) {
+export async function updateUser(data: UpdateUserFormValues) {
     await validateAdmin();
 
     let result;
