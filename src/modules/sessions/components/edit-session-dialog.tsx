@@ -3,7 +3,6 @@
 import { useEffect, useTransition } from "react"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
 import { toast } from "sonner"
 
 import { Button } from "@/core/ui/button"
@@ -26,8 +25,9 @@ import { Label } from "@/core/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/core/ui/select"
 
 import { updateSession } from "@/modules/sessions/actions/update-session"
-import { formatToLocalInputDate, getLocalDateInputValue } from "@/shared/utils/date-helpers"
-import { formatSessionTimeInput } from "@/shared/utils/format"
+import { formatToLocalInputDate, getBrowserLocalInputValue } from "@/shared/utils/date-helpers"
+import { formatToLocalInputTime } from "@/shared/utils/date-helpers"
+import { updateSessionFormSchema, UpdateSessionFormValues } from "../schemas"
 
 interface EditSessionDialogProps {
   session: {
@@ -40,21 +40,14 @@ interface EditSessionDialogProps {
   onOpenChange: (open: boolean) => void
 }
 
-const updateSessionSchema = z.object({
-  sessionDate: z.string().refine((date) => !isNaN(Date.parse(date)), { message: "Fecha inválida" }),
-  sessionTime: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Hora inválida"),
-  status: z.enum(["Pendiente", "Asistida", "Cancelada"]),
-})
-
-type SessionFormValues = z.input<typeof updateSessionSchema>
-
 export function EditSessionDialog({ session, clientId, open, onOpenChange }: EditSessionDialogProps) {
   const [isPending, startTransition] = useTransition()
 
-  const editSessionForm = useForm<SessionFormValues>({
-    resolver: zodResolver(updateSessionSchema),
+  const form = useForm<UpdateSessionFormValues>({
+    resolver: zodResolver(updateSessionFormSchema),
     defaultValues: {
-      sessionDate: getLocalDateInputValue(),
+      clientId: clientId,
+      sessionDate: getBrowserLocalInputValue(),
       sessionTime: "00:00",
       status: "Asistida",
     },
@@ -63,30 +56,29 @@ export function EditSessionDialog({ session, clientId, open, onOpenChange }: Edi
   useEffect(() => {
     if (session && open) {
       const dateObj = new Date(session.date || new Date())
-      editSessionForm.reset({
+      form.reset({
+        clientId: clientId,
         sessionDate: formatToLocalInputDate(dateObj),
-        sessionTime: formatSessionTimeInput(dateObj),
+        sessionTime: formatToLocalInputTime(dateObj),
         status: session.status as "Pendiente" | "Asistida" | "Cancelada",
       })
     }
-  }, [session, open, editSessionForm])
+  }, [session, open, form])
 
-  function onSubmitEditSession(data: SessionFormValues) {
+  function onSubmitEditSession(data: UpdateSessionFormValues) {
     if (!session) {
       toast.error("Error interno: No se identificó la sesión. Vuelve a intentarlo")
       return
     }
 
     startTransition(async () => {
-      // Combine date and time
       const { sessionDate, sessionTime, status } = data
-      const dateTimeString = `${sessionDate}T${sessionTime}:00`
-      const sessionDateObj = new Date(dateTimeString)
 
       const result = await updateSession({
         sessionId: session.id,
-        sessionDate: sessionDateObj,
-        status: status as "Pendiente" | "Asistida" | "Cancelada",
+        sessionDate,
+        sessionTime,
+        status,
         clientId: clientId,
       })
 
@@ -103,7 +95,7 @@ export function EditSessionDialog({ session, clientId, open, onOpenChange }: Edi
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent scrollable>
-        <form onSubmit={editSessionForm.handleSubmit(onSubmitEditSession)} className="flex flex-col h-full overflow-hidden">
+        <form onSubmit={form.handleSubmit(onSubmitEditSession)} className="flex flex-col h-full overflow-hidden">
           <DialogHeader className="p-6 pb-2">
             <DialogTitle>Editar sesión</DialogTitle>
             <DialogDescription>Modificar los detalles de la sesión</DialogDescription>
@@ -112,7 +104,7 @@ export function EditSessionDialog({ session, clientId, open, onOpenChange }: Edi
             <FieldGroup>
               <div className="grid grid-cols-2 gap-4">
                 <Controller
-                  control={editSessionForm.control}
+                  control={form.control}
                   name="sessionDate"
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
@@ -123,7 +115,7 @@ export function EditSessionDialog({ session, clientId, open, onOpenChange }: Edi
                   )}
                 />
                 <Controller
-                  control={editSessionForm.control}
+                  control={form.control}
                   name="sessionTime"
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
@@ -136,7 +128,7 @@ export function EditSessionDialog({ session, clientId, open, onOpenChange }: Edi
               </div>
 
               <Controller
-                control={editSessionForm.control}
+                control={form.control}
                 name="status"
                 render={({ field }) => (
                   <div className="grid gap-2">

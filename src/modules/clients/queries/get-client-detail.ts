@@ -16,7 +16,19 @@ import {
  * - getClientSummary(id) for summary card
  * - getClientPackagesBase(id) for packages list
  */
+import { validateSession } from "@/core/auth/guards";
+
+/**
+ * Fetch client detail with all packages, sessions, and payments.
+ * This query is kept for backward compatibility.
+ * 
+ * For new code, prefer using:
+ * - getClientBase(id) for client data
+ * - getClientSummary(id) for summary card
+ * - getClientPackagesBase(id) for packages list
+ */
 export async function getClientDetail(clientId: string) {
+  await validateSession();
   const client = await prisma.client.findUnique({
     where: { id: clientId },
     include: {
@@ -70,12 +82,12 @@ export async function getClientDetail(clientId: string) {
 
     activePackage: activePackage
       ? {
-          id: activePackage.id,
-          type: activePackage.packageType,
-          sessionsRemaining: totalSessions - completedSessions,
-          sessionsTotal: totalSessions,
-          currentDebt: activePackageDebt,
-        }
+        id: activePackage.id,
+        type: activePackage.packageType,
+        sessionsRemaining: totalSessions - completedSessions,
+        sessionsTotal: totalSessions,
+        currentDebt: activePackageDebt,
+      }
       : null,
   };
 }

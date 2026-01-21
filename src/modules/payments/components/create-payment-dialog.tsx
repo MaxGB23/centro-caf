@@ -27,7 +27,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/core/ui/textarea"
 
 import { createPayment } from "@/modules/payments/actions/create-payment"
-import { getLocalDateInputValue, parseDateOnly } from "@/shared/utils/date-helpers"
+import { getBrowserLocalInputValue } from "@/shared/utils/date-helpers"
+import { createPaymentFormSchema, CreatePaymentFormValues } from "../schemas"
 
 interface CreatePaymentDialogProps {
   packageId: string | null
@@ -35,29 +36,21 @@ interface CreatePaymentDialogProps {
   onOpenChange: (open: boolean) => void
 }
 
-const createPaymentSchema = z.object({
-  amount: z.coerce.number().min(1, "El monto es requerido"),
-  paymentDate: z.string().refine((date) => !isNaN(Date.parse(date)), { message: "Fecha inválida" }),
-  method: z.enum(["Efectivo", "Otro"]),
-  notes: z.string().optional(),
-})
-
-type PaymentFormValues = z.input<typeof createPaymentSchema>
-
 export function CreatePaymentDialog({ packageId, open, onOpenChange }: CreatePaymentDialogProps) {
   const [isPending, startTransition] = useTransition()
 
-  const paymentForm = useForm<PaymentFormValues>({
-    resolver: zodResolver(createPaymentSchema),
+  const form = useForm<CreatePaymentFormValues>({
+    resolver: zodResolver(createPaymentFormSchema),
     defaultValues: {
+      packageId: packageId ?? "",
       amount: 0,
-      paymentDate: getLocalDateInputValue(),
+      paymentDate: getBrowserLocalInputValue(),
       method: "Efectivo",
       notes: "",
     },
   })
 
-  function onSubmitPayment(data: PaymentFormValues) {
+  function onSubmitPayment(data: CreatePaymentFormValues) {
     if (!packageId) {
       toast.error("Error interno: Paquete relacionado no encontrado. Vuelve a intentarlo")
       return
@@ -69,8 +62,8 @@ export function CreatePaymentDialog({ packageId, open, onOpenChange }: CreatePay
       const result = await createPayment({
         packageId,
         amount: Number(amount),
-        paymentDate: parseDateOnly(paymentDate),
-        method: method as "Efectivo" | "Otro",
+        paymentDate, // Send as string
+        method: method,
         notes,
       })
 
@@ -80,7 +73,7 @@ export function CreatePaymentDialog({ packageId, open, onOpenChange }: CreatePay
       }
 
       toast.success("Pago registrado correctamente")
-      paymentForm.reset()
+      form.reset()
       onOpenChange(false)
     })
   }
@@ -88,7 +81,7 @@ export function CreatePaymentDialog({ packageId, open, onOpenChange }: CreatePay
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent scrollable>
-        <form onSubmit={paymentForm.handleSubmit(onSubmitPayment)} className="flex flex-col h-full overflow-hidden">
+        <form onSubmit={form.handleSubmit(onSubmitPayment)} className="flex flex-col h-full overflow-hidden">
           <DialogHeader className="p-6 pb-2">
             <DialogTitle>Agregar pago</DialogTitle>
             <DialogDescription>Registrar un nuevo pago para el cliente</DialogDescription>
@@ -96,7 +89,7 @@ export function CreatePaymentDialog({ packageId, open, onOpenChange }: CreatePay
           <fieldset disabled={isPending} className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
             <FieldGroup>
               <Controller
-                control={paymentForm.control}
+                control={form.control}
                 name="amount"
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
@@ -113,7 +106,7 @@ export function CreatePaymentDialog({ packageId, open, onOpenChange }: CreatePay
                 )}
               />
               <Controller
-                control={paymentForm.control}
+                control={form.control}
                 name="paymentDate"
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
@@ -124,7 +117,7 @@ export function CreatePaymentDialog({ packageId, open, onOpenChange }: CreatePay
                 )}
               />
               <Controller
-                control={paymentForm.control}
+                control={form.control}
                 name="method"
                 render={({ field }) => (
                   <div className="grid gap-2">
@@ -142,7 +135,7 @@ export function CreatePaymentDialog({ packageId, open, onOpenChange }: CreatePay
                 )}
               />
               <Controller
-                control={paymentForm.control}
+                control={form.control}
                 name="notes"
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>

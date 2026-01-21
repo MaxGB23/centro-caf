@@ -8,14 +8,14 @@ import { handleActionError } from "@/core/errors/handle-action-error";
 import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 import { ActionResult } from "@/types";
 
-import { clientFormSchema } from "../schemas";
+import { createClientFormSchema } from "../schemas";
 import { validateEditorOrAdmin } from "@/core/auth/guards";
 import { Client } from "@/core/db/generated/prisma/client";
 
-export async function createClient(data: z.infer<typeof clientFormSchema>): Promise<ActionResult<Client>> {
+export async function createClient(data: z.infer<typeof createClientFormSchema>): Promise<ActionResult<Client>> {
   await validateEditorOrAdmin();
 
-  const result = clientFormSchema.safeParse(data);
+  const result = createClientFormSchema.safeParse(data);
 
   if (!result.success) {
     return {

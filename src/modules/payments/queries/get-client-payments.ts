@@ -1,3 +1,4 @@
+import { validateSession } from "@/core/auth/guards";
 import prisma from "@/core/db/prisma";
 
 export async function getClientPayments(
@@ -7,6 +8,7 @@ export async function getClientPayments(
     offset?: number;
   }
 ) {
+  await validateSession();
   const payments = await prisma.payment.findMany({
     where: {
       clientPackage: {

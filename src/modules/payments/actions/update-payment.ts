@@ -10,21 +10,20 @@ import { validateEditorOrAdmin } from "@/core/auth/guards";
 import { Payment } from "@/core/db/generated/prisma/client";
 import { ActionResult } from "@/types";
 
-const updatePaymentSchema = z.object({
+import { updatePaymentFormSchema } from "../schemas";
+import { parseDateOnly } from "@/shared/utils/date-helpers";
+
+const updatePaymentActionSchema = updatePaymentFormSchema.extend({
   paymentId: z.string().uuid(),
-  amount: z.coerce.number().min(1, "El monto debe ser mayor a 0"),
-  paymentDate: z.coerce.date(),
-  method: z.enum(["Efectivo", "Otro"]),
-  notes: z.string().optional(),
   clientId: z.string().uuid(),
-});
+})
 
 export async function updatePayment(
-  data: z.infer<typeof updatePaymentSchema>
+  data: z.infer<typeof updatePaymentActionSchema>
 ): Promise<ActionResult<Payment>> {
   await validateEditorOrAdmin();
 
-  const result = updatePaymentSchema.safeParse(data);
+  const result = updatePaymentActionSchema.safeParse(data);
 
   if (!result.success) {
     return {
@@ -41,7 +40,7 @@ export async function updatePayment(
       where: { id: paymentId },
       data: {
         amount,
-        paymentDate,
+        paymentDate: parseDateOnly(paymentDate), // ✅ Helper usage
         type: method,
         notes,
       },

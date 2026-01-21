@@ -1,5 +1,6 @@
 'use server'
 
+import { validateSession } from "@/core/auth/guards";
 import { getClientPayments } from "@/modules/payments/queries/get-client-payments"
 import { getClientSessions } from "@/modules/sessions/queries/get-client-sessions"
 
@@ -10,7 +11,7 @@ import { getClientSessions } from "@/modules/sessions/queries/get-client-session
  * NO CACHE: This data is highly dynamic and requested infrequently.
  */
 export async function getFullClientPaymentsAction(clientId: string) {
-  // TODO: Add auth/permission check here if not globally handled
+  await validateSession();
   return await getClientPayments(clientId) // No limit
 }
 
@@ -21,6 +22,6 @@ export async function getFullClientPaymentsAction(clientId: string) {
  * NO CACHE: This data is highly dynamic and requested infrequently.
  */
 export async function getFullClientSessionsAction(clientId: string) {
-  // TODO: Add auth/permission check here if not globally handled
+  await validateSession();
   return await getClientSessions(clientId) // No limit
 }

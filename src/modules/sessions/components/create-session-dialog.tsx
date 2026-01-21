@@ -3,9 +3,7 @@
 import { useTransition } from "react"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
 import { toast } from "sonner"
-
 import { Button } from "@/core/ui/button"
 import {
   Dialog,
@@ -26,8 +24,8 @@ import { Label } from "@/core/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/core/ui/select"
 
 import { createSession } from "@/modules/sessions/actions/create-session"
-import { getLocalDateInputValue } from "@/shared/utils/date-helpers"
-import { formatSessionTimeInput } from "@/shared/utils/format"
+import { formatToLocalInputTime, getBrowserLocalInputValue } from "@/shared/utils/date-helpers"
+import { createSessionFormSchema, CreateSessionFormValues } from "../schemas"
 
 interface CreateSessionDialogProps {
   packageId: string | null
@@ -35,42 +33,33 @@ interface CreateSessionDialogProps {
   onOpenChange: (open: boolean) => void
 }
 
-const createSessionSchema = z.object({
-  sessionDate: z.string().refine((date) => !isNaN(Date.parse(date)), { message: "Fecha inválida" }),
-  sessionTime: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Hora inválida"),
-  status: z.enum(["Pendiente", "Asistida", "Cancelada"]),
-})
-
-type SessionFormValues = z.input<typeof createSessionSchema>
-
 export function CreateSessionDialog({ packageId, open, onOpenChange }: CreateSessionDialogProps) {
   const [isPending, startTransition] = useTransition()
 
-  const sessionForm = useForm<SessionFormValues>({
-    resolver: zodResolver(createSessionSchema),
+  const form = useForm<CreateSessionFormValues>({
+    resolver: zodResolver(createSessionFormSchema),
     defaultValues: {
-      sessionDate: getLocalDateInputValue(),
-      sessionTime: formatSessionTimeInput(new Date()),
+      packageId: packageId ?? "",
+      sessionDate: getBrowserLocalInputValue(),
+      sessionTime: formatToLocalInputTime(new Date()),
       status: "Asistida",
     },
   })
 
-  function onSubmitSession(data: SessionFormValues) {
+  function onSubmitSession(data: CreateSessionFormValues) {
     if (!packageId) {
       toast.error("Error interno: No se identificó el paquete. Vuelve a intentarlo")
       return
     }
 
     startTransition(async () => {
-      // Combine date and time
       const { sessionDate, sessionTime, status } = data
-      const dateTimeString = `${sessionDate}T${sessionTime}:00`
-      const sessionDateObj = new Date(dateTimeString)
 
       const result = await createSession({
         packageId,
-        sessionDate: sessionDateObj,
-        status: status as "Pendiente" | "Asistida" | "Cancelada",
+        sessionDate,
+        sessionTime,
+        status,
       })
 
       if (!result.success) {
@@ -79,7 +68,7 @@ export function CreateSessionDialog({ packageId, open, onOpenChange }: CreateSes
       }
 
       toast.success("Sesión registrada correctamente")
-      sessionForm.reset()
+      form.reset()
       onOpenChange(false)
     })
   }
@@ -87,7 +76,7 @@ export function CreateSessionDialog({ packageId, open, onOpenChange }: CreateSes
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent scrollable>
-        <form onSubmit={sessionForm.handleSubmit(onSubmitSession)} className="flex flex-col h-full overflow-hidden">
+        <form onSubmit={form.handleSubmit(onSubmitSession)} className="flex flex-col h-full overflow-hidden">
           <DialogHeader className="p-6 pb-2">
             <DialogTitle>Agregar sesión</DialogTitle>
             <DialogDescription>Registrar asistencia a una sesión</DialogDescription>
@@ -96,7 +85,7 @@ export function CreateSessionDialog({ packageId, open, onOpenChange }: CreateSes
             <FieldGroup>
               <div className="grid grid-cols-2 gap-4">
                 <Controller
-                  control={sessionForm.control}
+                  control={form.control}
                   name="sessionDate"
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
@@ -107,7 +96,7 @@ export function CreateSessionDialog({ packageId, open, onOpenChange }: CreateSes
                   )}
                 />
                 <Controller
-                  control={sessionForm.control}
+                  control={form.control}
                   name="sessionTime"
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
@@ -120,7 +109,7 @@ export function CreateSessionDialog({ packageId, open, onOpenChange }: CreateSes
               </div>
 
               <Controller
-                control={sessionForm.control}
+                control={form.control}
                 name="status"
                 render={({ field }) => (
                   <div className="grid gap-2">

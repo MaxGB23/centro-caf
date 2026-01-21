@@ -1,3 +1,4 @@
+import { validateSession } from "@/core/auth/guards";
 import prisma from "@/core/db/prisma";
 import { calculateTotalPaid } from "@/shared/utils/package-utils";
 
@@ -6,6 +7,7 @@ import { calculateTotalPaid } from "@/shared/utils/package-utils";
  * Returns total paid and payment count without fetching individual payment records.
  */
 export async function getPackagePaymentsSummary(packageId: string) {
+  await validateSession();
   const payments = await prisma.payment.findMany({
     where: { clientPackageId: packageId },
     select: {

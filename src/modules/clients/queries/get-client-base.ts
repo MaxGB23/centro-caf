@@ -1,3 +1,4 @@
+import { validateSession } from "@/core/auth/guards";
 import prisma from "@/core/db/prisma";
 
 /**
@@ -5,6 +6,7 @@ import prisma from "@/core/db/prisma";
  * This is the atomic query for client information.
  */
 export async function getClientBase(clientId: string) {
+  await validateSession();
   return prisma.client.findUnique({
     where: { id: clientId },
     select: {

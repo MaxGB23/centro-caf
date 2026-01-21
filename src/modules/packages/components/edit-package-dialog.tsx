@@ -27,7 +27,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 import { updatePackage } from "@/modules/packages/actions/update-package"
 import { packageCosts } from "@/shared/constants/packages"
-import { editPackageFormSchema, EditPackageFormValues } from "../schemas"
+import { updatePackageFormSchema, UpdatePackageFormValues } from "../schemas"
 
 interface EditPackageDialogProps {
   package: {
@@ -44,8 +44,8 @@ interface EditPackageDialogProps {
 export function EditPackageDialog({ package: pkg, clientId, open, onOpenChange }: EditPackageDialogProps) {
   const [isPending, startTransition] = useTransition()
 
-  const editPackageForm = useForm<EditPackageFormValues>({
-    resolver: zodResolver(editPackageFormSchema),
+  const form = useForm<UpdatePackageFormValues>({
+    resolver: zodResolver(updatePackageFormSchema),
     defaultValues: {
       packageType: "S1",
       totalPrice: 0,
@@ -55,25 +55,25 @@ export function EditPackageDialog({ package: pkg, clientId, open, onOpenChange }
 
   useEffect(() => {
     if (pkg && open) {
-      editPackageForm.reset({
+      form.reset({
         packageType: pkg.type as "S1" | "S5" | "S10" | "S15" | "S20",
         totalPrice: pkg.cost,
         status: pkg.status as "Activo" | "Terminado",
       })
     }
-  }, [pkg, open, editPackageForm])
+  }, [pkg, open, form])
 
   // Watch package type to update price in edit form
-  const watchedEditPackageType = editPackageForm.watch("packageType")
+  const watchedEditPackageType = form.watch("packageType")
   useEffect(() => {
     if (open && watchedEditPackageType && packageCosts[watchedEditPackageType]) {
       // Only update price if it's not the initial load to preserve custom prices if any
       // For now, let's just update it to standard cost when type changes
-      editPackageForm.setValue("totalPrice", packageCosts[watchedEditPackageType])
+      form.setValue("totalPrice", packageCosts[watchedEditPackageType])
     }
-  }, [watchedEditPackageType, open, editPackageForm])
+  }, [watchedEditPackageType, open, form])
 
-  function onSubmitEditPackage(data: EditPackageFormValues) {
+  function onSubmitEditPackage(data: UpdatePackageFormValues) {
     if (!pkg) {
       toast.error("Error interno: No se identificó el paquete. Vuelve a intentarlo")
       return
@@ -102,7 +102,7 @@ export function EditPackageDialog({ package: pkg, clientId, open, onOpenChange }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent scrollable>
-        <form onSubmit={editPackageForm.handleSubmit(onSubmitEditPackage)} className="flex flex-col h-full overflow-hidden">
+        <form onSubmit={form.handleSubmit(onSubmitEditPackage)} className="flex flex-col h-full overflow-hidden">
           <DialogHeader className="p-6 pb-2">
             <DialogTitle>Editar paquete</DialogTitle>
             <DialogDescription>Modificar los detalles del paquete</DialogDescription>
@@ -110,7 +110,7 @@ export function EditPackageDialog({ package: pkg, clientId, open, onOpenChange }
           <fieldset disabled={isPending} className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
             <FieldGroup>
               <Controller
-                control={editPackageForm.control}
+                control={form.control}
                 name="packageType"
                 render={({ field }) => (
                   <div className="grid gap-2">
@@ -132,7 +132,7 @@ export function EditPackageDialog({ package: pkg, clientId, open, onOpenChange }
               />
 
               <Controller
-                control={editPackageForm.control}
+                control={form.control}
                 name="totalPrice"
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
@@ -150,7 +150,7 @@ export function EditPackageDialog({ package: pkg, clientId, open, onOpenChange }
               />
 
               <Controller
-                control={editPackageForm.control}
+                control={form.control}
                 name="status"
                 render={({ field }) => (
                   <div className="grid gap-2">

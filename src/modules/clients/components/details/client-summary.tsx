@@ -12,6 +12,7 @@ import { CreatePaymentDialog } from "@/modules/payments/components/create-paymen
 import { CreateSessionDialog } from "@/modules/sessions/components/create-session-dialog"
 import { packageNames } from "@/shared/constants/packages"
 import { formatCurrency, formatSessionDateFull, formatSessionTime12h } from "@/shared/utils/format"
+import { isPastDate } from "@/shared/utils/date-helpers"
 
 interface ClientSummaryProps {
   client: {
@@ -55,8 +56,7 @@ export function ClientSummary({ client }: ClientSummaryProps) {
                 <p className="font-semibold text-lg mt-1">
                   {client.activePackage.nextSessionDate ? (() => {
                     const sessionDate = new Date(client.activePackage.nextSessionDate);
-                    const now = new Date();
-                    const isOverdue = sessionDate < now;
+                    const isOverdue = isPastDate(sessionDate);
 
                     return (
                       <span className={`capitalize ${isOverdue ? 'text-destructive' : 'text-blue-500 dark:text-blue-300'}`}>

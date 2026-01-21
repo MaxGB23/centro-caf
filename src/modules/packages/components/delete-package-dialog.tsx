@@ -17,11 +17,12 @@ import { deletePackage } from "@/modules/packages/actions/delete-package"
 
 interface DeletePackageDialogProps {
   packageId: string | undefined
+  clientId: string
   open: boolean
   onOpenChange: (open: boolean) => void
 }
 
-export function DeletePackageDialog({ packageId, open, onOpenChange }: DeletePackageDialogProps) {
+export function DeletePackageDialog({ packageId, clientId, open, onOpenChange }: DeletePackageDialogProps) {
   const [isPending, startTransition] = useTransition()
 
   function onDeletePackage() {
@@ -31,7 +32,7 @@ export function DeletePackageDialog({ packageId, open, onOpenChange }: DeletePac
     }
 
     startTransition(async () => {
-      const result = await deletePackage({ packageId: packageId })
+      const result = await deletePackage({ packageId: packageId, clientId: clientId })
 
       if (!result.success) {
         toast.error(result.error)

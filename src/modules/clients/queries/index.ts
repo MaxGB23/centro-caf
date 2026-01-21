@@ -1,7 +1,7 @@
 // Client queries - atomized and focused
 export { getClientBase } from "./get-client-base";
 export { getClientSummary } from "./get-client-summary";
-export { getClientsBase } from "./get-clients-base";
+export { getPaginatedClients } from "./get-paginated-clients";
 export { getClientInfoData } from "./get-client-info-data";
 
 // Dashboard queries

@@ -2,11 +2,11 @@
 
 import { validateAdmin } from "@/core/auth/guards";
 import { UserManagementService } from "../services/user-management.service";
-import { CreateUserInput } from "../schemas";
+import { CreateUserFormValues } from "../schemas";
 import { revalidatePath } from "next/cache";
 import { handleActionError } from "@/core/errors/handle-action-error";
 
-export async function createUser(data: CreateUserInput) {
+export async function createUser(data: CreateUserFormValues) {
     await validateAdmin();
 
     try {

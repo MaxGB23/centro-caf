@@ -11,6 +11,7 @@ import { ActionResult } from "@/types";
 
 const deletePackageSchema = z.object({
   packageId: z.string().uuid(),
+  clientId: z.string().uuid(),
 });
 
 export async function deletePackage(data: z.infer<typeof deletePackageSchema>): Promise<ActionResult<void>> {
@@ -27,27 +28,18 @@ export async function deletePackage(data: z.infer<typeof deletePackageSchema>): 
   }
 
   try {
-    const { packageId } = result.data;
+    const { packageId, clientId } = result.data;
 
-    // Get client ID before deleting for revalidation
-    const clientPackage = await prisma.clientPackage.findUnique({
-      where: { id: packageId },
-      select: { clientId: true },
+    // Use deleteMany to avoid throwing an error if the record doesn't exist
+    // This allows us to handle the "not found" case as a business logic result (idempotent success)
+    await prisma.clientPackage.deleteMany({
+      where: {
+        id: packageId,
+        clientId: clientId
+      },
     });
 
-    if (!clientPackage) {
-      return {
-        success: false,
-        code: APP_ERROR_CODES.PACKAGE_NOT_FOUND,
-        error: getErrorMessage(APP_ERROR_CODES.PACKAGE_NOT_FOUND),
-      };
-    }
-
-    await prisma.clientPackage.delete({
-      where: { id: packageId },
-    });
-
-    revalidatePath(`/dashboard/cliente/${clientPackage.clientId}`, "page");
+    revalidatePath(`/dashboard/cliente/${clientId}`, "page");
 
     return { success: true, data: undefined };
   } catch (error) {

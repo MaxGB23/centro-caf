@@ -10,9 +10,9 @@ import { validateEditorOrAdmin } from "@/core/auth/guards";
 import { ClientPackage } from "@/core/db/generated/prisma/client";
 import { ActionResult } from "@/types";
 
-import { editPackageFormSchema } from "../schemas";
+import { updatePackageFormSchema } from "../schemas";
 
-const updatePackageActionSchema = editPackageFormSchema.extend({
+const updatePackageActionSchema = updatePackageFormSchema.extend({
   packageId: z.string().uuid(),
   clientId: z.string().uuid(),
 });

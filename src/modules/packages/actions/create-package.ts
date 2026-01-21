@@ -9,18 +9,17 @@ import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 import { validateEditorOrAdmin } from "@/core/auth/guards";
 import { ClientPackage } from "@/core/db/generated/prisma/client";
 import { ActionResult } from "@/types";
-
+import { parseDateOnly } from "@/shared/utils/date-helpers";
 import { createPackageFormSchema } from "../schemas";
 
-// Action expects Date object, but schema validates string date input.
-// We relax the schema slightly for the action or trust safeParse handles coercion if we adjust it.
-// Actually, createPackageFormSchema expects startDate as STRING (from input). 
-// The action currently expects inferred type.
+const createPackageActionSchema = createPackageFormSchema.extend({
+  clientId: z.string().uuid(),
+})
 
-export async function createPackage(data: z.infer<typeof createPackageFormSchema>): Promise<ActionResult<ClientPackage>> {
+export async function createPackage(data: z.infer<typeof createPackageActionSchema>): Promise<ActionResult<ClientPackage>> {
   await validateEditorOrAdmin();
 
-  const result = createPackageFormSchema.safeParse(data);
+  const result = createPackageActionSchema.safeParse(data);
 
   if (!result.success) {
     return {
@@ -33,7 +32,7 @@ export async function createPackage(data: z.infer<typeof createPackageFormSchema
   try {
     const { clientId, packageType, totalPrice, startDate } = result.data;
 
-    // Primero, marcar todos los paquetes activos existentes como "Terminado"
+    // Marcar todos los paquetes activos existentes como "Terminado"
     await prisma.clientPackage.updateMany({
       where: {
         clientId,
@@ -44,20 +43,17 @@ export async function createPackage(data: z.infer<typeof createPackageFormSchema
       },
     });
 
-    // Ahora crear el nuevo paquete con estatus "Activo"
-    // startDate viene como string del esquema compartido, convertimos a Date (local time aware si fuera necesario, o UTC)
-    // Asumiendo que el input del cliente ya es YYYY-MM-DD
     const newPackage = await prisma.clientPackage.create({
       data: {
         clientId,
         packageType,
         totalPrice,
-        startDate: new Date(startDate), // Conversión explícita
-        status: "Activo", // Default status
+        startDate: parseDateOnly(startDate),
+        status: "Activo",
       },
     });
 
-    revalidatePath(`/dashboard/cliente/${clientId}`);
+    revalidatePath(`/dashboard/cliente/${clientId}`, "page");
 
     return { success: true, data: newPackage };
   } catch (error) {

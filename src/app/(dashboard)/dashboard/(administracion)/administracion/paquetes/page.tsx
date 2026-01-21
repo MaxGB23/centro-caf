@@ -41,7 +41,7 @@ export default async function PackageDefinitionsPage() {
     <div className="flex flex-1 flex-col gap-4 py-4 md:gap-6 md:py-6">
       <div className="flex flex-col gap-2 px-6">
         <h1 className="text-3xl font-bold tracking-tight">
-          Catálogo de Paquetes
+          Listado de Paquetes Actuales
         </h1>
         <p className="text-muted-foreground">
           Define los tipos de paquetes disponibles
