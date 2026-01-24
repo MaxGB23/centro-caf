@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import { Button } from "@/core/ui/button"
+import { Button } from "@/core/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -8,13 +8,13 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/core/ui/dialog"
-import { PackageDef } from "../../schemas"
+} from "@/core/ui/dialog";
+import type { PackageDef } from "../../schemas";
 
 interface DeletePackageDefDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  packageDef: PackageDef | null
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  packageDef: PackageDef | null;
 }
 
 export function DeletePackageDefDialog({
@@ -22,7 +22,7 @@ export function DeletePackageDefDialog({
   onOpenChange,
   packageDef,
 }: DeletePackageDefDialogProps) {
-  if (!packageDef) return null
+  if (!packageDef) return null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -31,8 +31,8 @@ export function DeletePackageDefDialog({
           <DialogTitle>¿Estás seguro?</DialogTitle>
           <DialogDescription>
             Estás a punto de eliminar el paquete{" "}
-            <span className="font-semibold">{packageDef.name}</span> ({packageDef.id}).
-            Esta acción no se puede deshacer.
+            <span className="font-semibold">{packageDef.name}</span> (
+            {packageDef.id}). Esta acción no se puede deshacer.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -48,5 +48,5 @@ export function DeletePackageDefDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

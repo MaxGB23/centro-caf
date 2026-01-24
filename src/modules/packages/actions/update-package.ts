@@ -1,23 +1,20 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import prisma from "@/core/db/prisma";
-import { z } from "zod";
-import { handleActionError } from "@/core/errors/handle-action-error";
-import { getErrorMessage } from "@/core/errors/error-mapping";
-import { APP_ERROR_CODES } from "@/core/errors/error-codes";
+
 import { validateEditorOrAdmin } from "@/core/auth/guards";
-import { ClientPackage } from "@/core/db/generated/prisma/client";
-import { ActionResult } from "@/types";
+import type { ClientPackage } from "@/core/db/generated/prisma/client";
+import prisma from "@/core/db/prisma";
+import { APP_ERROR_CODES } from "@/core/errors/error-codes";
+import { getErrorMessage } from "@/core/errors/error-mapping";
+import { handleActionError } from "@/core/errors/handle-action-error";
+import type { ActionResult } from "@/types";
 
-import { updatePackageFormSchema } from "../schemas";
+import { updatePackageActionSchema, type UpdatePackageActionValues } from "../schemas";
 
-const updatePackageActionSchema = updatePackageFormSchema.extend({
-  packageId: z.string().uuid(),
-  clientId: z.string().uuid(),
-});
-
-export async function updatePackage(data: z.infer<typeof updatePackageActionSchema>): Promise<ActionResult<ClientPackage>> {
+export async function updatePackage(
+  data: UpdatePackageActionValues,
+): Promise<ActionResult<ClientPackage>> {
   await validateEditorOrAdmin();
   const result = updatePackageActionSchema.safeParse(data);
 
@@ -30,7 +27,8 @@ export async function updatePackage(data: z.infer<typeof updatePackageActionSche
   }
 
   try {
-    const { packageId, clientId, packageType, totalPrice, status } = result.data;
+    const { packageId, clientId, packageType, totalPrice, status } =
+      result.data;
 
     // Si el nuevo estatus es "Activo", marcar todos los demás paquetes activos como "Terminado"
     if (status === "Activo") {

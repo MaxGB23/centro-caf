@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import { Button } from "@/core/ui/button"
+import { Button } from "@/core/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -8,22 +8,22 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/core/ui/dialog"
-import { Input } from "@/core/ui/input"
-import { Label } from "@/core/ui/label"
+} from "@/core/ui/dialog";
+import { Input } from "@/core/ui/input";
+import { Label } from "@/core/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/core/ui/select"
-import { PackageDef } from "../../schemas"
+} from "@/core/ui/select";
+import type { PackageDef } from "../../schemas";
 
 interface UpdatePackageDefDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  packageDef: PackageDef | null
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  packageDef: PackageDef | null;
 }
 
 export function UpdatePackageDefDialog({
@@ -31,7 +31,7 @@ export function UpdatePackageDefDialog({
   onOpenChange,
   packageDef,
 }: UpdatePackageDefDialogProps) {
-  if (!packageDef) return null
+  if (!packageDef) return null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -111,5 +111,5 @@ export function UpdatePackageDefDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

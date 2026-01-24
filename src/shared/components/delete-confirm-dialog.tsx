@@ -1,5 +1,6 @@
-"use client"
+"use client";
 
+import { Button } from "@/core/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -7,16 +8,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/core/ui/dialog"
-import { Button } from "@/core/ui/button"
+} from "@/core/ui/dialog";
 
 interface DeleteConfirmDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  onConfirm: () => void
-  title: string
-  description: string
-  isPending?: boolean
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onConfirm: () => void;
+  title: string;
+  description: string;
+  isPending?: boolean;
 }
 
 export function DeleteConfirmDialog({
@@ -52,5 +52,5 @@ export function DeleteConfirmDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

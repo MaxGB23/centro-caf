@@ -1,14 +1,13 @@
-"use client"
+"use client";
 
-import { ColumnDef } from "@tanstack/react-table"
-import { UserData } from "../../schemas"
-import { UserActions } from "./user-actions"
-import { Badge } from "@/core/ui/badge"
-import { IconCircleCheckFilled } from "@tabler/icons-react"
-
-import { Checkbox } from "@/core/ui/checkbox"
-import { DragHandle } from "@/shared/components/data-table/components/drag-handle"
-import { formatDate } from "@/shared/utils/format"
+import { IconCircleCheckFilled } from "@tabler/icons-react";
+import type { ColumnDef } from "@tanstack/react-table";
+import { Badge } from "@/core/ui/badge";
+import { Checkbox } from "@/core/ui/checkbox";
+import { DragHandle } from "@/shared/components/data-table/components/drag-handle";
+import { formatDate } from "@/shared/utils/format";
+import type { UserData } from "../../schemas";
+import { UserActions } from "./user-actions";
 
 export const columns: ColumnDef<UserData>[] = [
   {
@@ -58,11 +57,17 @@ export const columns: ColumnDef<UserData>[] = [
       return (
         // editor text-blue-500 dark:text-cyan-400
         <Badge variant="outline" className="gap-1.5 p-4 py-2 text-sm">
-          {role === "Admin" ? <IconCircleCheckFilled className="text-green-500 dark:text-emerald-400" /> : role === "Editor" ? <IconCircleCheckFilled className="text-blue-500 dark:text-cyan-400" /> : <IconCircleCheckFilled className="text-red-500 dark:text-pink-400" />}
+          {role === "Admin" ? (
+            <IconCircleCheckFilled className="text-green-500 dark:text-emerald-400" />
+          ) : role === "Editor" ? (
+            <IconCircleCheckFilled className="text-blue-500 dark:text-cyan-400" />
+          ) : (
+            <IconCircleCheckFilled className="text-red-500 dark:text-pink-400" />
+          )}
           {role}
         </Badge>
-      )
-    }
+      );
+    },
   },
   {
     accessorKey: "position",
@@ -76,13 +81,13 @@ export const columns: ColumnDef<UserData>[] = [
       return (
         <span suppressHydrationWarning>
           {formatDate(row.getValue("createdAt"))}
-        </span >
-      )
-    }
+        </span>
+      );
+    },
   },
   {
     id: "actions",
     header: "Acciones",
     cell: ({ row }) => <UserActions user={row.original} />,
   },
-]
+];

@@ -1,36 +1,48 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Calendar, MoreHorizontal, Edit, Trash2 } from "lucide-react"
+import { Calendar, Edit, MoreHorizontal, Trash2 } from "lucide-react";
+import { useState } from "react";
 
-import { Button } from "@/core/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/core/ui/card"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/core/ui/table"
+import { Button } from "@/core/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/core/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from "@/core/ui/dropdown-menu"
+} from "@/core/ui/dropdown-menu";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/core/ui/table";
+import { DeletePaymentDialog } from "@/modules/payments/components/delete-payment-dialog";
+import { EditPaymentDialog } from "@/modules/payments/components/edit-payment-dialog";
 
-import { EditPaymentDialog } from "@/modules/payments/components/edit-payment-dialog"
-import { DeletePaymentDialog } from "@/modules/payments/components/delete-payment-dialog"
-
-import { packageNames } from "@/shared/constants/packages"
-import { formatCurrency, formatPaymentDate } from "@/shared/utils/format"
+import { packageNames } from "@/shared/constants/packages";
+import { formatCurrency, formatPaymentDate } from "@/shared/utils/format";
 
 interface PaymentsListProps {
-  clientId: string
+  clientId: string;
   payments: {
-    id: string
-    date: Date
-    amount: number
-    method: string
-    packageId: string
-    packageType: string
-    notes: string | null
-  }[]
+    id: string;
+    date: Date;
+    amount: number;
+    method: string;
+    packageId: string;
+    packageType: string;
+    notes: string | null;
+  }[];
 }
 
 export function PaymentsList({
@@ -38,26 +50,30 @@ export function PaymentsList({
   payments,
   onShowAll,
   isLoadingMore = false,
-  showLoadMore = false
+  showLoadMore = false,
 }: PaymentsListProps & {
-  onShowAll: () => void
-  isLoadingMore?: boolean
-  showLoadMore?: boolean
+  onShowAll: () => void;
+  isLoadingMore?: boolean;
+  showLoadMore?: boolean;
 }) {
-  const [selectedPayment, setSelectedPayment] = useState<typeof payments[0] | null>(null)
-  const [openEditPayment, setOpenEditPayment] = useState(false)
-  const [openDeletePayment, setOpenDeletePayment] = useState(false)
+  const [selectedPayment, setSelectedPayment] = useState<
+    (typeof payments)[0] | null
+  >(null);
+  const [openEditPayment, setOpenEditPayment] = useState(false);
+  const [openDeletePayment, setOpenDeletePayment] = useState(false);
 
-  const onEditPaymentClick = (payment: typeof payments[0]) => {
-    setSelectedPayment(payment)
-    setOpenEditPayment(true)
-  }
+  const onEditPaymentClick = (payment: (typeof payments)[0]) => {
+    setSelectedPayment(payment);
+    setOpenEditPayment(true);
+  };
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Historial de pagos</CardTitle>
-        <CardDescription>Todos los pagos realizados por el cliente</CardDescription>
+        <CardDescription>
+          Todos los pagos realizados por el cliente
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <Table>
@@ -84,8 +100,12 @@ export function PaymentsList({
                   {formatCurrency(payment.amount)}
                 </TableCell>
                 <TableCell>{payment.method}</TableCell>
-                <TableCell>{packageNames[payment.packageType] || payment.packageType}</TableCell>
-                <TableCell className="text-muted-foreground">{payment.notes || "—"}</TableCell>
+                <TableCell>
+                  {packageNames[payment.packageType] || payment.packageType}
+                </TableCell>
+                <TableCell className="text-muted-foreground">
+                  {payment.notes || "—"}
+                </TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -105,8 +125,8 @@ export function PaymentsList({
                       <DropdownMenuItem
                         className="text-destructive focus:text-destructive"
                         onClick={() => {
-                          setSelectedPayment(payment)
-                          setOpenDeletePayment(true)
+                          setSelectedPayment(payment);
+                          setOpenDeletePayment(true);
                         }}
                       >
                         <Trash2 className="mr-2 h-4 w-4 text-destructive" />
@@ -119,7 +139,10 @@ export function PaymentsList({
             ))}
             {payments.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                <TableCell
+                  colSpan={6}
+                  className="text-center py-8 text-muted-foreground"
+                >
                   No hay pagos registrados
                 </TableCell>
               </TableRow>
@@ -129,7 +152,11 @@ export function PaymentsList({
 
         {showLoadMore && (
           <div className="flex justify-center pt-2">
-            <Button variant="outline" onClick={onShowAll} disabled={isLoadingMore}>
+            <Button
+              variant="outline"
+              onClick={onShowAll}
+              disabled={isLoadingMore}
+            >
               {isLoadingMore ? "Cargando..." : "Mostrar todo el historial"}
             </Button>
           </div>
@@ -150,5 +177,5 @@ export function PaymentsList({
         />
       </CardContent>
     </Card>
-  )
+  );
 }

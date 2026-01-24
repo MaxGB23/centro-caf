@@ -1,50 +1,50 @@
-"use client"
+"use client";
 
-import * as React from "react"
 import {
+  type DragEndEvent,
   KeyboardSensor,
   MouseSensor,
   TouchSensor,
+  type UniqueIdentifier,
   useSensor,
   useSensors,
-  type DragEndEvent,
-  type UniqueIdentifier,
-} from "@dnd-kit/core"
-import { arrayMove } from "@dnd-kit/sortable"
+} from "@dnd-kit/core";
+import { arrayMove } from "@dnd-kit/sortable";
 import {
-  ColumnFiltersState,
+  type ColumnFiltersState,
   getCoreRowModel,
   getFacetedRowModel,
   getFacetedUniqueValues,
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
-  SortingState,
+  type SortingState,
   useReactTable,
-} from "@tanstack/react-table"
-import { useQueryStates } from "nuqs"
-import { Tabs, TabsContent } from "@/core/ui/tabs"
-import { dashboardSearchParams } from "@/shared/lib/searchparams"
-import { Client } from "../../schemas"
-import { columns } from "./clients-columns"
-import { ClientsTableToolbar } from "./clients-table-toolbar"
-import { useColumnVisibilityPersistence } from "@/shared/components/data-table/hooks/use-table-persistence"
-import { DataTable } from "@/shared/components/data-table/data-table"
+} from "@tanstack/react-table";
+import { useQueryStates } from "nuqs";
+import * as React from "react";
+import { Tabs, TabsContent } from "@/core/ui/tabs";
+import { DataTable } from "@/shared/components/data-table/data-table";
+import { useColumnVisibilityPersistence } from "@/shared/components/data-table/hooks/use-table-persistence";
+import { dashboardSearchParams } from "@/shared/lib/searchparams";
+import type { Client } from "../../schemas";
+import { columns } from "./clients-columns";
+import { ClientsTableToolbar } from "./clients-table-toolbar";
 
 export function ClientsTable({
   data: initialData,
   pageCount,
   totalCount,
 }: {
-  data: Client[]
-  pageCount: number
-  totalCount: number
+  data: Client[];
+  pageCount: number;
+  totalCount: number;
 }) {
-  const [data, setData] = React.useState(() => initialData)
+  const [data, setData] = React.useState(() => initialData);
 
   React.useEffect(() => {
-    setData(initialData)
-  }, [initialData])
+    setData(initialData);
+  }, [initialData]);
 
   // NUQS State - Using shared robust parsers
   const [queryParams, setQueryParams] = useQueryStates(dashboardSearchParams, {
@@ -54,8 +54,10 @@ export function ClientsTable({
   const { page, pageSize, search, status } = queryParams;
 
   // Helpers to update specific params while maintaining robust values
-  const setPage = (newPage: number) => setQueryParams({ page: Math.max(1, newPage) });
-  const setPageSize = (newPageSize: number) => setQueryParams({ pageSize: Math.max(1, newPageSize) });
+  const setPage = (newPage: number) =>
+    setQueryParams({ page: Math.max(1, newPage) });
+  const setPageSize = (newPageSize: number) =>
+    setQueryParams({ pageSize: Math.max(1, newPageSize) });
 
   // Derived state for table
   const pagination = React.useMemo(
@@ -63,34 +65,35 @@ export function ClientsTable({
       pageIndex: page - 1,
       pageSize,
     }),
-    [page, pageSize]
-  )
+    [page, pageSize],
+  );
 
   const columnFilters = React.useMemo<ColumnFiltersState>(() => {
-    const filters: ColumnFiltersState = []
-    if (search.trim()) filters.push({ id: "nombre", value: search.trim() })
-    if (status) filters.push({ id: "estatusCliente", value: status })
-    return filters
-  }, [search, status])
+    const filters: ColumnFiltersState = [];
+    if (search.trim()) filters.push({ id: "nombre", value: search.trim() });
+    if (status) filters.push({ id: "estatusCliente", value: status });
+    return filters;
+  }, [search, status]);
 
-  const [rowSelection, setRowSelection] = React.useState({})
-  const [columnVisibility, setColumnVisibility] = useColumnVisibilityPersistence("clients-table-columns", {})
+  const [rowSelection, setRowSelection] = React.useState({});
+  const [columnVisibility, setColumnVisibility] =
+    useColumnVisibilityPersistence("clients-table-columns", {});
 
-  const [sorting, setSorting] = React.useState<SortingState>([])
+  const [sorting, setSorting] = React.useState<SortingState>([]);
 
-  const [isCreateClientOpen, setIsCreateClientOpen] = React.useState(false)
+  const [isCreateClientOpen, setIsCreateClientOpen] = React.useState(false);
 
-  const sortableId = React.useId()
+  const sortableId = React.useId();
   const sensors = useSensors(
     useSensor(MouseSensor, {}),
     useSensor(TouchSensor, {}),
-    useSensor(KeyboardSensor, {})
-  )
+    useSensor(KeyboardSensor, {}),
+  );
 
   const dataIds = React.useMemo<UniqueIdentifier[]>(
     () => data?.map(({ id }) => id) || [],
-    [data]
-  )
+    [data],
+  );
 
   const table = useReactTable({
     data,
@@ -112,7 +115,7 @@ export function ClientsTable({
     onColumnVisibilityChange: setColumnVisibility,
     // Override pagination change to sync with URL
     onPaginationChange: (updater) => {
-      if (typeof updater === 'function') {
+      if (typeof updater === "function") {
         const newState = updater({
           pageIndex: page - 1,
           pageSize,
@@ -130,16 +133,16 @@ export function ClientsTable({
     getSortedRowModel: getSortedRowModel(),
     getFacetedRowModel: getFacetedRowModel(),
     getFacetedUniqueValues: getFacetedUniqueValues(),
-  })
+  });
 
   function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event
+    const { active, over } = event;
     if (active && over && active.id !== over.id) {
       setData((data) => {
-        const oldIndex = dataIds.indexOf(active.id)
-        const newIndex = dataIds.indexOf(over.id)
-        return arrayMove(data, oldIndex, newIndex)
-      })
+        const oldIndex = dataIds.indexOf(active.id);
+        const newIndex = dataIds.indexOf(over.id);
+        return arrayMove(data, oldIndex, newIndex);
+      });
     }
   }
 
@@ -182,5 +185,5 @@ export function ClientsTable({
         <div className="aspect-video w-full flex-1 rounded-lg border border-dashed"></div>
       </TabsContent>
     </Tabs>
-  )
+  );
 }

@@ -1,6 +1,9 @@
 import { validateSession } from "@/core/auth/guards";
 import prisma from "@/core/db/prisma";
-import { calculateSessionsCompleted, getPackageSessionsTotal } from "@/shared/utils/package-utils";
+import {
+  calculateSessionsCompleted,
+  getPackageSessionsTotal,
+} from "@/shared/utils/package-utils";
 
 /**
  * Fetch session summary for a package.

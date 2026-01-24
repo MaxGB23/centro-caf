@@ -1,42 +1,60 @@
-"use client"
+"use client";
 
-import { useEffect, useTransition } from "react"
-import { useForm, Controller } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { toast } from "sonner"
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useTransition } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
 
-import { Button } from "@/core/ui/button"
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/core/ui/field"
-import { Input } from "@/core/ui/input"
-import { Label } from "@/core/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/core/ui/select"
-import { Textarea } from "@/core/ui/textarea"
+import { Button } from "@/core/ui/button";
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle
-} from "@/core/ui/dialog"
-
-import { updateClient } from "@/modules/clients/actions/update-client"
-import { updateClientFormSchema, UpdateClientFormValues } from "../../schemas"
-import { ClientStatus } from "../details/client-detail-view"
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/core/ui/dialog";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/core/ui/field";
+import { Input } from "@/core/ui/input";
+import { Label } from "@/core/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/core/ui/select";
+import { Textarea } from "@/core/ui/textarea";
+import { updateClient } from "@/modules/clients/actions/update-client";
+import { LoadingButton } from "@/shared/components/ui/loading-button";
+import {
+  type UpdateClientFormValues,
+  updateClientFormSchema,
+} from "../../schemas";
+import type { ClientStatus } from "../details/client-detail-view";
 
 interface EditClientDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   client: {
-    id: string
-    name: string
-    age: number
-    pathology: string
-    email: string | null
-    phone: string | null
-    notes: string | null
-    status: ClientStatus
-  }
+    id: string;
+    name: string;
+    age: number;
+    pathology: string;
+    email: string | null;
+    phone: string | null;
+    notes: string | null;
+    status: ClientStatus;
+  };
 }
 
-export function EditClientDialog({ open, onOpenChange, client }: EditClientDialogProps) {
-  const [isPending, startTransition] = useTransition()
-  const { name, age, pathology, email, phone, notes, status } = client
+export function EditClientDialog({
+  open,
+  onOpenChange,
+  client,
+}: EditClientDialogProps) {
+  const [isPending, startTransition] = useTransition();
+  const { name, age, pathology, email, phone, notes, status } = client;
 
   const formValues: UpdateClientFormValues = {
     name,
@@ -46,22 +64,22 @@ export function EditClientDialog({ open, onOpenChange, client }: EditClientDialo
     phone: phone ?? "",
     notes: notes ?? "",
     status,
-  }
+  };
 
   const form = useForm<UpdateClientFormValues>({
     resolver: zodResolver(updateClientFormSchema),
     defaultValues: formValues,
-  })
+  });
 
   useEffect(() => {
     if (open) {
-      form.reset(formValues)
+      form.reset(formValues);
     }
-  }, [open, client, form])
+  }, [open, client, form]);
 
   function onSubmit(data: UpdateClientFormValues) {
     startTransition(async () => {
-      const { name, age, pathology, email, phone, notes, status } = data
+      const { name, age, pathology, email, phone, notes, status } = data;
 
       const result = await updateClient({
         id: client.id,
@@ -72,22 +90,31 @@ export function EditClientDialog({ open, onOpenChange, client }: EditClientDialo
         phone,
         notes,
         status,
-      })
+      });
 
       if (!result.success) {
-        toast.error(result.error)
-        return
+        toast.error(result.error);
+        return;
       }
 
-      toast.success("Información actualizada correctamente")
-      onOpenChange(false)
-    })
+      toast.success("Información actualizada correctamente");
+      onOpenChange(false);
+    });
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(newOpen) => {
+        if (!newOpen && isPending) return;
+        onOpenChange(newOpen);
+      }}
+    >
       <DialogContent scrollable>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full overflow-hidden">
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="flex flex-col h-full overflow-hidden"
+        >
           <DialogHeader className="p-6 pb-2">
             <DialogTitle>Editar información del cliente</DialogTitle>
             <DialogDescription>
@@ -95,116 +122,155 @@ export function EditClientDialog({ open, onOpenChange, client }: EditClientDialo
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
-            <FieldGroup>
-              <Controller
-                control={form.control}
-                name="name"
-                render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel className="gap-0.5" htmlFor="edit-name">Nombre completo<span className="text-red-500">*</span></FieldLabel>
-                    <Input {...field} id="edit-name" />
-                    {fieldState.error && <FieldError errors={[fieldState.error]} />}
-                  </Field>
-                )}
-              />
-
-              <div className="grid grid-cols-2 gap-4">
+            <fieldset disabled={isPending}>
+              <FieldGroup>
                 <Controller
                   control={form.control}
-                  name="age"
+                  name="name"
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel className="gap-0.5" htmlFor="edit-age">Edad<span className="text-red-500">*</span></FieldLabel>
-                      <Input
-                        {...field}
-                        id="edit-age"
-                        type="number"
-                        value={(field.value as number | string) ?? ""}
-                        onChange={e => field.onChange(e.target.value)}
-                      />
-                      {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                      <FieldLabel className="gap-0.5" htmlFor="edit-name">
+                        Nombre completo<span className="text-red-500">*</span>
+                      </FieldLabel>
+                      <Input {...field} id="edit-name" />
+                      {fieldState.error && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
                     </Field>
                   )}
                 />
+
+                <div className="grid grid-cols-2 gap-4">
+                  <Controller
+                    control={form.control}
+                    name="age"
+                    render={({ field, fieldState }) => (
+                      <Field data-invalid={fieldState.invalid}>
+                        <FieldLabel className="gap-0.5" htmlFor="edit-age">
+                          Edad<span className="text-red-500">*</span>
+                        </FieldLabel>
+                        <Input
+                          {...field}
+                          id="edit-age"
+                          type="number"
+                          value={(field.value as number | string) ?? ""}
+                          onChange={(e) => field.onChange(e.target.value)}
+                        />
+                        {fieldState.error && (
+                          <FieldError errors={[fieldState.error]} />
+                        )}
+                      </Field>
+                    )}
+                  />
+                  <Controller
+                    control={form.control}
+                    name="phone"
+                    render={({ field, fieldState }) => (
+                      <Field data-invalid={fieldState.invalid}>
+                        <FieldLabel htmlFor="edit-phone">
+                          Teléfono (opcional)
+                        </FieldLabel>
+                        <Input {...field} id="edit-phone" />
+                        {fieldState.error && (
+                          <FieldError errors={[fieldState.error]} />
+                        )}
+                      </Field>
+                    )}
+                  />
+                </div>
+
                 <Controller
                   control={form.control}
-                  name="phone"
+                  name="email"
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel htmlFor="edit-phone">Teléfono (opcional)</FieldLabel>
-                      <Input {...field} id="edit-phone" />
-                      {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                      <FieldLabel htmlFor="edit-email">
+                        Email (opcional)
+                      </FieldLabel>
+                      <Input {...field} id="edit-email" type="email" />
+                      {fieldState.error && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
                     </Field>
                   )}
                 />
-              </div>
 
-              <Controller
-                control={form.control}
-                name="email"
-                render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="edit-email">Email (opcional)</FieldLabel>
-                    <Input {...field} id="edit-email" type="email" />
-                    {fieldState.error && <FieldError errors={[fieldState.error]} />}
-                  </Field>
-                )}
-              />
+                <Controller
+                  control={form.control}
+                  name="pathology"
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel className="gap-0.5" htmlFor="edit-pathology">
+                        Patología<span className="text-red-500">*</span>
+                      </FieldLabel>
+                      <Input {...field} id="edit-pathology" />
+                      {fieldState.error && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </Field>
+                  )}
+                />
 
-              <Controller
-                control={form.control}
-                name="pathology"
-                render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel className="gap-0.5" htmlFor="edit-pathology">Patología<span className="text-red-500">*</span></FieldLabel>
-                    <Input {...field} id="edit-pathology" />
-                    {fieldState.error && <FieldError errors={[fieldState.error]} />}
-                  </Field>
-                )}
-              />
+                <Controller
+                  control={form.control}
+                  name="notes"
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel className="gap-0.5" htmlFor="edit-notes">
+                        Notas (opcional)
+                      </FieldLabel>
+                      <Textarea {...field} id="edit-notes" rows={4} />
+                      {fieldState.error && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </Field>
+                  )}
+                />
 
-              <Controller
-                control={form.control}
-                name="notes"
-                render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel className="gap-0.5" htmlFor="edit-notes">Notas (opcional)</FieldLabel>
-                    <Textarea {...field} id="edit-notes" rows={4} />
-                    {fieldState.error && <FieldError errors={[fieldState.error]} />}
-                  </Field>
-                )}
-              />
-
-              <Controller
-                control={form.control}
-                name="status"
-                render={({ field }) => (
-                  <div className="grid gap-2">
-                    <Label htmlFor="edit-status">Estatus</Label>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <SelectTrigger className="w-1/2" id="edit-status">
-                        <SelectValue placeholder="Selecciona el estatus" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="Activo">Activo</SelectItem>
-                        <SelectItem value="Inactivo">Inactivo</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                )}
-              />
-            </FieldGroup>
+                <Controller
+                  control={form.control}
+                  name="status"
+                  render={({ field }) => (
+                    <div className="grid gap-2">
+                      <Label htmlFor="edit-status">Estatus</Label>
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        disabled={isPending}
+                      >
+                        <SelectTrigger className="w-1/2" id="edit-status">
+                          <SelectValue placeholder="Selecciona el estatus" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Activo">Activo</SelectItem>
+                          <SelectItem value="Inactivo">Inactivo</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                />
+              </FieldGroup>
+            </fieldset>
           </div>
           <DialogFooter className="p-6 pt-2">
-            <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>
+            <Button
+              variant="outline"
+              type="button"
+              onClick={() => onOpenChange(false)}
+              disabled={isPending}
+            >
               Cancelar
             </Button>
-            <Button type="submit" disabled={isPending}>
-              {isPending ? "Guardando..." : "Guardar cambios"}
-            </Button>
+            <LoadingButton
+              type="submit"
+              loading={isPending}
+              loadingText="Guardando..."
+            >
+              Guardar cambios
+            </LoadingButton>
           </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

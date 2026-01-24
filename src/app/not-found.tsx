@@ -1,6 +1,6 @@
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/core/ui/button";
-import { ArrowLeft } from "lucide-react";
 
 export default function NotFound() {
   return (
@@ -15,7 +15,8 @@ export default function NotFound() {
               Página no encontrada
             </h2>
             <p className="mx-auto max-w-[500px] text-muted-foreground md:text-lg">
-              Lo sentimos, la página que estás buscando no existe o ha sido movida.
+              Lo sentimos, la página que estás buscando no existe o ha sido
+              movida.
             </p>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import { z } from "zod"
+import { z } from "zod";
 
 export const packageDefSchema = z.object({
   id: z.string(),
@@ -6,6 +6,6 @@ export const packageDefSchema = z.object({
   sessions: z.number(),
   price: z.number(),
   status: z.enum(["Activo", "Inactivo"]),
-})
+});
 
-export type PackageDef = z.infer<typeof packageDefSchema>
+export type PackageDef = z.infer<typeof packageDefSchema>;

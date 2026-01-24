@@ -1,42 +1,62 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
+import { useEffect, useState } from "react";
 
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/core/ui/select"
-
-import { HistorySummary } from "./history-summary"
-import { PaymentsList } from "@/modules/payments/components/payments-list"
-import { SessionsList } from "@/modules/sessions/components/sessions-list"
-import { packageNames } from "@/shared/constants/packages"
-import { formatPackageDate } from "@/shared/utils/format"
-
-import { getFullClientPaymentsAction, getFullClientSessionsAction } from "@/modules/clients/actions/get-full-history"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/core/ui/select";
+import {
+  getFullClientPaymentsAction,
+  getFullClientSessionsAction,
+} from "@/modules/clients/queries/details/get-full-history";
+import { PaymentsList } from "@/modules/payments/components/payments-list";
+import { SessionsList } from "@/modules/sessions/components/sessions-list";
+import { packageNames } from "@/shared/constants/packages";
+import { formatPackageDate } from "@/shared/utils/format";
+import { HistorySummary } from "./history-summary";
 
 interface ClientHistoryProps {
-  clientId: string
+  clientId: string;
   packages: {
-    id: string
-    type: string
-    startDate: Date
-  }[]
-  payments: any[]
-  sessions: any[]
-  hasMorePayments: boolean
-  hasMoreSessions: boolean
+    id: string;
+    type: string;
+    startDate: Date;
+  }[];
+  payments: any[];
+  sessions: any[];
+  hasMorePayments: boolean;
+  hasMoreSessions: boolean;
+  totals?: {
+    totalEarnings: number;
+    totalSessions: number;
+    totalPackages: number;
+  };
 }
 
-export function ClientHistory({ clientId, packages, payments: initialPayments, sessions: initialSessions, hasMorePayments: initialHasMorePayments, hasMoreSessions: initialHasMoreSessions }: ClientHistoryProps) {
-  const [historyFilterId, setHistoryFilterId] = useState<string>("all")
+export function ClientHistory({
+  clientId,
+  packages,
+  payments: initialPayments,
+  sessions: initialSessions,
+  hasMorePayments: initialHasMorePayments,
+  hasMoreSessions: initialHasMoreSessions,
+  totals,
+}: ClientHistoryProps) {
+  const [historyFilterId, setHistoryFilterId] = useState<string>("all");
 
   // State for data management
-  const [payments, setPayments] = useState(initialPayments)
-  const [sessions, setSessions] = useState(initialSessions)
+  const [payments, setPayments] = useState(initialPayments);
+  const [sessions, setSessions] = useState(initialSessions);
 
   // State for expanded view
-  const [isPaymentsExpanded, setIsPaymentsExpanded] = useState(false)
-  const [isSessionsExpanded, setIsSessionsExpanded] = useState(false)
-  const [isPaymentsLoading, setIsPaymentsLoading] = useState(false)
-  const [isSessionsLoading, setIsSessionsLoading] = useState(false)
+  const [isPaymentsExpanded, setIsPaymentsExpanded] = useState(false);
+  const [isSessionsExpanded, setIsSessionsExpanded] = useState(false);
+  const [isPaymentsLoading, setIsPaymentsLoading] = useState(false);
+  const [isSessionsLoading, setIsSessionsLoading] = useState(false);
 
   // Sync with props when they change (e.g. after revalidatePath)
   useEffect(() => {
@@ -45,7 +65,7 @@ export function ClientHistory({ clientId, packages, payments: initialPayments, s
     } else {
       setPayments(initialPayments);
     }
-  }, [initialPayments])
+  }, [initialPayments]);
 
   useEffect(() => {
     if (isSessionsExpanded) {
@@ -53,42 +73,43 @@ export function ClientHistory({ clientId, packages, payments: initialPayments, s
     } else {
       setSessions(initialSessions);
     }
-  }, [initialSessions])
-
+  }, [initialSessions]);
 
   const loadFullPayments = async () => {
-    setIsPaymentsLoading(true)
+    setIsPaymentsLoading(true);
     try {
-      const fullPayments = await getFullClientPaymentsAction(clientId)
-      setPayments(fullPayments)
-      setIsPaymentsExpanded(true)
+      const fullPayments = await getFullClientPaymentsAction(clientId);
+      setPayments(fullPayments);
+      setIsPaymentsExpanded(true);
     } catch (error) {
-      console.error("Failed to load full payments", error)
+      console.error("Failed to load full payments", error);
     } finally {
-      setIsPaymentsLoading(false)
+      setIsPaymentsLoading(false);
     }
-  }
+  };
 
   const loadFullSessions = async () => {
-    setIsSessionsLoading(true)
+    setIsSessionsLoading(true);
     try {
-      const fullSessions = await getFullClientSessionsAction(clientId)
-      setSessions(fullSessions)
-      setIsSessionsExpanded(true)
+      const fullSessions = await getFullClientSessionsAction(clientId);
+      setSessions(fullSessions);
+      setIsSessionsExpanded(true);
     } catch (error) {
-      console.error("Failed to load full sessions", error)
+      console.error("Failed to load full sessions", error);
     } finally {
-      setIsSessionsLoading(false)
+      setIsSessionsLoading(false);
     }
-  }
+  };
 
-  const filteredPayments = historyFilterId === "all"
-    ? payments
-    : payments.filter((p: any) => p.packageId === historyFilterId)
+  const filteredPayments =
+    historyFilterId === "all"
+      ? payments
+      : payments.filter((p: any) => p.packageId === historyFilterId);
 
-  const filteredSessions = historyFilterId === "all"
-    ? sessions
-    : sessions.filter((s: any) => s.packageId === historyFilterId)
+  const filteredSessions =
+    historyFilterId === "all"
+      ? sessions
+      : sessions.filter((s: any) => s.packageId === historyFilterId);
 
   const showLoadMorePayments = !isPaymentsExpanded && initialHasMorePayments;
   const showLoadMoreSessions = !isSessionsExpanded && initialHasMoreSessions;
@@ -97,8 +118,12 @@ export function ClientHistory({ clientId, packages, payments: initialPayments, s
     <div className="space-y-6">
       <div className="flex md:flex-row flex-col gap-6 md:justify-between items-start">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight mb-2">Historial del cliente</h2>
-          <p className="text-muted-foreground">Registro completo de pagos y sesiones</p>
+          <h2 className="text-2xl font-bold tracking-tight mb-2">
+            Historial del cliente
+          </h2>
+          <p className="text-muted-foreground">
+            Registro completo de pagos y sesiones
+          </p>
         </div>
         <div className="flex gap-4 items-center">
           <div>
@@ -108,9 +133,10 @@ export function ClientHistory({ clientId, packages, payments: initialPayments, s
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todos los paquetes</SelectItem>
-                {packages.map(pkg => (
+                {packages.map((pkg) => (
                   <SelectItem key={pkg.id} value={pkg.id}>
-                    {packageNames[pkg.type] || pkg.type} - {formatPackageDate(pkg.startDate)}
+                    {packageNames[pkg.type] || pkg.type} -{" "}
+                    {formatPackageDate(pkg.startDate)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -120,9 +146,12 @@ export function ClientHistory({ clientId, packages, payments: initialPayments, s
       </div>
 
       <HistorySummary
-        totalEarnings={payments.reduce((sum: number, p: any) => sum + p.amount, 0)}
-        totalSessions={sessions.length}
-        totalPackages={packages.length}
+        totalEarnings={
+          totals?.totalEarnings ??
+          payments.reduce((sum: number, p: any) => sum + p.amount, 0)
+        }
+        totalSessions={totals?.totalSessions ?? sessions.length}
+        totalPackages={totals?.totalPackages ?? packages.length}
       />
 
       <PaymentsList
@@ -140,7 +169,6 @@ export function ClientHistory({ clientId, packages, payments: initialPayments, s
         isLoadingMore={isSessionsLoading}
         showLoadMore={showLoadMoreSessions}
       />
-
     </div>
-  )
+  );
 }

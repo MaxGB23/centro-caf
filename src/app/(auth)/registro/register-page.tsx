@@ -1,5 +1,5 @@
-import { SignupForm } from './register-form';
-import Image from 'next/image';
+import Image from "next/image";
+import { SignupForm } from "./register-form";
 
 export function RegisterPage() {
   return (
@@ -20,7 +20,7 @@ export function RegisterPage() {
         />
       </div>
     </div>
-  )
+  );
 }
 
 export default RegisterPage;

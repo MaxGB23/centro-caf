@@ -1,11 +1,11 @@
 "use client";
 
-import { LoadingButton } from "@/shared/components/ui/loading-button";
-import { authClient } from "@/core/auth/auth-client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { authClient } from "@/core/auth/auth-client";
 import { getErrorMessage } from "@/core/errors/error-mapping";
+import { LoadingButton } from "@/shared/components/ui/loading-button";
 
 export function LogoutButton() {
   const [loading, setLoading] = useState(false);
@@ -29,12 +29,12 @@ export function LogoutButton() {
     router.push("/login");
   }
 
-
   return (
     <LoadingButton
       variant="destructive"
       onClick={handleLogout}
       loading={loading}
+      loadingText="Cerrando..."
       className="w-full"
     >
       Cerrar Sesión

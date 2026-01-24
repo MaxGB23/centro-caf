@@ -1,20 +1,24 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import prisma from "@/core/db/prisma";
-import { SessionStatus } from "@/core/db/generated/prisma/client";
-import { z } from "zod";
-import { handleActionError } from "@/core/errors/handle-action-error";
-import { getErrorMessage } from "@/core/errors/error-mapping";
-import { APP_ERROR_CODES } from "@/core/errors/error-codes";
+
 import { validateEditorOrAdmin } from "@/core/auth/guards";
-import { SessionRecord } from "@/core/db/generated/prisma/client";
-import { ActionResult } from "@/types";
-
-import { createSessionFormSchema } from "../schemas";
+import {
+  type SessionRecord,
+  SessionStatus,
+} from "@/core/db/generated/prisma/client";
+import prisma from "@/core/db/prisma";
+import { APP_ERROR_CODES } from "@/core/errors/error-codes";
+import { getErrorMessage } from "@/core/errors/error-mapping";
+import { handleActionError } from "@/core/errors/handle-action-error";
+import { packageSessionLimits } from "@/shared/constants/packages";
 import { parseCDMXToUTC } from "@/shared/utils/date-helpers";
+import type { ActionResult } from "@/types";
+import { createSessionFormSchema, type CreateSessionActionValues } from "../schemas";
 
-export async function createSession(data: z.infer<typeof createSessionFormSchema>): Promise<ActionResult<SessionRecord>> {
+export async function createSession(
+  data: CreateSessionActionValues,
+): Promise<ActionResult<SessionRecord>> {
   await validateEditorOrAdmin();
 
   const result = createSessionFormSchema.safeParse(data);
@@ -45,15 +49,6 @@ export async function createSession(data: z.infer<typeof createSessionFormSchema
         error: getErrorMessage(APP_ERROR_CODES.PACKAGE_NOT_FOUND),
       };
     }
-
-    // Mapeo de tipos de paquete a número máximo de sesiones
-    const packageSessionLimits: Record<string, number> = {
-      S1: 1,
-      S5: 5,
-      S10: 10,
-      S15: 15,
-      S20: 20,
-    };
 
     const maxSessions = packageSessionLimits[clientPackage.packageType];
     const currentSessionsCount = clientPackage.sessions.length;

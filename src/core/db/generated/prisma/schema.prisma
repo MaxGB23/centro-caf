@@ -1,0 +1,189 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/core/db/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  role          Role      @default(Viewer)
+  position      Position  @default(Otro)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  accounts      Account[]
+  sessions      Session[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model Client {
+  id           String          @id @default(uuid())
+  name         String
+  age          Int
+  pathology    String
+  email        String?
+  phone        String?
+  notes        String?
+  status       ClientStatus    @default(Activo)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  appointments Appointment[]
+  packages     ClientPackage[]
+
+  @@map("clients")
+}
+
+model ClientPackage {
+  id          String          @id @default(uuid())
+  clientId    String
+  packageType PackageType
+  totalPrice  Int
+  status      PackageStatus   @default(Activo)
+  startDate   DateTime        @default(now())
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  client      Client          @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  payments    Payment[]
+  sessions    SessionRecord[]
+
+  @@index([clientId])
+  @@map("client_packages")
+}
+
+model SessionRecord {
+  id              String        @id @default(uuid())
+  clientPackageId String
+  sessionNumber   Int
+  sessionDate     DateTime?
+  status          SessionStatus @default(Pendiente)
+  createdAt       DateTime      @default(now())
+  clientPackage   ClientPackage @relation(fields: [clientPackageId], references: [id], onDelete: Cascade)
+
+  @@index([clientPackageId])
+  @@map("session_records")
+}
+
+model Payment {
+  id              String        @id @default(uuid())
+  clientPackageId String
+  amount          Int
+  type            PaymentType
+  paymentDate     DateTime      @default(now())
+  notes           String?
+  createdAt       DateTime      @default(now())
+  clientPackage   ClientPackage @relation(fields: [clientPackageId], references: [id], onDelete: Cascade)
+
+  @@index([clientPackageId])
+  @@map("payments")
+}
+
+model Appointment {
+  id         String   @id @default(uuid())
+  clientId   String?
+  startTime  DateTime
+  endTime    DateTime
+  calEventId String   @unique
+  createdAt  DateTime @default(now())
+  client     Client?  @relation(fields: [clientId], references: [id])
+
+  @@index([clientId])
+  @@map("appointments")
+}
+
+enum Role {
+  Viewer
+  Admin
+  Editor
+}
+
+enum Position {
+  Fisioterapeuta
+  Secretaria
+  Secretario
+  Otro
+}
+
+enum ClientStatus {
+  Activo
+  Inactivo
+}
+
+enum PackageStatus {
+  Activo
+  Adeudo
+  Pagado
+  Terminado
+}
+
+enum PackageType {
+  S1
+  S5
+  S10
+  S15
+  S20
+}
+
+enum SessionStatus {
+  Pendiente
+  Asistida
+  Cancelada
+}
+
+enum PaymentType {
+  Efectivo
+  Otro
+}

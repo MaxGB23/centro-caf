@@ -1,4 +1,4 @@
-'use server'
+"use server";
 
 import { validateSession } from "@/core/auth/guards";
 import prisma from "@/core/db/prisma";
@@ -8,7 +8,7 @@ export async function getClientSessions(
   options?: {
     limit?: number;
     offset?: number;
-  }
+  },
 ) {
   await validateSession();
   const sessions = await prisma.sessionRecord.findMany({
@@ -32,7 +32,7 @@ export async function getClientSessions(
     skip: options?.offset,
   });
 
-  return sessions.map(s => ({
+  return sessions.map((s) => ({
     id: s.id,
     sessionNumber: s.sessionNumber,
     date: s.sessionDate,

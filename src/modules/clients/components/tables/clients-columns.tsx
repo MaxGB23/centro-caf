@@ -1,14 +1,16 @@
-import Link from "next/link"
-import { ColumnDef } from "@tanstack/react-table"
-import { format, formatDistanceToNow } from "date-fns"
-import { es } from "date-fns/locale"
-import { IconCircleCheckFilled, IconX } from "@tabler/icons-react"
-import { Badge } from "@/core/ui/badge"
-import { Checkbox } from "@/core/ui/checkbox"
-import { Client } from "../../schemas"
-import { packageMap } from "../../constants"
-import { DragHandle } from "@/shared/components/data-table/components/drag-handle"
-import { ClientActions } from "./client-actions"
+import { IconCircleCheckFilled, IconX } from "@tabler/icons-react";
+import type { ColumnDef } from "@tanstack/react-table";
+import { format, formatDistanceToNow } from "date-fns";
+import { es } from "date-fns/locale";
+import Link from "next/link";
+import { Badge } from "@/core/ui/badge";
+import { Checkbox } from "@/core/ui/checkbox";
+import { DragHandle } from "@/shared/components/data-table/components/drag-handle";
+import { packageNames } from "@/shared/constants/packages";
+import type { Client } from "../../schemas";
+import { ClientActions } from "./client-actions";
+import { cn } from "@/core/utils";
+
 
 export const columns: ColumnDef<Client>[] = [
   {
@@ -47,7 +49,8 @@ export const columns: ColumnDef<Client>[] = [
     header: "Nombre",
     cell: ({ row }) => (
       <Link
-        href={`/dashboard/cliente/${row.original.id}`} prefetch={false}
+        href={`/dashboard/cliente/${row.original.id}`}
+        prefetch={false}
         className="text-primary font-medium hover:text-blue-600 dark:hover:text-blue-300"
       >
         {row.original.nombre}
@@ -58,12 +61,9 @@ export const columns: ColumnDef<Client>[] = [
   {
     accessorKey: "edad",
     header: "Edad",
-    cell: ({ row }) => (
-      <div className="text-sm pl-1">
-        {row.original.edad}
-      </div>
-    ),
-  }, {
+    cell: ({ row }) => <div className="text-sm pl-1">{row.original.edad}</div>,
+  },
+  {
     accessorKey: "patología",
     header: "Patología",
     cell: ({ row }) => (
@@ -77,7 +77,9 @@ export const columns: ColumnDef<Client>[] = [
     header: "Paquete",
     cell: ({ row }) => (
       <div className="text-sm">
-        {row.original.paqueteActivo ? packageMap[row.original.paqueteActivo] : "Sin paquete"}
+        {row.original.paqueteActivo
+          ? packageNames[row.original.paqueteActivo]
+          : "Sin paquete"}
       </div>
     ),
   },
@@ -85,9 +87,7 @@ export const columns: ColumnDef<Client>[] = [
     accessorKey: "sesiones",
     header: "Sesiones",
     cell: ({ row }) => (
-      <div className="text-sm pl-1.5">
-        {row.original.sesiones}
-      </div>
+      <div className="text-sm pl-1.5">{row.original.sesiones}</div>
     ),
   },
 
@@ -96,8 +96,8 @@ export const columns: ColumnDef<Client>[] = [
     header: "Estatus Cliente",
     enableColumnFilter: true,
     filterFn: (row, columnId, filterValue) => {
-      if (!filterValue) return true
-      return String(row.getValue(columnId)) === String(filterValue)
+      if (!filterValue) return true;
+      return String(row.getValue(columnId)) === String(filterValue);
     },
     cell: ({ row }) => (
       <>
@@ -108,7 +108,10 @@ export const columns: ColumnDef<Client>[] = [
           </Badge>
         )}
         {row.original.estatusCliente === "Inactivo" && (
-          <Badge variant="outline" className="gap-1.5 p-4 py-2 text-sm bg-gray-50 text-black dark:bg-neutral-900 dark:text-white">
+          <Badge
+            variant="outline"
+            className="gap-1.5 p-4 py-2 text-sm bg-gray-50 text-black dark:bg-neutral-900 dark:text-white"
+          >
             <IconX className="text-destructive dark:text-pink-400" />
             Inactivo
           </Badge>
@@ -123,26 +126,19 @@ export const columns: ColumnDef<Client>[] = [
       <>
         {row.original.estatusPaquete === "Activo" ? (
           row.original.adeudo <= 0 ? (
-            <Badge
-              variant="outline" className="gap-1.5 p-4 py-2 text-sm">
+            <Badge variant="outline" className="gap-1.5 p-4 py-2 text-sm">
               <IconCircleCheckFilled className="text-blue-500 dark:text-cyan-400" />
               Activo/Pagado
             </Badge>
           ) : (
-            <Badge
-              variant="outline"
-              className="gap-1.5 p-4 py-2 text-sm"
-            >
+            <Badge variant="outline" className="gap-1.5 p-4 py-2 text-sm">
               <IconCircleCheckFilled className="text-destructive dark:text-pink-500" />
               Activo/Adeudo
             </Badge>
           )
         ) : (
           // <div className="text-sm text-muted-foreground pl-2">Sin paquete</div>
-          <Badge
-            variant="outline"
-            className="gap-1.5 p-4 py-2 text-sm"
-          >
+          <Badge variant="outline" className="gap-1.5 p-4 py-2 text-sm">
             <IconCircleCheckFilled />
             Sin paquete
           </Badge>
@@ -154,31 +150,43 @@ export const columns: ColumnDef<Client>[] = [
   {
     accessorKey: "adeudo",
     header: "Adeudo",
-    cell: ({ row }) => (
-      <div className={`${row.original.adeudo > 0
-        ? "text-red-500 dark:text-destructive text-lg font-semibold"
-        : row.original.adeudo < 0
-          ? "text-blue-500 dark:text-blue-300 text-lg font-semibold"
-          : "text-black dark:text-white"
-        }`}
-      >
-        {row.original.adeudo === 0
-          ? "Al corriente"
-          : `$${row.original.adeudo}`}
-      </div>
+    cell: ({ row }) => {
+      const { adeudo, paqueteActivo } = row.original;
+      const isPaid = adeudo === 0;
+      const hasPackage = !!paqueteActivo;
 
-    ),
+      return (
+        <div
+          className={cn("font-semibold", {
+            "text-base": isPaid,
+            "text-lg": !isPaid,
+            "text-red-500 dark:text-destructive": adeudo > 0,
+            "text-blue-500 dark:text-blue-300": adeudo <= 0,
+            "text-muted-foreground dark:text-muted-foreground font-normal text-[15px]": !hasPackage,
+          })}
+        >
+          {adeudo !== 0
+            ? `$${adeudo}`
+            : !hasPackage
+              ? "Sin paquete"
+              : "Pagado"}
+        </div>
+      );
+    },
   },
   {
     accessorKey: "Cita",
     header: "Próxima Cita",
     cell: ({ row }) => {
-      const date = row.original.siguienteSesion
+      const date = row.original.siguienteSesion;
 
-      if (!date) return <div className="text-sm text-muted-foreground">No programada</div>
+      if (!date)
+        return (
+          <div className="text-sm text-muted-foreground">No programada</div>
+        );
 
-      const sessionDate = new Date(date)
-      const isOverdue = sessionDate < new Date()
+      const sessionDate = new Date(date);
+      const isOverdue = sessionDate < new Date();
       return (
         <div className="text-sm">
           <div suppressHydrationWarning>
@@ -186,7 +194,9 @@ export const columns: ColumnDef<Client>[] = [
           </div>
           <span
             suppressHydrationWarning
-            className={`text-xs ${isOverdue ? "font-medium text-destructive/90 dark:text-destructive dark:brightness-110" : "font-medium text-blue-500/90 dark:text-blue-300"}`}
+            className={cn("text-xs font-medium",
+              isOverdue ? "text-destructive/90 dark:text-destructive dark:brightness-110" : "text-blue-500/90 dark:text-blue-300"
+            )}
           >
             {isOverdue ? "Atrasada " : "Cita en "}
             {formatDistanceToNow(sessionDate, {
@@ -195,12 +205,11 @@ export const columns: ColumnDef<Client>[] = [
             }).replace("alrededor de ", "")}
           </span>
         </div>
-      )
+      );
     },
   },
   {
     id: "actions",
     cell: ({ row }) => <ClientActions id={row.original.id} />,
   },
-
-]
+];

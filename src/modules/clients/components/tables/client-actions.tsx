@@ -1,13 +1,18 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { IconDotsVertical, IconTrash } from "@tabler/icons-react"
-import { Button } from "@/core/ui/button"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/core/ui/dropdown-menu"
-import { DeleteClientDialog } from "../dialogs/delete-client-dialog"
+import { IconDotsVertical, IconTrash } from "@tabler/icons-react";
+import { useState } from "react";
+import { Button } from "@/core/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/core/ui/dropdown-menu";
+import { DeleteClientDialog } from "../dialogs/delete-client-dialog";
 
 export function ClientActions({ id }: { id: string }) {
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   return (
     <>
@@ -22,12 +27,12 @@ export function ClientActions({ id }: { id: string }) {
             <span className="sr-only">Abrir menu</span>
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-40">
+        <DropdownMenuContent align="end" className="w-32">
           <DropdownMenuItem
             variant="default"
             onSelect={() => setIsDeleteDialogOpen(true)}
           >
-            <IconTrash className="mr-2 h-4 w-4 text-destructive" />
+            <IconTrash className="mr-2 size-4 text-destructive" />
             Eliminar
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -39,5 +44,5 @@ export function ClientActions({ id }: { id: string }) {
         clientId={id}
       />
     </>
-  )
+  );
 }

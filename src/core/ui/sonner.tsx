@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import {
   CircleCheckIcon,
@@ -6,22 +6,26 @@ import {
   Loader2Icon,
   OctagonXIcon,
   TriangleAlertIcon,
-} from "lucide-react"
-import { useTheme } from "next-themes"
-import { Toaster as Sonner, type ToasterProps } from "sonner"
+} from "lucide-react";
+import { useTheme } from "next-themes";
+import { Toaster as Sonner, type ToasterProps } from "sonner";
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme()
+  const { theme = "system" } = useTheme();
 
   return (
     <Sonner
       theme={theme as ToasterProps["theme"]}
-      position="top-right"      
+      position="top-right"
       className="toaster group"
       icons={{
-        success: <CircleCheckIcon className="size-4 text-green-500 dark:text-green-300" />,
+        success: (
+          <CircleCheckIcon className="size-4 text-green-500 dark:text-green-300" />
+        ),
         info: <InfoIcon className="size-4 text-blue-500 dark:text-cyan-400" />,
-        warning: <TriangleAlertIcon className="size-4 text-yellow-600 dark:text-yellow-300" />,
+        warning: (
+          <TriangleAlertIcon className="size-4 text-yellow-600 dark:text-yellow-300" />
+        ),
         error: <OctagonXIcon className="size-4 text-destructive" />,
         loading: <Loader2Icon className="size-4 animate-spin" />,
       }}
@@ -35,7 +39,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }
       {...props}
     />
-  )
-}
+  );
+};
 
-export { Toaster }
+export { Toaster };

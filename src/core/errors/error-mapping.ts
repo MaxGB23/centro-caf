@@ -1,6 +1,6 @@
-import { APP_ERRORS_ES } from "./error-messages";
-import { PRISMA_ERROR_CODES } from "./error-codes";
 import { ForbiddenError, UnauthorizedError } from "./custom-errors";
+import { PRISMA_ERROR_CODES } from "./error-codes";
+import { APP_ERRORS_ES } from "./error-messages";
 
 export interface AppError {
   code: string;
@@ -28,14 +28,14 @@ export function mapToAppError(error: unknown): AppError | null {
     if (error instanceof UnauthorizedError) {
       return {
         code: "UNAUTHORIZED",
-        message: error.message
+        message: error.message,
       };
     }
 
     if (error instanceof ForbiddenError) {
       return {
         code: "FORBIDDEN",
-        message: error.message
+        message: error.message,
       };
     }
 
@@ -61,7 +61,8 @@ export function mapToAppError(error: unknown): AppError | null {
     if (prismaError.code === PRISMA_ERROR_CODES.FOREIGN_KEY_CONSTRAINT_FAILED) {
       return {
         code: "FOREIGN_KEY_CONSTRAINT",
-        message: "El registro no puede ser eliminado porque tiene registros relacionados.",
+        message:
+          "El registro no puede ser eliminado porque tiene registros relacionados.",
       };
     }
 
@@ -71,7 +72,7 @@ export function mapToAppError(error: unknown): AppError | null {
       const code = betterAuthError.body.code;
       return {
         code: code,
-        message: getErrorMessage(code)
+        message: getErrorMessage(code),
       };
     }
 

@@ -1,9 +1,9 @@
 import { validateSession } from "@/core/auth/guards";
 import prisma from "@/core/db/prisma";
 import {
-  getPackageSessionsTotal,
-  calculateTotalPaid,
   calculateSessionsCompleted,
+  calculateTotalPaid,
+  getPackageSessionsTotal,
 } from "@/shared/utils/package-utils";
 
 /**
@@ -24,7 +24,7 @@ export const getClientPackages = async (clientId: string) => {
     },
   });
 
-  return packages.map(pkg => {
+  return packages.map((pkg) => {
     const paid = calculateTotalPaid(pkg.payments);
     const completed = calculateSessionsCompleted(pkg.sessions);
     const totalSessions = getPackageSessionsTotal(pkg.packageType);

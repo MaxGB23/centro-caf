@@ -1,8 +1,7 @@
-import ProfileInfoPage from "./profile-info-page";
 import { requireSession } from "@/core/auth/guards";
+import ProfileInfoPage from "./profile-info-page";
 
 export default async function ProfilePage() {
-
   const { user } = await requireSession();
 
   return (
@@ -11,4 +10,3 @@ export default async function ProfilePage() {
     </div>
   );
 }
-

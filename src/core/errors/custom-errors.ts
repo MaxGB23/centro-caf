@@ -1,4 +1,3 @@
-
 export class UnauthorizedError extends Error {
   constructor(message = "Debes iniciar sesión para realizar esta acción") {
     super(message);

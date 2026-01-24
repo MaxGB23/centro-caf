@@ -1,10 +1,9 @@
-import { LoginForm } from "./login-form"
-import { auth } from "@/core/auth/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { auth } from "@/core/auth/auth";
+import { LoginForm } from "./login-form";
 
 export default async function LoginPage() {
-
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -19,5 +18,5 @@ export default async function LoginPage() {
         <LoginForm />
       </div>
     </div>
-  )
+  );
 }

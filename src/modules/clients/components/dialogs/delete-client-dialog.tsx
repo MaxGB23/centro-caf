@@ -1,37 +1,54 @@
-"use client"
+"use client";
 
-import { useTransition } from "react"
-import { IconLoader } from "@tabler/icons-react"
-import { toast } from "sonner"
-import { deleteClient } from "@/modules/clients/actions/delete-client"
-import { Button } from "@/core/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/core/ui/dialog"
+import { useTransition } from "react";
+import { toast } from "sonner";
+import { Button } from "@/core/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/core/ui/dialog";
+import { deleteClient } from "@/modules/clients/actions/delete-client";
+import { LoadingButton } from "@/shared/components/ui/loading-button";
 
 interface DeleteClientDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  clientId: string
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  clientId: string;
 }
 
-export function DeleteClientDialog({ open, onOpenChange, clientId }: DeleteClientDialogProps) {
-  const [isPending, startTransition] = useTransition()
+export function DeleteClientDialog({
+  open,
+  onOpenChange,
+  clientId,
+}: DeleteClientDialogProps) {
+  const [isPending, startTransition] = useTransition();
 
   function onDelete() {
     startTransition(async () => {
-      const result = await deleteClient(clientId)
+      const result = await deleteClient(clientId);
 
       if (!result.success) {
-        toast.error(result.error)
-        return
+        toast.error(result.error);
+        return;
       }
 
-      toast.success("Cliente eliminado correctamente")
-      onOpenChange(false)
-    })
+      toast.success("Cliente eliminado correctamente");
+      onOpenChange(false);
+    });
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(newOpen) => {
+        if (!newOpen && isPending) return;
+        onOpenChange(newOpen);
+      }}
+    >
       <DialogContent>
         <DialogHeader>
           <DialogTitle>¿Estás completamente seguro?</DialogTitle>
@@ -48,22 +65,16 @@ export function DeleteClientDialog({ open, onOpenChange, clientId }: DeleteClien
           >
             Cancelar
           </Button>
-          <Button
+          <LoadingButton
             variant="destructive"
             onClick={onDelete}
-            disabled={isPending}
+            loading={isPending}
+            loadingText="Eliminando..."
           >
-            {isPending ? (
-              <>
-                <IconLoader className="mr-2 h-4 w-4 animate-spin" />
-                Eliminando...
-              </>
-            ) : (
-              "Eliminar cliente"
-            )}
-          </Button>
+            Eliminar cliente
+          </LoadingButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

@@ -1,11 +1,7 @@
-"use client"
+"use client";
 
-import { formatChartDate, formatChartMonth } from "@/shared/utils/format"
-
-import * as React from "react"
-import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
-
-import { useIsMobile } from "@/hooks/use-mobile"
+import * as React from "react";
+import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 import {
   Card,
   CardAction,
@@ -13,33 +9,32 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/core/ui/card"
+} from "@/core/ui/card";
 import {
-  ChartConfig,
+  type ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@/core/ui/chart"
+} from "@/core/ui/chart";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/core/ui/select"
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@/core/ui/toggle-group"
+} from "@/core/ui/select";
+import { ToggleGroup, ToggleGroupItem } from "@/core/ui/toggle-group";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { formatChartDate, formatChartMonth } from "@/shared/utils/format";
 
 // import { chartData } from "@/modules/clients/data/chart-data"
 
-export const description = "An interactive area chart"
+export const description = "An interactive area chart";
 
 const CHART_COLORS = {
   desktop: "var(--chart-6)",
   mobile: "var(--chart-6)",
-}
+};
 
 const chartConfig = {
   visitors: {
@@ -53,41 +48,43 @@ const chartConfig = {
     label: "Pacientes Activos",
     color: CHART_COLORS.mobile,
   },
-} satisfies ChartConfig
+} satisfies ChartConfig;
 
-import { getChartDataAction } from "@/modules/clients/actions/get-chart-data-action"
+import { getChartDataAction } from "@/modules/clients/queries/analytics/get-chart-data";
 
 // ...
 
 export function ChartAreaInteractive() {
-  const isMobile = useIsMobile()
-  const [timeRange, setTimeRange] = React.useState("30d")
-  const [data, setData] = React.useState<{ date: string; ganancias: number; pacientes: number }[]>([])
+  const isMobile = useIsMobile();
+  const [timeRange, setTimeRange] = React.useState("30d");
+  const [data, setData] = React.useState<
+    { date: string; ganancias: number; pacientes: number }[]
+  >([]);
 
   React.useEffect(() => {
     if (isMobile) {
-      setTimeRange("30d")
+      setTimeRange("30d");
     }
-  }, [isMobile])
+  }, [isMobile]);
 
   React.useEffect(() => {
     const fetchData = async () => {
-      let days = 30
-      if (timeRange === "90d") days = 90
-      if (timeRange === "365d") days = 365
+      let days = 30;
+      if (timeRange === "90d") days = 90;
+      if (timeRange === "365d") days = 365;
 
       try {
-        const result = await getChartDataAction(days)
-        setData(result)
+        const result = await getChartDataAction(days);
+        setData(result);
       } catch (error) {
-        console.error("Failed to fetch chart data", error)
+        console.error("Failed to fetch chart data", error);
       }
-    }
-    fetchData()
-  }, [timeRange])
+    };
+    fetchData();
+  }, [timeRange]);
 
   // filteredData is now just data
-  const filteredData = data
+  const filteredData = data;
 
   return (
     <Card className="@container/card">
@@ -174,9 +171,9 @@ export function ChartAreaInteractive() {
               minTickGap={32}
               tickFormatter={(value) => {
                 if (timeRange === "365d") {
-                  return formatChartMonth(value)
+                  return formatChartMonth(value);
                 }
-                return formatChartDate(value)
+                return formatChartDate(value);
               }}
             />
             <ChartTooltip
@@ -206,5 +203,5 @@ export function ChartAreaInteractive() {
         </ChartContainer>
       </CardContent>
     </Card>
-  )
+  );
 }

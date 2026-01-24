@@ -1,11 +1,9 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { IconLoader, IconTrash } from "@tabler/icons-react"
-import { toast } from "sonner"
-import { deleteUser } from "../../actions/delete-user"
-import { getErrorMessage } from "@/core/errors/error-mapping"
-import { Button } from "@/core/ui/button"
+import { useTransition } from "react";
+import { toast } from "sonner";
+import { getErrorMessage } from "@/core/errors/error-mapping";
+import { Button } from "@/core/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -13,33 +11,45 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/core/ui/dialog"
+} from "@/core/ui/dialog";
+import { LoadingButton } from "@/shared/components/ui/loading-button";
+import { deleteUser } from "../../actions/delete-user";
 
 interface DeleteUserDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  userId: string
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  userId: string;
 }
 
-export function DeleteUserDialog({ open, onOpenChange, userId }: DeleteUserDialogProps) {
-  const [isDeleting, setIsDeleting] = React.useState(false)
+export function DeleteUserDialog({
+  open,
+  onOpenChange,
+  userId,
+}: DeleteUserDialogProps) {
+  const [isPending, startTransition] = useTransition();
 
-  async function onDelete() {
-    setIsDeleting(true)
-    try {
-      await deleteUser(userId)
-      toast.success("Usuario eliminado correctamente")
-      onOpenChange(false)
-    } catch (error: any) {
-      const message = getErrorMessage(error.message)
-      toast.error(message)
-    } finally {
-      setIsDeleting(false)
-    }
+  function onDelete() {
+    startTransition(async () => {
+      const result = await deleteUser({ id: userId });
+
+      if (!result.success) {
+        toast.error(result.error);
+        return;
+      }
+
+      toast.success("Usuario eliminado correctamente");
+      onOpenChange(false);
+    });
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(newOpen) => {
+        if (!newOpen && isPending) return;
+        onOpenChange(newOpen);
+      }}
+    >
       <DialogContent>
         <DialogHeader>
           <DialogTitle>¿Estás seguro?</DialogTitle>
@@ -52,26 +62,20 @@ export function DeleteUserDialog({ open, onOpenChange, userId }: DeleteUserDialo
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            disabled={isDeleting}
+            disabled={isPending}
           >
             Cancelar
           </Button>
-          <Button
+          <LoadingButton
             variant="destructive"
             onClick={onDelete}
-            disabled={isDeleting}
+            loading={isPending}
+            loadingText="Eliminando..."
           >
-            {isDeleting ? (
-              <>
-                <IconLoader className="mr-2 h-4 w-4 animate-spin" />
-                Eliminando...
-              </>
-            ) : (
-              "Eliminar usuario"
-            )}
-          </Button>
+            Eliminar usuario
+          </LoadingButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

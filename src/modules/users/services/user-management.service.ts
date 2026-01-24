@@ -18,26 +18,27 @@ export const UserManagementService = {
           password: data.password,
           name: data.name,
         },
-        asResponse: false
+        asResponse: false,
       });
 
       if (!res?.user) throw new Error("FAILED_TO_CREATE_USER");
       newUserId = res.user.id;
 
-      //  additional fields 'input: false' 
+      //  additional fields 'input: false'
       await prisma.user.update({
         where: { id: newUserId },
         data: {
           role: data.role as any,
-          position: data.position as any
-        }
+          position: data.position as any,
+        },
       });
 
       return { success: true, userId: newUserId };
-
     } catch (error) {
       if (newUserId) {
-        await prisma.user.delete({ where: { id: newUserId } }).catch(console.error);
+        await prisma.user
+          .delete({ where: { id: newUserId } })
+          .catch(console.error);
       }
       throw error;
     }
@@ -49,8 +50,8 @@ export const UserManagementService = {
     await prisma.user.update({
       where: { id },
       data: {
-        ...rest as any
-      }
+        ...(rest as any),
+      },
     });
 
     if (password) {
@@ -59,22 +60,38 @@ export const UserManagementService = {
         await prisma.account.updateMany({
           where: {
             userId: id,
-            providerId: "credential"
+            providerId: "credential",
           },
           data: {
-            password: hashedPassword
-          }
+            password: hashedPassword,
+          },
         });
       } catch (error) {
         console.error("Error al actualizar la contraseña:", error);
         // Retornar éxito parcial con advertencia
         return {
           success: true,
-          warning: "FAILED_TO_UPDATE_PASSWORD"
+          warning: "FAILED_TO_UPDATE_PASSWORD",
         };
       }
     }
 
     return { success: true };
-  }
+  },
+
+  async deleteUserAsAdmin(id: string) {
+    const session = await auth.api.getSession({
+      headers: await import("next/headers").then((mod) => mod.headers()),
+    });
+
+    if (!session?.user) {
+      throw new Error("UNAUTHORIZED");
+    }
+
+    if (session.user.id === id) {
+      throw new Error("CANNOT_DELETE_SELF");
+    }
+
+    await prisma.user.delete({ where: { id } });
+  },
 };

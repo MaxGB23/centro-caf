@@ -1,6 +1,5 @@
-
-import { AdministrationView } from "./administration-view";
 import Image from "next/image";
+import { AdministrationView } from "./administration-view";
 
 export default function AdministrationPage() {
   return (
@@ -17,8 +16,7 @@ export default function AdministrationPage() {
           sizes="(min-width: 768px) 50vw"
         />
       </div>
-      <div>
-      </div>
+      <div></div>
     </div>
-  )
+  );
 }

@@ -1,8 +1,11 @@
-import prisma from "@/core/db/prisma";
 import { unstable_cache } from "next/cache";
 import { validateSession } from "@/core/auth/guards";
+import prisma from "@/core/db/prisma";
 
-import { getCDMXLast3MonthsRange, getCDMXMonthRange } from "@/shared/utils/date-helpers";
+import {
+  getCDMXLast3MonthsRange,
+  getCDMXMonthRange,
+} from "@/shared/utils/date-helpers";
 
 // Basic stats for quick dashboard/analytics overview
 // Cached in Data Cache for 16 hours to reduce load
@@ -10,7 +13,8 @@ import { getCDMXLast3MonthsRange, getCDMXMonthRange } from "@/shared/utils/date-
 const _getAnalyticsBaseStats = unstable_cache(
   async () => {
     const { start: startOfMonth, end: endOfMonth } = getCDMXMonthRange();
-    const { start: startOfThreeMonthsAgo, end: endOfThreeMonthsAgo } = getCDMXLast3MonthsRange();
+    const { start: startOfThreeMonthsAgo, end: endOfThreeMonthsAgo } =
+      getCDMXLast3MonthsRange();
 
     const [monthlyEarnings, threeMonthsEarnings] = await Promise.all([
       // Monthly Earnings
@@ -45,8 +49,8 @@ const _getAnalyticsBaseStats = unstable_cache(
       threeMonthsEarnings: threeMonthsEarnings._sum.amount ?? 0,
     };
   },
-  ['analytics-base-stats'],
-  { revalidate: 57600, tags: ['analytics-base-stats'] } // 16 hours
+  ["analytics-base-stats"],
+  { revalidate: 57600, tags: ["analytics-base-stats"] }, // 16 hours
 );
 
 export const getAnalyticsBaseStats = async () => {
@@ -69,8 +73,8 @@ const _getHistoricalAnalytics = unstable_cache(
       historicalEarnings: historicalEarnings._sum.amount ?? 0,
     };
   },
-  ['analytics-historical'],
-  { revalidate: 604800, tags: ['analytics-historical'] } // 1 week
+  ["analytics-historical"],
+  { revalidate: 604800, tags: ["analytics-historical"] }, // 1 week
 );
 
 export const getHistoricalAnalytics = async () => {
@@ -86,25 +90,25 @@ const _getGroupedAnalyticsData = unstable_cache(
   async (
     startDate: Date,
     endDate: Date,
-    grouping: 'week' | 'fortnight' | 'month',
-    paymentEndDate?: Date // Optional specific end date for payments
+    grouping: "week" | "fortnight" | "month",
+    paymentEndDate?: Date, // Optional specific end date for payments
   ) => {
     // console.log("startDate", startDate, "endDate", endDate, "grouping", grouping, "paymentEndDate", paymentEndDate);
     // 1. Define Date Projection for Sessions (CDMX)
-    // We use a CTE or direct replacement. 
+    // We use a CTE or direct replacement.
     // CDMX Timestamp: "sessionDate" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Mexico_City'
 
     let dateProjectionSession = "";
     let dateProjectionPayment = "";
 
-    if (grouping === 'week') {
+    if (grouping === "week") {
       // Mondays as start of week
-      dateProjectionSession = `TO_CHAR(DATE_TRUNC('week', "sessionDate" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Mexico_City'), 'YYYY-MM-DD')`
-      dateProjectionPayment = `TO_CHAR(DATE_TRUNC('week', "paymentDate"), 'YYYY-MM-DD')`
-    } else if (grouping === 'month') {
-      dateProjectionSession = `TO_CHAR(DATE_TRUNC('month', "sessionDate" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Mexico_City'), 'YYYY-MM-DD')`
-      dateProjectionPayment = `TO_CHAR(DATE_TRUNC('month', "paymentDate"), 'YYYY-MM-DD')`
-    } else if (grouping === 'fortnight') {
+      dateProjectionSession = `TO_CHAR(DATE_TRUNC('week', "sessionDate" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Mexico_City'), 'YYYY-MM-DD')`;
+      dateProjectionPayment = `TO_CHAR(DATE_TRUNC('week', "paymentDate"), 'YYYY-MM-DD')`;
+    } else if (grouping === "month") {
+      dateProjectionSession = `TO_CHAR(DATE_TRUNC('month', "sessionDate" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Mexico_City'), 'YYYY-MM-DD')`;
+      dateProjectionPayment = `TO_CHAR(DATE_TRUNC('month', "paymentDate"), 'YYYY-MM-DD')`;
+    } else if (grouping === "fortnight") {
       // 1-15 -> 01, 16-end -> 16
       dateProjectionSession = `
       CASE 
@@ -112,7 +116,7 @@ const _getGroupedAnalyticsData = unstable_cache(
         THEN TO_CHAR("sessionDate" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Mexico_City', 'YYYY-MM-01')
         ELSE TO_CHAR("sessionDate" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Mexico_City', 'YYYY-MM-16')
         END
-    `
+    `;
       // Payments are pure dates
       dateProjectionPayment = `
       CASE 
@@ -120,7 +124,7 @@ const _getGroupedAnalyticsData = unstable_cache(
         THEN TO_CHAR("paymentDate", 'YYYY-MM-01')
         ELSE TO_CHAR("paymentDate", 'YYYY-MM-16')
         END
-    `
+    `;
     }
 
     // 1. Get raw data for Active Clients
@@ -156,17 +160,31 @@ const _getGroupedAnalyticsData = unstable_cache(
     // Execute in parallel
     // Pass paymentEndDate ?? endDate for the earnings query
     const [clientsData, earningsData] = await Promise.all([
-      prisma.$queryRawUnsafe<{ date: string; count: bigint }[]>(clientsQuery, startDate, endDate),
-      prisma.$queryRawUnsafe<{ date: string; amount: bigint }[]>(earningsQuery, startDate, paymentEndDate ?? endDate)
+      prisma.$queryRawUnsafe<{ date: string; count: bigint }[]>(
+        clientsQuery,
+        startDate,
+        endDate,
+      ),
+      prisma.$queryRawUnsafe<{ date: string; amount: bigint }[]>(
+        earningsQuery,
+        startDate,
+        paymentEndDate ?? endDate,
+      ),
     ]);
 
     // 3. Merge
-    const combinedData = new Map<string, { date: string; ganancias: number; pacientes: number }>();
+    const combinedData = new Map<
+      string,
+      { date: string; ganancias: number; pacientes: number }
+    >();
 
     // Initialize with all dates found in either set to ensure continuity if data exists
-    const allDates = new Set([...clientsData.map(d => d.date), ...earningsData.map(d => d.date)]);
+    const allDates = new Set([
+      ...clientsData.map((d) => d.date),
+      ...earningsData.map((d) => d.date),
+    ]);
 
-    allDates.forEach(date => {
+    allDates.forEach((date) => {
       combinedData.set(date, { date, ganancias: 0, pacientes: 0 });
     });
 
@@ -182,19 +200,20 @@ const _getGroupedAnalyticsData = unstable_cache(
       }
     });
 
-    return Array.from(combinedData.values()).sort((a, b) => a.date.localeCompare(b.date));
+    return Array.from(combinedData.values()).sort((a, b) =>
+      a.date.localeCompare(b.date),
+    );
   },
-  ['analytics-grouped-data'],
-  { revalidate: 57600, tags: ['analytics-grouped-data'] } // 16 hours
+  ["analytics-grouped-data"],
+  { revalidate: 57600, tags: ["analytics-grouped-data"] }, // 16 hours
 );
 
 export const getGroupedAnalyticsData = async (
   startDate: Date,
   endDate: Date,
-  grouping: 'week' | 'fortnight' | 'month',
-  paymentEndDate?: Date
+  grouping: "week" | "fortnight" | "month",
+  paymentEndDate?: Date,
 ) => {
   await validateSession();
   return _getGroupedAnalyticsData(startDate, endDate, grouping, paymentEndDate);
 };
-

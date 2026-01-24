@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { Button } from '@/core/ui/button';
-import { AlertTriangle, Home, RefreshCw } from 'lucide-react';
-import { useRouter, usePathname } from 'next/navigation';
+import { AlertTriangle, Home, RefreshCw } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { Button } from "@/core/ui/button";
 
 export default function Error({
   error,
@@ -14,22 +14,20 @@ export default function Error({
 }) {
   useEffect(() => {
     // Log del error para debugging/monitoreo
-    console.error('🔴 Error Boundary capturó:', error);
+    console.error("🔴 Error Boundary capturó:", error);
   }, [error]);
 
   const router = useRouter();
-  const pathname = usePathname()
+  const pathname = usePathname();
 
   const goHomeOrReset = () => {
-    if (pathname === '/dashboard') {
-      reset()
-      return
+    if (pathname === "/dashboard") {
+      reset();
+      return;
     }
 
-    router.replace('/dashboard')
-  }
-
-
+    router.replace("/dashboard");
+  };
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
@@ -41,13 +39,14 @@ export default function Error({
               Algo salió mal
             </h1>
             <p className="text-muted-foreground">
-              Ha ocurrido un error inesperado. Por favor, intenta recargar la página.
+              Ha ocurrido un error inesperado. Por favor, intenta recargar la
+              página.
             </p>
           </div>
         </div>
 
         {/* Mostrar detalles del error solo en desarrollo */}
-        {process.env.NODE_ENV === 'development' && (
+        {process.env.NODE_ENV === "development" && (
           <div className="rounded-lg bg-destructive/10 p-4 text-left border border-destructive/20">
             <p className="text-xs font-semibold text-destructive mb-2">
               Error de Desarrollo:
@@ -78,9 +77,7 @@ export default function Error({
           </Button>
         </div>
 
-        <p className="text-xs text-muted-foreground">
-          Centro CAF Acámbaro
-        </p>
+        <p className="text-xs text-muted-foreground">Centro CAF Acámbaro</p>
       </div>
     </div>
   );

@@ -1,19 +1,19 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Button } from '@/core/ui/button';
-import { Bomb } from 'lucide-react';
+import { Bomb } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/core/ui/button";
 
 /**
  * Componente de prueba para Error Boundary
- * 
+ *
  * INSTRUCCIONES DE USO:
  * 1. Importa este componente en cualquier página del dashboard
  * 2. Renderízalo: <ErrorBoundaryTest />
  * 3. Haz clic en el botón "Lanzar Error"
  * 4. Deberías ver la página de error.tsx
  * 5. Haz clic en "Intentar de nuevo" para resetear
- * 
+ *
  * IMPORTANTE: Elimina este componente después de probar
  */
 export function ErrorBoundaryTest() {
@@ -21,7 +21,9 @@ export function ErrorBoundaryTest() {
 
   if (shouldThrow) {
     // Esto lanzará un error que el Error Boundary atrapará
-    throw new Error('🧪 Error de prueba del Error Boundary - Esto es intencional');
+    throw new Error(
+      "🧪 Error de prueba del Error Boundary - Esto es intencional",
+    );
   }
 
   return (

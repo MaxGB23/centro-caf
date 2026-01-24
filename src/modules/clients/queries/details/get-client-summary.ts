@@ -1,11 +1,13 @@
-import prisma from "@/core/db/prisma";
-import { selectActivePackage, calculatePackageDebt } from "@/shared/utils/package-utils";
-
 /**
  * Fetch client summary data for the summary card.
  * Returns total debt across all packages and active package summary.
  */
 import { validateSession } from "@/core/auth/guards";
+import prisma from "@/core/db/prisma";
+import {
+  calculatePackageDebt,
+  selectActivePackage,
+} from "@/shared/utils/package-utils";
 
 /**
  * Fetch client summary data for the summary card.

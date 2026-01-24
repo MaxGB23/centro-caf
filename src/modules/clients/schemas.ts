@@ -1,5 +1,4 @@
-
-import { z } from "zod"
+import { z } from "zod";
 
 export const clientSchema = z.object({
   id: z.string(),
@@ -12,9 +11,9 @@ export const clientSchema = z.object({
   estatusPaquete: z.enum(["Activo", "Terminado"]).nullable(),
   adeudo: z.number(),
   siguienteSesion: z.date().nullable(),
-})
+});
 
-export type Client = z.infer<typeof clientSchema>
+export type Client = z.infer<typeof clientSchema>;
 
 export const createClientFormSchema = z.object({
   name: z.string().min(1, "El nombre es requerido"),
@@ -23,12 +22,26 @@ export const createClientFormSchema = z.object({
   email: z.string().email("Email inválido").optional().or(z.literal("")),
   phone: z.string().optional().or(z.literal("")),
   notes: z.string().optional(),
-})
+});
 
-export type CreateClientFormValues = z.input<typeof createClientFormSchema>
+export type CreateClientFormValues = z.input<typeof createClientFormSchema>;
+
+export type CreateClientActionValues = z.infer<typeof createClientFormSchema>;
 
 export const updateClientFormSchema = createClientFormSchema.extend({
   status: z.enum(["Activo", "Inactivo"]),
-})
+});
 
-export type UpdateClientFormValues = z.input<typeof updateClientFormSchema>
+export type UpdateClientFormValues = z.input<typeof updateClientFormSchema>;
+
+export const updateClientActionSchema = updateClientFormSchema.extend({
+  id: z.string().uuid(),
+});
+
+export type UpdateClientActionValues = z.infer<typeof updateClientActionSchema>;
+
+export const deleteClientActionSchema = z.object({
+  id: z.string().uuid(),
+});
+
+export type DeleteClientActionValues = z.infer<typeof deleteClientActionSchema>;

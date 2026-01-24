@@ -1,23 +1,23 @@
 import { validateSession } from "@/core/auth/guards";
 import prisma from "@/core/db/prisma";
 import {
-  selectActivePackage,
   calculateSessionsCompleted,
-  getPackageSessionsTotal,
   calculateTotalPaid,
   formatSessionsString,
+  getPackageSessionsTotal,
+  selectActivePackage,
 } from "@/shared/utils/package-utils";
 
 /**
  * Fetch clients with ONLY their active package for dashboard display.
  * This query respects fetching boundaries by only bringing data visible in the dashboard table.
- * 
+ *
  * Fetches:
  * - Client base data
  * - Active package only (not historical packages)
  * - Next pending session (for "siguiente sesión" column)
  * - Payments (only for active package debt calculation)
- * 
+ *
  * Does NOT fetch:
  * - Historical packages
  * - All sessions (only pending ones for next session)
@@ -31,7 +31,7 @@ interface GetDashboardClientsOptions {
 }
 
 export const getDashboardClientsBase = async (
-  options: GetDashboardClientsOptions = {}
+  options: GetDashboardClientsOptions = {},
 ) => {
   await validateSession();
   const { page = 1, pageSize = 6, search, status } = options;
@@ -56,32 +56,30 @@ export const getDashboardClientsBase = async (
       include: {
         packages: {
           where: {
-            OR: [
-              { status: "Activo" },
-            ]
+            OR: [{ status: "Activo" }],
           },
           include: {
             sessions: {
               where: {
-                status: "Pendiente"
+                status: "Pendiente",
               },
               orderBy: {
-                sessionDate: "asc"
+                sessionDate: "asc",
               },
               take: 1,
             },
             payments: {
               select: {
                 amount: true,
-              }
+              },
             },
             _count: {
               select: {
                 sessions: {
-                  where: { status: "Asistida" }
-                }
-              }
-            }
+                  where: { status: "Asistida" },
+                },
+              },
+            },
           },
           orderBy: { startDate: "desc" },
           take: 1,
@@ -105,14 +103,12 @@ export const getDashboardClientsBase = async (
       ? getPackageSessionsTotal(activePackage.packageType)
       : 0; */
 
-    const paid = activePackage
-      ? calculateTotalPaid(activePackage.payments)
-      : 0;
+    const paid = activePackage ? calculateTotalPaid(activePackage.payments) : 0;
 
     const adeudo = activePackage ? activePackage.totalPrice - paid : 0;
 
     const nextSession = activePackage?.sessions.find(
-      (s) => s.status === "Pendiente"
+      (s) => s.status === "Pendiente",
     );
 
     // Calculate UI status based on business logic

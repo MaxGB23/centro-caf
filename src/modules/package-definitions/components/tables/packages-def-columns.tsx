@@ -1,23 +1,21 @@
-"use client"
+"use client";
 
-import { ColumnDef } from "@tanstack/react-table"
-import { MoreHorizontal, Pencil, Trash2 } from "lucide-react"
-
-import { Badge } from "@/core/ui/badge"
-import { Button } from "@/core/ui/button"
+import type { ColumnDef } from "@tanstack/react-table";
+import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Badge } from "@/core/ui/badge";
+import { Button } from "@/core/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from "@/core/ui/dropdown-menu"
-import { formatCurrency } from "@/shared/utils/format"
-
-import { PackageDef } from "../../schemas"
-import { DeletePackageDefDialog } from "../dialogs/delete-package-def-dialog"
-import { UpdatePackageDefDialog } from "../dialogs/update-package-def-dialog"
-import { useState } from "react"
+} from "@/core/ui/dropdown-menu";
+import { formatCurrency } from "@/shared/utils/format";
+import type { PackageDef } from "../../schemas";
+import { DeletePackageDefDialog } from "../dialogs/delete-package-def-dialog";
+import { UpdatePackageDefDialog } from "../dialogs/update-package-def-dialog";
 
 export const columns: ColumnDef<PackageDef>[] = [
   {
@@ -44,28 +42,29 @@ export const columns: ColumnDef<PackageDef>[] = [
     accessorKey: "price",
     header: "Costo",
     cell: ({ row }) => {
-      const amount = parseFloat(row.getValue("price"))
-      return <div className="font-medium">{formatCurrency(amount)}</div>
+      const amount = parseFloat(row.getValue("price"));
+      return <div className="font-medium">{formatCurrency(amount)}</div>;
     },
   },
   {
     accessorKey: "status",
     header: "Estatus",
     cell: ({ row }) => {
-      const status = row.getValue("status") as string
+      const status = row.getValue("status") as string;
       return (
         <Badge variant={status === "Activo" ? "default" : "secondary"}>
           {status}
         </Badge>
-      )
+      );
     },
   },
   {
     id: "actions",
+    header: "Acciones",
     cell: ({ row }) => {
-      const packageDef = row.original
-      const [showUpdateDialog, setShowUpdateDialog] = useState(false)
-      const [showDeleteDialog, setShowDeleteDialog] = useState(false)
+      const packageDef = row.original;
+      const [showUpdateDialog, setShowUpdateDialog] = useState(false);
+      const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
       return (
         <>
@@ -105,7 +104,7 @@ export const columns: ColumnDef<PackageDef>[] = [
             </DropdownMenuContent>
           </DropdownMenu>
         </>
-      )
+      );
     },
   },
-]
+];

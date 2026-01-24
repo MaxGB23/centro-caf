@@ -10,7 +10,7 @@ export async function getPackageSessions(
   options?: {
     limit?: number;
     offset?: number;
-  }
+  },
 ) {
   await validateSession();
   const sessions = await prisma.sessionRecord.findMany({
@@ -29,7 +29,7 @@ export async function getPackageSessions(
     skip: options?.offset,
   });
 
-  return sessions.map(s => ({
+  return sessions.map((s) => ({
     id: s.id,
     sessionNumber: s.sessionNumber,
     date: s.sessionDate,

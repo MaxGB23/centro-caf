@@ -1,10 +1,22 @@
-"use client"
+"use client";
 
-import { Table as TanStackTable, ColumnDef, flexRender } from "@tanstack/react-table"
-import { DndContext, closestCenter, type DragEndEvent, type UniqueIdentifier } from "@dnd-kit/core"
-import { restrictToVerticalAxis } from "@dnd-kit/modifiers"
-import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
-import type { SensorDescriptor } from "@dnd-kit/core"
+import type { SensorDescriptor } from "@dnd-kit/core";
+import {
+  closestCenter,
+  DndContext,
+  type DragEndEvent,
+  type UniqueIdentifier,
+} from "@dnd-kit/core";
+import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import {
+  type ColumnDef,
+  flexRender,
+  type Table as TanStackTable,
+} from "@tanstack/react-table";
 import {
   Table,
   TableBody,
@@ -12,16 +24,16 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/core/ui/table"
-import { DraggableRow } from "./draggable-row"
+} from "@/core/ui/table";
+import { DraggableRow } from "./draggable-row";
 
 interface TableContentProps<TData, TValue> {
-  table: TanStackTable<TData>
-  columns: ColumnDef<TData, TValue>[]
-  dataIds: UniqueIdentifier[]
-  handleDragEnd: (event: DragEndEvent) => void
-  sensors: SensorDescriptor<any>[]
-  sortableId: string
+  table: TanStackTable<TData>;
+  columns: ColumnDef<TData, TValue>[];
+  dataIds: UniqueIdentifier[];
+  handleDragEnd: (event: DragEndEvent) => void;
+  sensors: SensorDescriptor<any>[];
+  sortableId: string;
 }
 
 export function TableContent<TData, TValue>({
@@ -51,11 +63,11 @@ export function TableContent<TData, TValue>({
                       {header.isPlaceholder
                         ? null
                         : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
                     </TableHead>
-                  )
+                  );
                 })}
               </TableRow>
             ))}
@@ -84,5 +96,5 @@ export function TableContent<TData, TValue>({
         </Table>
       </DndContext>
     </div>
-  )
+  );
 }

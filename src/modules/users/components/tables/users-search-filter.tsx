@@ -1,67 +1,67 @@
-"use client"
+"use client";
 
-import { useEffect, useState } from "react"
-import { useQueryStates } from "nuqs"
-import { Table } from "@tanstack/react-table"
-import { IconSearch, IconFilter, IconX } from "@tabler/icons-react"
-import { Input } from "@/core/ui/input"
-import { Button } from "@/core/ui/button"
+import { IconFilter, IconSearch, IconX } from "@tabler/icons-react";
+import type { Table } from "@tanstack/react-table";
+import { useQueryStates } from "nuqs";
+import { useEffect, useState } from "react";
+import { Button } from "@/core/ui/button";
+import { Input } from "@/core/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/core/ui/select"
-import { usersSearchParams } from "@/shared/lib/searchparams"
-import { UserData } from "../../schemas"
+} from "@/core/ui/select";
+import { usersSearchParams } from "@/shared/lib/searchparams";
+import type { UserData } from "../../schemas";
 
 interface UsersSearchFilterProps {
-  table: Table<UserData>
+  table: Table<UserData>;
 }
 
 export function UsersSearchFilter({ table }: UsersSearchFilterProps) {
   const [queryParams, setQueryParams] = useQueryStates(usersSearchParams, {
     shallow: false,
-  })
+  });
 
-  const { search, role } = queryParams
-  const [localSearch, setLocalSearch] = useState(search || "")
+  const { search, role } = queryParams;
+  const [localSearch, setLocalSearch] = useState(search || "");
 
   useEffect(() => {
-    setLocalSearch(search || "")
-  }, [search])
+    setLocalSearch(search || "");
+  }, [search]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      const trimmedSearch = localSearch.trim()
+      const trimmedSearch = localSearch.trim();
       if (trimmedSearch !== (search || "")) {
         setQueryParams({
           search: trimmedSearch || null,
           page: 1,
-        })
+        });
       }
-    }, 500)
-    return () => clearTimeout(timer)
-  }, [localSearch, search, setQueryParams])
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [localSearch, search, setQueryParams]);
 
   const handleRoleChange = (value: string) => {
     setQueryParams({
       role: value as any,
       page: 1,
-    })
-  }
+    });
+  };
 
   const clearFilters = () => {
     setQueryParams({
       search: "",
       role: "all",
       page: 1,
-    })
-  }
+    });
+  };
 
   // const hasFilters = (search && search.trim() !== "") || (role && role !== "all")
-  const hasFilters = (role && role !== "all")
+  const hasFilters = role && role !== "all";
 
   return (
     <div className="flex flex-1 items-center space-x-2">
@@ -102,5 +102,5 @@ export function UsersSearchFilter({ table }: UsersSearchFilterProps) {
         </div>
       )}
     </div>
-  )
+  );
 }

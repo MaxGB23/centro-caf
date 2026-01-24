@@ -1,14 +1,14 @@
-"use client"
+"use client";
 
 import {
   flexRender,
   getCoreRowModel,
   useReactTable,
-} from "@tanstack/react-table"
-import { Plus } from "lucide-react"
-import { useState } from "react"
+} from "@tanstack/react-table";
+import { Plus } from "lucide-react";
+import { useState } from "react";
 
-import { Button } from "@/core/ui/button"
+import { Button } from "@/core/ui/button";
 import {
   Table,
   TableBody,
@@ -16,29 +16,31 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/core/ui/table"
+} from "@/core/ui/table";
 
-import { PackageDef } from "../../schemas"
-import { columns } from "./packages-def-columns"
-import { CreatePackageDefDialog } from "../dialogs/create-package-def-dialog"
+import type { PackageDef } from "../../schemas";
+import { CreatePackageDefDialog } from "../dialogs/create-package-def-dialog";
+import { columns } from "./packages-def-columns";
 
 interface PackagesDefTableProps {
-  data: PackageDef[]
+  data: PackageDef[];
 }
 
 export function PackagesDefTable({ data }: PackagesDefTableProps) {
-  const [showCreateDialog, setShowCreateDialog] = useState(false)
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
 
   const table = useReactTable({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
-  })
+  });
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold tracking-tight">Listado de Paquetes</h2>
+        <h2 className="text-xl font-semibold tracking-tight">
+          Listado de Paquetes
+        </h2>
         <Button onClick={() => setShowCreateDialog(true)}>
           <Plus className="mr-2 h-4 w-4" />
           Nuevo Paquete
@@ -56,11 +58,11 @@ export function PackagesDefTable({ data }: PackagesDefTableProps) {
                       {header.isPlaceholder
                         ? null
                         : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
                     </TableHead>
-                  )
+                  );
                 })}
               </TableRow>
             ))}
@@ -76,7 +78,7 @@ export function PackagesDefTable({ data }: PackagesDefTableProps) {
                     <TableCell key={cell.id}>
                       {flexRender(
                         cell.column.columnDef.cell,
-                        cell.getContext()
+                        cell.getContext(),
                       )}
                     </TableCell>
                   ))}
@@ -101,5 +103,5 @@ export function PackagesDefTable({ data }: PackagesDefTableProps) {
         onOpenChange={setShowCreateDialog}
       />
     </div>
-  )
+  );
 }

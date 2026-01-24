@@ -10,7 +10,7 @@ export async function getPackagePayments(
   options?: {
     limit?: number;
     offset?: number;
-  }
+  },
 ) {
   await validateSession();
   const payments = await prisma.payment.findMany({
@@ -29,7 +29,7 @@ export async function getPackagePayments(
     skip: options?.offset,
   });
 
-  return payments.map(p => ({
+  return payments.map((p) => ({
     id: p.id,
     date: p.paymentDate,
     amount: p.amount,
