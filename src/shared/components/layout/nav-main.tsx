@@ -1,26 +1,29 @@
-"use client"
+"use client";
 
-import { IconCirclePlusFilled, IconHeart, type Icon } from "@tabler/icons-react"
-import Link from "next/link"
-
-import { Button } from "@/core/ui/button"
+import {
+  type Icon,
+  IconCirclePlusFilled,
+  IconHeart,
+} from "@tabler/icons-react";
+import { IconNode, type LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { Button } from "@/core/ui/button";
 import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@/core/ui/sidebar"
-import { IconNode, LucideIcon } from "lucide-react"
+} from "@/core/ui/sidebar";
 
 export function NavMain({
   items,
 }: {
   items: {
-    title: string
-    url: string
-    icon?: Icon | LucideIcon
-  }[]
+    title: string;
+    url: string;
+    icon?: Icon | LucideIcon;
+  }[];
 }) {
   return (
     <SidebarGroup>
@@ -42,7 +45,11 @@ export function NavMain({
           {items.map((item) => (
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton asChild tooltip={item.title}>
-                <Link href={item.url} prefetch={false} className="flex items-center gap-2">
+                <Link
+                  href={item.url}
+                  prefetch={false}
+                  className="flex items-center gap-2"
+                >
                   {item.icon && <item.icon />}
                   <span>{item.title}</span>
                 </Link>
@@ -52,5 +59,5 @@ export function NavMain({
         </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>
-  )
+  );
 }

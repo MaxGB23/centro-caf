@@ -1,23 +1,22 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import prisma from "@/core/db/prisma";
-import { z } from "zod";
-import { handleActionError } from "@/core/errors/handle-action-error";
-import { getErrorMessage } from "@/core/errors/error-mapping";
-import { APP_ERROR_CODES } from "@/core/errors/error-codes";
+
 import { validateEditorOrAdmin } from "@/core/auth/guards";
-import { ActionResult } from "@/types";
+import prisma from "@/core/db/prisma";
+import { APP_ERROR_CODES } from "@/core/errors/error-codes";
+import { getErrorMessage } from "@/core/errors/error-mapping";
+import { handleActionError } from "@/core/errors/handle-action-error";
+import type { ActionResult } from "@/types";
 
-const deletePackageSchema = z.object({
-  packageId: z.string().uuid(),
-  clientId: z.string().uuid(),
-});
+import { deletePackageActionSchema, type DeletePackageActionValues } from "../schemas";
 
-export async function deletePackage(data: z.infer<typeof deletePackageSchema>): Promise<ActionResult<void>> {
+export async function deletePackage(
+  data: DeletePackageActionValues,
+): Promise<ActionResult<void>> {
   await validateEditorOrAdmin();
 
-  const result = deletePackageSchema.safeParse(data);
+  const result = deletePackageActionSchema.safeParse(data);
 
   if (!result.success) {
     return {
@@ -35,7 +34,7 @@ export async function deletePackage(data: z.infer<typeof deletePackageSchema>): 
     await prisma.clientPackage.deleteMany({
       where: {
         id: packageId,
-        clientId: clientId
+        clientId: clientId,
       },
     });
 

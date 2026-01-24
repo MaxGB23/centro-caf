@@ -1,23 +1,22 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import prisma from "@/core/db/prisma";
-import { z } from "zod";
-import { handleActionError } from "@/core/errors/handle-action-error";
-import { getErrorMessage } from "@/core/errors/error-mapping";
-import { APP_ERROR_CODES } from "@/core/errors/error-codes";
+
 import { validateEditorOrAdmin } from "@/core/auth/guards";
-import { ActionResult } from "@/types";
+import prisma from "@/core/db/prisma";
+import { APP_ERROR_CODES } from "@/core/errors/error-codes";
+import { getErrorMessage } from "@/core/errors/error-mapping";
+import { handleActionError } from "@/core/errors/handle-action-error";
+import type { ActionResult } from "@/types";
 
-const deleteSessionSchema = z.object({
-  sessionId: z.string().uuid(),
-  clientId: z.string().uuid(), // Needed for revalidation
-});
+import { deleteSessionActionSchema, type DeleteSessionActionValues } from "../schemas";
 
-export async function deleteSession(data: z.infer<typeof deleteSessionSchema>): Promise<ActionResult<void>> {
+export async function deleteSession(
+  data: DeleteSessionActionValues,
+): Promise<ActionResult<void>> {
   await validateEditorOrAdmin();
 
-  const result = deleteSessionSchema.safeParse(data);
+  const result = deleteSessionActionSchema.safeParse(data);
 
   if (!result.success) {
     return {

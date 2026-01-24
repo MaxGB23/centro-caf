@@ -1,27 +1,17 @@
 /**
  * Package Business Logic Utilities
- * 
+ *
  * Centralized location for all package-related calculations and business rules.
  * This eliminates duplication across queries and ensures consistency.
  */
 
-
-/**
- * Map of package types to their total session counts
- */
-export const PACKAGE_SESSIONS_MAP: Record<string, number> = {
-  "S1": 1,
-  "S5": 5,
-  "S10": 10,
-  "S15": 15,
-  "S20": 20,
-} as const;
+import { packageSessionLimits } from "../constants/packages";
 
 /**
  * Get the total number of sessions for a given package type
  */
 export function getPackageSessionsTotal(packageType: string): number {
-  return PACKAGE_SESSIONS_MAP[packageType] || 0;
+  return packageSessionLimits[packageType] || 0;
 }
 
 /**
@@ -29,7 +19,7 @@ export function getPackageSessionsTotal(packageType: string): number {
  */
 export function calculatePackageDebt(
   totalPrice: number,
-  payments: { amount: number }[]
+  payments: { amount: number }[],
 ): number {
   const totalPaid = payments.reduce((sum, p) => sum + p.amount, 0);
   return totalPrice - totalPaid;
@@ -46,7 +36,7 @@ export function calculateTotalPaid(payments: { amount: number }[]): number {
  * Count the number of completed sessions
  */
 export function calculateSessionsCompleted(
-  sessions: { status: string }[]
+  sessions: { status: string }[],
 ): number {
   return sessions.filter((s) => s.status === "Asistida").length;
 }
@@ -57,14 +47,14 @@ export function calculateSessionsCompleted(
  * Assumes the list is already sorted by startDate desc.
  */
 export function selectActivePackage<
-  T extends { status: string; startDate: Date }
+  T extends { status: string; startDate: Date },
 >(packages: T[]): T | null {
   if (packages.length === 0) return null;
-  
+
   // Try to find the most recent non-terminated package
   const currentlyActive = packages.find((pkg) => pkg.status !== "Terminado");
   if (currentlyActive) return currentlyActive;
-  
+
   // If all are terminated, we don't return an "active" package
   // This ensures the UI can show "No hay paquete activo" correctly.
   return null;
@@ -72,7 +62,7 @@ export function selectActivePackage<
 
 /**
  * Calculate the UI status for a package based on business rules
- * 
+ *
  * Rules:
  * - "Terminado": Package status is "Terminado"
  * - "Pagado": Package is fully paid (debt = 0) but not terminated
@@ -84,22 +74,22 @@ export function calculatePackageStatus(
     status: string;
     totalPrice: number;
   },
-  payments: { amount: number }[]
+  payments: { amount: number }[],
 ): "Activo" | "Terminado" | "Adeudo" | "Pagado" {
   if (pkg.status === "Terminado") {
     return "Terminado";
   }
-  
+
   const debt = calculatePackageDebt(pkg.totalPrice, payments);
-  
+
   if (debt === 0) {
     return "Pagado";
   }
-  
+
   if (debt > 0) {
     return "Adeudo";
   }
-  
+
   return "Activo";
 }
 
@@ -108,7 +98,7 @@ export function calculatePackageStatus(
  */
 export function calculateSessionsRemaining(
   packageType: string,
-  sessions: { status: string }[]
+  sessions: { status: string }[],
 ): number {
   const total = getPackageSessionsTotal(packageType);
   const completed = calculateSessionsCompleted(sessions);
@@ -120,7 +110,7 @@ export function calculateSessionsRemaining(
  */
 export function formatSessionsString(
   packageType: string,
-  sessions: { status: string }[]
+  sessions: { status: string }[],
 ): string {
   const total = getPackageSessionsTotal(packageType);
   const completed = calculateSessionsCompleted(sessions);

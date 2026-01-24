@@ -1,17 +1,21 @@
-"use client"
+"use client";
 
-import { ColumnDef, Table as TanStackTable } from "@tanstack/react-table"
-import { DragEndEvent, UniqueIdentifier, SensorDescriptor } from "@dnd-kit/core"
-import { TableContent } from "./components/table-content"
-import { PaginationControls } from "./components/pagination-controls"
+import type {
+  DragEndEvent,
+  SensorDescriptor,
+  UniqueIdentifier,
+} from "@dnd-kit/core";
+import type { ColumnDef, Table as TanStackTable } from "@tanstack/react-table";
+import { PaginationControls } from "./components/pagination-controls";
+import { TableContent } from "./components/table-content";
 
 interface DataTableProps<TData, TValue> {
-  table: TanStackTable<TData>
-  columns: ColumnDef<TData, TValue>[]
-  dataIds: UniqueIdentifier[]
-  handleDragEnd: (event: DragEndEvent) => void
-  sensors: SensorDescriptor<any>[]
-  sortableId: string
+  table: TanStackTable<TData>;
+  columns: ColumnDef<TData, TValue>[];
+  dataIds: UniqueIdentifier[];
+  handleDragEnd: (event: DragEndEvent) => void;
+  sensors: SensorDescriptor<any>[];
+  sortableId: string;
 }
 
 export function DataTable<TData, TValue>({
@@ -34,5 +38,5 @@ export function DataTable<TData, TValue>({
       />
       <PaginationControls table={table} />
     </div>
-  )
+  );
 }

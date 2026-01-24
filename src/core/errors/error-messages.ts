@@ -1,7 +1,8 @@
 export const APP_ERRORS_ES = {
   // Generic
   UNKNOWN_ERROR: "Ha ocurrido un error inesperado",
-  VALIDATION_ERROR: "Un campo contiene información no permitida, por favor revisa con cuidado",
+  VALIDATION_ERROR:
+    "Un campo contiene información no permitida, por favor revisa con cuidado",
 
   // User
   USER_ALREADY_EXISTS: "El usuario ya existe",
@@ -20,10 +21,12 @@ export const APP_ERRORS_ES = {
 
   // Session
   SESSION_NOT_FOUND: "Sesión no encontrada",
-  MAX_SESSIONS_REACHED: "Se ha alcanzado el límite de sesiones para este paquete",
+  MAX_SESSIONS_REACHED:
+    "Se ha alcanzado el límite de sesiones para este paquete",
 
   // Auth
-  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "Este usuario ya existe, utiliza otro correo",
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
+    "Este usuario ya existe, utiliza otro correo",
   INVALID_EMAIL: "El correo no es válido",
   INVALID_PASSWORD: "La contraseña no es válida",
   INVALID_EMAIL_OR_PASSWORD: "Correo o contraseña incorrectos",
@@ -31,7 +34,8 @@ export const APP_ERRORS_ES = {
   SESSION_EXPIRED: "La sesión ha expirado",
   AUTH_FAILED_TO_CREATE_SESSION: "No se pudo iniciar sesión, intenta de nuevo",
   FAILED_TO_GET_SESSION: "No se pudo obtener la sesión, intenta de nuevo",
-  FAILED_TO_GET_USER_INFO: "No se pudo obtener la información del usuario, intenta de nuevo",
+  FAILED_TO_GET_USER_INFO:
+    "No se pudo obtener la información del usuario, intenta de nuevo",
   FAILED_TO_UPDATE_PASSWORD: "No se pudo actualizar la contraseña",
   ACCOUNT_NOT_FOUND: "Cuenta no encontrada",
   INVALID_TOKEN: "Token inválido",
@@ -42,7 +46,6 @@ export const APP_ERRORS_ES = {
   // Authorization (New)
   UNAUTHORIZED: "Debes iniciar sesión para realizar esta acción",
   FORBIDDEN: "No tienes permisos para realizar esta acción",
-
 } as const;
 
 export type AppErrorCode = keyof typeof APP_ERRORS_ES;

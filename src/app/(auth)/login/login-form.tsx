@@ -1,21 +1,28 @@
 "use client";
 
-import { cn } from "@/core/utils"
-import { Button } from "@/core/ui/button"
-import { Card, CardContent } from "@/core/ui/card"
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@/core/ui/field"
-import { Input } from "@/core/ui/input"
-import { PasswordInput } from "@/core/ui/password-input"
-import z from "zod"
-import { authClient } from "@/core/auth/auth-client"
-import { Controller, useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useRouter, useSearchParams } from "next/navigation"
-import { useState } from "react"
-import { LoadingButton } from "@/shared/components/ui/loading-button";
-import { getErrorMessage } from "@/core/errors/error-mapping";
+import { zodResolver } from "@hookform/resolvers/zod";
+import Image from "next/image";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import Image from "next/image"
+import z from "zod";
+import { authClient } from "@/core/auth/auth-client";
+import { getErrorMessage } from "@/core/errors/error-mapping";
+import { Button } from "@/core/ui/button";
+import { Card, CardContent } from "@/core/ui/card";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldSeparator,
+} from "@/core/ui/field";
+import { Input } from "@/core/ui/input";
+import { PasswordInput } from "@/core/ui/password-input";
+import { cn } from "@/core/utils";
+import { LoadingButton } from "@/shared/components/ui/loading-button";
 
 const signInSchema = z.object({
   email: z.email({ message: "Por favor ingresa un correo válido" }),
@@ -25,9 +32,10 @@ const signInSchema = z.object({
 
 type SignInValues = z.infer<typeof signInSchema>;
 
-export function LoginForm({ className, ...props }: React.ComponentProps<"div">) {
-
-  const [loading, setLoading] = useState(false);
+export function LoginForm({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
   const [error, setError] = useState<string | null>(null);
 
   const router = useRouter();
@@ -46,12 +54,10 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
 
   async function onSubmit({ email, password, rememberMe }: SignInValues) {
     setError(null);
-    setLoading(true);
 
-    const safeRedirect =
-      redirect?.startsWith("/") ? redirect : "/dashboard";
+    const safeRedirect = redirect?.startsWith("/") ? redirect : "/dashboard";
 
-    const toastId = toast.loading("Iniciando sesión")
+    const toastId = toast.loading("Iniciando sesión");
 
     const { error } = await authClient.signIn.email({
       email,
@@ -59,8 +65,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
       rememberMe,
     });
 
-    setLoading(false);
-    toast.dismiss(toastId)
+    toast.dismiss(toastId);
 
     if (error?.code) {
       const message = getErrorMessage(error.code);
@@ -71,6 +76,8 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
       router.push(safeRedirect);
     }
   }
+
+  const isLoading = form.formState.isSubmitting;
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
@@ -90,15 +97,25 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="email" className="pl-1 gap-1">Correo Electrónico<span className="text-destructive">*</span></FieldLabel>
-                    <Input {...field} id="email" type="email" placeholder="Ingresa tu correo" className="font-sans py-6 focus-visible:ring-blue-300/60 dark:focus-visible:ring-white/70 dark:focus-visible:ring-1" />
+                    <FieldLabel htmlFor="email" className="pl-1 gap-1">
+                      Correo Electrónico
+                      <span className="text-destructive">*</span>
+                    </FieldLabel>
+                    <Input
+                      {...field}
+                      id="email"
+                      type="email"
+                      placeholder="Ingresa tu correo"
+                      className="font-sans py-6 focus-visible:ring-blue-300/60 dark:focus-visible:ring-white/70 dark:focus-visible:ring-1"
+                    />
 
                     {fieldState.error ? (
-                      <FieldError className="pl-1" errors={[fieldState.error]} />
+                      <FieldError
+                        className="pl-1"
+                        errors={[fieldState.error]}
+                      />
                     ) : (
-                      <FieldDescription className="pl-1">
-
-                      </FieldDescription>
+                      <FieldDescription className="pl-1"></FieldDescription>
                     )}
                   </Field>
                 )}
@@ -109,28 +126,44 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="password" className="pl-1 gap-1">Contraseña<span className="text-destructive">*</span></FieldLabel>
-                    <PasswordInput {...field} id="password" placeholder="Ingresa tu contraseña"
-                      className="font-sans py-6 focus-visible:ring-blue-300/60 dark:focus-visible:ring-white/70 dark:focus-visible:ring-1" />
+                    <FieldLabel htmlFor="password" className="pl-1 gap-1">
+                      Contraseña<span className="text-destructive">*</span>
+                    </FieldLabel>
+                    <PasswordInput
+                      {...field}
+                      id="password"
+                      placeholder="Ingresa tu contraseña"
+                      className="font-sans py-6 focus-visible:ring-blue-300/60 dark:focus-visible:ring-white/70 dark:focus-visible:ring-1"
+                    />
                     {fieldState.error ? (
-                      <FieldError className="pl-1" errors={[fieldState.error]} />
+                      <FieldError
+                        className="pl-1"
+                        errors={[fieldState.error]}
+                      />
                     ) : (
-                      <FieldDescription className="pl-1">
-
-                      </FieldDescription>
+                      <FieldDescription className="pl-1"></FieldDescription>
                     )}
                   </Field>
                 )}
               />
               {/* ERROR GLOBAL */}
               {error && (
-                <div role="alert" className="text-sm text-center w-full bg-red-50 p-2.5 dark:bg-destructive/50 text-red-600 dark:text-red-100 rounded-lg">
-                  {error}
+                <div
+                  role="alert"
+                  className="text-center w-full bg-red-50 p-2.5 rounded-lg border border-red-100 dark:bg-neutral-800/60 dark:border-neutral-700/80 dark:brightness-105"
+                >
+                  <span className="text-sm text-red-600 dark:text-destructive ">
+                    {error}
+                  </span>
                 </div>
               )}
               {/* BOTONES */}
               <Field>
-                <LoadingButton type="submit" className="w-full py-5.5 font-sans" loading={loading}>
+                <LoadingButton
+                  type="submit"
+                  className="w-full py-5.5 font-sans"
+                  loading={isLoading}
+                >
                   Iniciar sesión
                 </LoadingButton>
               </Field>
@@ -183,9 +216,9 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
         </CardContent>
       </Card>
       <FieldDescription className="px-6 text-center">
-        Al continuar, aceptas nuestros <a href="#">Términos de Servicio</a>{" "}
-        y <a href="#">Política de Privacidad</a>.
+        Al continuar, aceptas nuestros <a href="#">Términos de Servicio</a> y{" "}
+        <a href="#">Política de Privacidad</a>.
       </FieldDescription>
     </div>
-  )
+  );
 }

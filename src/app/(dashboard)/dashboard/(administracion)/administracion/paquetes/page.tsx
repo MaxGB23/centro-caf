@@ -1,9 +1,9 @@
-import { requireAdmin } from "@/core/auth/guards"
-import { PackagesDefTable } from "@/modules/package-definitions/components/tables/packages-def-table"
-import { PackageDef } from "@/modules/package-definitions/schemas"
+import { requireAdmin } from "@/core/auth/guards";
+import { PackagesDefTable } from "@/modules/package-definitions/components/tables/packages-def-table";
+import type { PackageDef } from "@/modules/package-definitions/schemas";
 
 export default async function PackageDefinitionsPage() {
-  await requireAdmin()
+  await requireAdmin();
 
   // Mock data as per plan
   const mockPackages: PackageDef[] = [
@@ -35,7 +35,7 @@ export default async function PackageDefinitionsPage() {
       price: 4000,
       status: "Inactivo",
     },
-  ]
+  ];
 
   return (
     <div className="flex flex-1 flex-col gap-4 py-4 md:gap-6 md:py-6">
@@ -52,5 +52,5 @@ export default async function PackageDefinitionsPage() {
         <PackagesDefTable data={mockPackages} />
       </div>
     </div>
-  )
+  );
 }

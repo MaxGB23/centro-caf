@@ -10,7 +10,7 @@ export async function getClientPackagesBase(
   options?: {
     limit?: number;
     offset?: number;
-  }
+  },
 ) {
   await validateSession();
   return prisma.clientPackage.findMany({

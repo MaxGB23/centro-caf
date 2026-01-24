@@ -1,15 +1,17 @@
 import "server-only";
-import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth, type Session, type User, type Role } from "./auth";
+import { cache } from "react";
 import { ForbiddenError, UnauthorizedError } from "@/core/errors/custom-errors";
+import { auth, type Role, type Session, type User } from "./auth";
 
 /* -------------------------------------------------------------------------- */
 /*                                    TYPES                                   */
 /* -------------------------------------------------------------------------- */
 
-export type AuthContext = NonNullable<Awaited<ReturnType<typeof auth.api.getSession>>>;
+export type AuthContext = NonNullable<
+  Awaited<ReturnType<typeof auth.api.getSession>>
+>;
 
 /* -------------------------------------------------------------------------- */
 /*                          INTERNAL HELPERS (SHARED)                         */

@@ -1,20 +1,22 @@
-"use client"
+"use client";
 
-import { Table } from "@tanstack/react-table"
-import { IconLayoutColumns, IconChevronDown } from "@tabler/icons-react"
-import { Button } from "@/core/ui/button"
+import { IconChevronDown, IconLayoutColumns } from "@tabler/icons-react";
+import type { Table } from "@tanstack/react-table";
+import { Button } from "@/core/ui/button";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@/core/ui/dropdown-menu"
+} from "@/core/ui/dropdown-menu";
 
 interface ColumnVisibilityDropdownProps<TData> {
-  table: Table<TData>
+  table: Table<TData>;
 }
 
-export function ColumnVisibilityDropdown<TData>({ table }: ColumnVisibilityDropdownProps<TData>) {
+export function ColumnVisibilityDropdown<TData>({
+  table,
+}: ColumnVisibilityDropdownProps<TData>) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -29,8 +31,7 @@ export function ColumnVisibilityDropdown<TData>({ table }: ColumnVisibilityDropd
           .getAllColumns()
           .filter(
             (column) =>
-              typeof column.accessorFn !== "undefined" &&
-              column.getCanHide()
+              typeof column.accessorFn !== "undefined" && column.getCanHide(),
           )
           .map((column) => {
             return (
@@ -38,15 +39,13 @@ export function ColumnVisibilityDropdown<TData>({ table }: ColumnVisibilityDropd
                 key={column.id}
                 className="capitalize"
                 checked={column.getIsVisible()}
-                onCheckedChange={(value) =>
-                  column.toggleVisibility(!!value)
-                }
+                onCheckedChange={(value) => column.toggleVisibility(!!value)}
               >
                 {column.id}
               </DropdownMenuCheckboxItem>
-            )
+            );
           })}
       </DropdownMenuContent>
     </DropdownMenu>
-  )
+  );
 }

@@ -1,24 +1,23 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import prisma from "@/core/db/prisma";
-import { SessionStatus } from "@/core/db/generated/prisma/client";
-import { z } from "zod";
-import { handleActionError } from "@/core/errors/handle-action-error";
-import { getErrorMessage } from "@/core/errors/error-mapping";
-import { APP_ERROR_CODES } from "@/core/errors/error-codes";
+
 import { validateEditorOrAdmin } from "@/core/auth/guards";
-import { SessionRecord } from "@/core/db/generated/prisma/client";
-import { ActionResult } from "@/types";
-
-import { updateSessionFormSchema } from "../schemas";
+import {
+  type SessionRecord,
+  SessionStatus,
+} from "@/core/db/generated/prisma/client";
+import prisma from "@/core/db/prisma";
+import { APP_ERROR_CODES } from "@/core/errors/error-codes";
+import { getErrorMessage } from "@/core/errors/error-mapping";
+import { handleActionError } from "@/core/errors/handle-action-error";
 import { parseCDMXToUTC } from "@/shared/utils/date-helpers";
+import type { ActionResult } from "@/types";
+import { updateSessionActionSchema, type UpdateSessionActionValues } from "../schemas";
 
-const updateSessionActionSchema = updateSessionFormSchema.extend({
-  sessionId: z.string().uuid(),
-})
-
-export async function updateSession(data: z.infer<typeof updateSessionActionSchema>): Promise<ActionResult<SessionRecord>> {
+export async function updateSession(
+  data: UpdateSessionActionValues,
+): Promise<ActionResult<SessionRecord>> {
   await validateEditorOrAdmin();
 
   const result = updateSessionActionSchema.safeParse(data);
@@ -32,7 +31,8 @@ export async function updateSession(data: z.infer<typeof updateSessionActionSche
   }
 
   try {
-    const { sessionId, sessionDate, sessionTime, status, clientId } = result.data;
+    const { sessionId, sessionDate, sessionTime, status, clientId } =
+      result.data;
 
     const session = await prisma.sessionRecord.update({
       where: { id: sessionId },

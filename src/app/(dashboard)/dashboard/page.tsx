@@ -1,10 +1,12 @@
-import { ClientsTable } from "@/modules/clients/components/tables/clients-table"
-import { SectionCards } from "@/modules/clients/components/dashboard/section-cards"
-import { ErrorBoundaryTest } from "@/shared/components/dev/error-boundary-test";
+import { SectionCards } from "@/modules/clients/components/dashboard/section-cards";
+import { ClientsTable } from "@/modules/clients/components/tables/clients-table";
 
-import { getDashboardClientsBase } from "@/modules/clients/queries/get-dashboard-clients-base";
-import { getDashboardStats } from "@/modules/clients/queries/get-dashboard-data";
+import {
+  getDashboardClientsBase,
+  getDashboardStats,
+} from "@/modules/clients/queries";
 import { validateDashboardParams } from "@/shared/lib/searchparams";
+// import { ErrorBoundaryTest } from "@/shared/components/dev/error-boundary-test";
 
 export default async function DashboardPage({
   searchParams,
@@ -34,8 +36,8 @@ export default async function DashboardPage({
           />
         </div>
         {/* 🧪 COMPONENTE DE PRUEBA - ELIMINAR DESPUÉS DE PROBAR */}
-        <ErrorBoundaryTest />
+        {/* <ErrorBoundaryTest /> */}
       </div>
     </div>
-  )
+  );
 }

@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import { Button } from "@/core/ui/button"
+import { Button } from "@/core/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -8,20 +8,20 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/core/ui/dialog"
-import { Input } from "@/core/ui/input"
-import { Label } from "@/core/ui/label"
+} from "@/core/ui/dialog";
+import { Input } from "@/core/ui/input";
+import { Label } from "@/core/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/core/ui/select"
+} from "@/core/ui/select";
 
 interface CreatePackageDefDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
 export function CreatePackageDefDialog({
@@ -48,7 +48,11 @@ export function CreatePackageDefDialog({
             <Label htmlFor="name" className="text-right">
               Nombre
             </Label>
-            <Input id="name" placeholder="Ej: 5 Sesiones" className="col-span-3" />
+            <Input
+              id="name"
+              placeholder="Ej: 5 Sesiones"
+              className="col-span-3"
+            />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="sessions" className="text-right">
@@ -97,5 +101,5 @@ export function CreatePackageDefDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

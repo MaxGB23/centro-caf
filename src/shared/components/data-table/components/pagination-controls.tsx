@@ -1,28 +1,30 @@
-"use client"
+"use client";
 
-import { Table } from "@tanstack/react-table"
 import {
   IconChevronLeft,
   IconChevronRight,
   IconChevronsLeft,
   IconChevronsRight,
-} from "@tabler/icons-react"
-import { Button } from "@/core/ui/button"
-import { Label } from "@/core/ui/label"
+} from "@tabler/icons-react";
+import type { Table } from "@tanstack/react-table";
+import { Button } from "@/core/ui/button";
+import { Label } from "@/core/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/core/ui/select"
-import { PAGE_SIZES } from "../constants"
+} from "@/core/ui/select";
+import { PAGE_SIZES } from "../constants";
 
 interface PaginationControlsProps<TData> {
-  table: Table<TData>
+  table: Table<TData>;
 }
 
-export function PaginationControls<TData>({ table }: PaginationControlsProps<TData>) {
+export function PaginationControls<TData>({
+  table,
+}: PaginationControlsProps<TData>) {
   return (
     <div className="flex items-center px-4 pb-1">
       <div className="text-muted-foreground hidden flex-1 text-sm lg:flex">
@@ -31,19 +33,20 @@ export function PaginationControls<TData>({ table }: PaginationControlsProps<TDa
       </div>
       <div className="flex w-full items-center gap-8 lg:w-fit">
         <div className=" items-center gap-2 lg:flex">
-          <Label htmlFor="rows-per-page" className="hidden lg:inline-block text-sm font-medium">
+          <Label
+            htmlFor="rows-per-page"
+            className="hidden lg:inline-block text-sm font-medium"
+          >
             Resultados
           </Label>
           <Select
             value={`${table.getState().pagination.pageSize}`}
             onValueChange={(value) => {
-              table.setPageSize(Number(value))
+              table.setPageSize(Number(value));
             }}
           >
             <SelectTrigger size="sm" className="w-20" id="rows-per-page">
-              <SelectValue
-                placeholder={table.getState().pagination.pageSize}
-              />
+              <SelectValue placeholder={table.getState().pagination.pageSize} />
             </SelectTrigger>
             <SelectContent side="top">
               {PAGE_SIZES.map((pageSize) => (
@@ -101,5 +104,5 @@ export function PaginationControls<TData>({ table }: PaginationControlsProps<TDa
         </div>
       </div>
     </div>
-  )
+  );
 }

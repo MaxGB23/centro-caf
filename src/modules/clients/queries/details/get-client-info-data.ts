@@ -1,37 +1,36 @@
-import prisma from "@/core/db/prisma";
-import {
-  selectActivePackage,
-  getPackageSessionsTotal,
-  calculateSessionsCompleted,
-  calculateTotalPaid,
-  calculatePackageDebt,
-} from "@/shared/utils/package-utils";
-
 /**
  * Fetch client data with active package summary for the "info" tab.
  * This query respects fetching boundaries by only bringing data visible in the info tab.
- * 
+ *
  * Fetches:
  * - Client base data (name, age, email, phone, pathology, notes, status)
  * - Active package with sessions and payments (for summary card)
  * - Total debt across all packages (for header badge)
- * 
+ *
  * Does NOT fetch:
  * - Historical packages (only active)
  * - Complete sessions list (only what's needed for active package summary)
  * - Complete payments list (only what's needed for debt calculation)
  */
 import { validateSession } from "@/core/auth/guards";
+import prisma from "@/core/db/prisma";
+import {
+  calculatePackageDebt,
+  calculateSessionsCompleted,
+  calculateTotalPaid,
+  getPackageSessionsTotal,
+  selectActivePackage,
+} from "@/shared/utils/package-utils";
 
 /**
  * Fetch client data with active package summary for the "info" tab.
  * This query respects fetching boundaries by only bringing data visible in the info tab.
- * 
+ *
  * Fetches:
  * - Client base data (name, age, email, phone, pathology, notes, status)
  * - Active package with sessions and payments (for summary card)
  * - Total debt across all packages (for header badge)
- * 
+ *
  * Does NOT fetch:
  * - Historical packages (only active)
  * - Complete sessions list (only what's needed for active package summary)
@@ -90,7 +89,7 @@ export const getClientInfoData = async (clientId: string) => {
   const totalGlobalPaid = totalPaidAgg._sum.amount ?? 0;
   const totalDebt = totalGlobalPrice - totalGlobalPaid;
 
-  // The "active" package is determined by business logic: 
+  // The "active" package is determined by business logic:
   // prioritized "Activo" status, otherwise most recent.
   const activePackage = selectActivePackage(client.packages);
 
@@ -106,8 +105,11 @@ export const getClientInfoData = async (clientId: string) => {
   // We don't filter by date here - the UI will show if it's overdue
   const nextSession = activePackage
     ? activePackage.sessions
-      .filter(s => s.status === "Pendiente" && s.sessionDate)
-      .sort((a, b) => (a.sessionDate?.getTime() ?? 0) - (b.sessionDate?.getTime() ?? 0))[0]
+        .filter((s) => s.status === "Pendiente" && s.sessionDate)
+        .sort(
+          (a, b) =>
+            (a.sessionDate?.getTime() ?? 0) - (b.sessionDate?.getTime() ?? 0),
+        )[0]
     : null;
 
   // Debt for active/current package
@@ -129,13 +131,13 @@ export const getClientInfoData = async (clientId: string) => {
 
     activePackage: activePackage
       ? {
-        id: activePackage.id,
-        type: activePackage.packageType,
-        sessionsRemaining: totalSessions - completedSessions,
-        sessionsTotal: totalSessions,
-        currentDebt: activePackageDebt,
-        nextSessionDate: nextSession?.sessionDate || null,
-      }
+          id: activePackage.id,
+          type: activePackage.packageType,
+          sessionsRemaining: totalSessions - completedSessions,
+          sessionsTotal: totalSessions,
+          currentDebt: activePackageDebt,
+          nextSessionDate: nextSession?.sessionDate || null,
+        }
       : null,
   };
 };

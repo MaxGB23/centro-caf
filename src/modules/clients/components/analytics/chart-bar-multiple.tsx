@@ -1,11 +1,7 @@
-"use client"
+"use client";
 
-import { formatChartDate, formatChartMonth, formatChartWeek, formatChartQuincena } from "@/shared/utils/format"
-
-import * as React from "react"
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
-
-import { useIsMobile } from "@/hooks/use-mobile"
+import * as React from "react";
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
   Card,
   CardAction,
@@ -13,30 +9,34 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/core/ui/card"
+} from "@/core/ui/card";
 import {
-  ChartConfig,
+  type ChartConfig,
   ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
   ChartLegend,
   ChartLegendContent,
-} from "@/core/ui/chart"
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/core/ui/chart";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/core/ui/select"
+} from "@/core/ui/select";
+import { ToggleGroup, ToggleGroupItem } from "@/core/ui/toggle-group";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@/core/ui/toggle-group"
+  formatChartDate,
+  formatChartMonth,
+  formatChartQuincena,
+  formatChartWeek,
+} from "@/shared/utils/format";
 
 // import { chartData } from "@/modules/clients/data/chart-data"
 
-export const description = "A multiple bar chart with filters"
+export const description = "A multiple bar chart with filters";
 
 const chartConfig = {
   ganancias: {
@@ -47,68 +47,75 @@ const chartConfig = {
     label: "Pacientes",
     color: "var(--chart-5)",
   },
-} satisfies ChartConfig
+} satisfies ChartConfig;
 
-import { getChartDataAction } from "@/modules/clients/actions/get-chart-data-action"
+import { getChartDataAction } from "@/modules/clients/queries/analytics/get-chart-data";
 
 interface ChartBarMultipleProps {
-  className?: string
-  initialData?: { date: string; ganancias: number; pacientes: number }[]
+  className?: string;
+  initialData?: { date: string; ganancias: number; pacientes: number }[];
 }
 
-export function ChartBarMultiple({ className, initialData }: ChartBarMultipleProps) {
-  const isMobile = useIsMobile()
-  const [timeRange, setTimeRange] = React.useState("30d")
-  const [data, setData] = React.useState<{ date: string; ganancias: number; pacientes: number }[]>(initialData || [])
-  const [loading, setLoading] = React.useState(false)
+export function ChartBarMultiple({
+  className,
+  initialData,
+}: ChartBarMultipleProps) {
+  const isMobile = useIsMobile();
+  const [timeRange, setTimeRange] = React.useState("30d");
+  const [data, setData] = React.useState<
+    { date: string; ganancias: number; pacientes: number }[]
+  >(initialData || []);
+  const [loading, setLoading] = React.useState(false);
 
   React.useEffect(() => {
     if (initialData) {
-      setData(initialData)
+      setData(initialData);
     }
-  }, [initialData])
+  }, [initialData]);
 
   React.useEffect(() => {
     if (isMobile) {
-      setTimeRange("30d")
+      setTimeRange("30d");
     }
-  }, [isMobile])
+  }, [isMobile]);
 
   React.useEffect(() => {
     // Skip fetch if we have initialData and we are on the default range (30d)
     // AND the data hasn't been changed yet (e.g. first render)
-    // Actually, simpler logic: if timeRange is 30d and we *have* data (which might be initial), 
-    // we technically don't need to refetch unless we think it's stale. 
+    // Actually, simpler logic: if timeRange is 30d and we *have* data (which might be initial),
+    // we technically don't need to refetch unless we think it's stale.
     // But since this runs on mount, we want to prevent the mount fetch.
 
-    // NOTE: This useEffect runs on mount (timeRange='30d'). 
+    // NOTE: This useEffect runs on mount (timeRange='30d').
     // If we passed initialData, we don't want to re-fetch "30d" immediately.
 
     if (timeRange === "30d" && initialData && data === initialData) {
-      return
+      return;
     }
 
     const fetchData = async () => {
-      setLoading(true)
-      const days = timeRange === "30d" ? 30 : timeRange === "90d" ? 90 : 365
+      setLoading(true);
+      const days = timeRange === "30d" ? 30 : timeRange === "90d" ? 90 : 365;
       try {
-        const result = await getChartDataAction(days)
-        setData(result)
+        const result = await getChartDataAction(days);
+        setData(result);
       } catch (error) {
-        console.error("Chart fetch failed", error)
+        console.error("Chart fetch failed", error);
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
-    }
-    fetchData()
-  }, [timeRange])
+    };
+    fetchData();
+  }, [timeRange]);
 
-  const chartDataProcessed = data
+  const chartDataProcessed = data;
 
   return (
     <Card className={`flex flex-col ${className}`}>
       <CardHeader>
-        <CardTitle className="hidden md:block">Ganancias y Pacientes Activos</CardTitle>
+        <CardTitle className="hidden md:block">
+          Ganancias y Pacientes Activos
+        </CardTitle>
         <CardTitle className="md:hidden">Ganancias y Pacientes</CardTitle>
         <CardDescription className="hidden md:block">
           Analíticas comparativas del periodo seleccionado
@@ -164,12 +171,12 @@ export function ChartBarMultiple({ className, initialData }: ChartBarMultiplePro
               axisLine={false}
               tickFormatter={(value) => {
                 if (timeRange === "365d") {
-                  return formatChartMonth(value)
+                  return formatChartMonth(value);
                 } else if (timeRange === "90d") {
-                  return formatChartQuincena(value)
+                  return formatChartQuincena(value);
                 }
                 // For 30d (weekly) or default
-                return formatChartWeek(value)
+                return formatChartWeek(value);
               }}
             />
             <YAxis
@@ -192,11 +199,21 @@ export function ChartBarMultiple({ className, initialData }: ChartBarMultiplePro
               content={<ChartTooltipContent indicator="dashed" />}
             />
             <ChartLegend content={<ChartLegendContent />} />
-            <Bar yAxisId="left" dataKey="ganancias" fill="var(--color-ganancias)" radius={4} />
-            <Bar yAxisId="right" dataKey="pacientes" fill="var(--color-pacientes)" radius={4} />
+            <Bar
+              yAxisId="left"
+              dataKey="ganancias"
+              fill="var(--color-ganancias)"
+              radius={4}
+            />
+            <Bar
+              yAxisId="right"
+              dataKey="pacientes"
+              fill="var(--color-pacientes)"
+              radius={4}
+            />
           </BarChart>
         </ChartContainer>
       </CardContent>
     </Card>
-  )
+  );
 }

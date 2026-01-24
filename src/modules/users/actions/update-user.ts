@@ -1,31 +1,55 @@
 "use server";
 
-import { validateAdmin } from "@/core/auth/guards";
-import { UserManagementService } from "../services/user-management.service";
-import { UpdateUserFormValues } from "../schemas";
 import { revalidatePath } from "next/cache";
-import { PRISMA_ERROR_CODES, APP_ERROR_CODES } from "@/core/errors/error-codes";
+import type { z } from "zod";
+import { validateAdmin } from "@/core/auth/guards";
+import { APP_ERROR_CODES } from "@/core/errors/error-codes";
+import { getErrorMessage } from "@/core/errors/error-mapping";
+import { handleActionError } from "@/core/errors/handle-action-error";
+import { updateUserFormSchema } from "../schemas";
+import { UserManagementService } from "../services/user-management.service";
 
-export async function updateUser(data: UpdateUserFormValues) {
-    await validateAdmin();
+type UpdateUserResult =
+  | { success: true; data: void }
+  | { success: true; data: void; warning: string }
+  | { success: false; code: string; error: string };
 
-    let result;
-    try {
-        // result = { warning: "VALIDATION_ERROR" };
-        result = await UserManagementService.updateUserAsAdmin(data.id, data);
-    } catch (error: any) {
-        // email duplicado
-        if (error.code === PRISMA_ERROR_CODES.UNIQUE_CONSTRAINT_VIOLATION) {
-            throw new Error(APP_ERROR_CODES.USER_ALREADY_EXISTS);
-        }
-        throw error;
-    }
+export async function updateUser(
+  data: z.infer<typeof updateUserFormSchema>,
+): Promise<UpdateUserResult> {
+  await validateAdmin();
+
+  const result = updateUserFormSchema.safeParse(data);
+
+  if (!result.success) {
+    return {
+      success: false,
+      code: APP_ERROR_CODES.VALIDATION_ERROR,
+      error: getErrorMessage(APP_ERROR_CODES.VALIDATION_ERROR),
+    };
+  }
+
+  try {
+    const { id, name, email, password, role, position } = result.data;
+
+    const serviceResult = await UserManagementService.updateUserAsAdmin(id, {
+      id,
+      name,
+      email,
+      password,
+      confirmPassword: result.data.confirmPassword,
+      role,
+      position,
+    });
 
     revalidatePath("/dashboard/administracion/usuarios");
 
-    if (result?.warning) {
-        return { success: true, warning: result.warning };
+    if (serviceResult?.warning) {
+      return { success: true, data: undefined, warning: serviceResult.warning };
     }
 
-    return { success: true };
+    return { success: true, data: undefined };
+  } catch (error) {
+    return handleActionError(error);
+  }
 }

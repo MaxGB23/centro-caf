@@ -1,20 +1,19 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import prisma from "@/core/db/prisma";
-import { z } from "zod";
-import { handleActionError } from "@/core/errors/handle-action-error";
-import { getErrorMessage } from "@/core/errors/error-mapping";
-import { APP_ERROR_CODES } from "@/core/errors/error-codes";
-import { validateEditorOrAdmin } from "@/core/auth/guards";
-import { Payment } from "@/core/db/generated/prisma/client";
-import { ActionResult } from "@/types";
 
-import { createPaymentFormSchema } from "../schemas";
+import { validateEditorOrAdmin } from "@/core/auth/guards";
+import type { Payment } from "@/core/db/generated/prisma/client";
+import prisma from "@/core/db/prisma";
+import { APP_ERROR_CODES } from "@/core/errors/error-codes";
+import { getErrorMessage } from "@/core/errors/error-mapping";
+import { handleActionError } from "@/core/errors/handle-action-error";
 import { parseDateOnly } from "@/shared/utils/date-helpers";
+import type { ActionResult } from "@/types";
+import { createPaymentFormSchema, type CreatePaymentActionValues } from "../schemas";
 
 export async function createPayment(
-  data: z.infer<typeof createPaymentFormSchema>
+  data: CreatePaymentActionValues,
 ): Promise<ActionResult<Payment>> {
   await validateEditorOrAdmin();
 

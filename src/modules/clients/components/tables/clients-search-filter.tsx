@@ -1,23 +1,23 @@
-"use client"
+"use client";
 
-import { useEffect, useState } from "react"
-import { useQueryStates } from "nuqs"
-import { Table } from "@tanstack/react-table"
-import { IconSearch, IconFilter, IconX } from "@tabler/icons-react"
-import { Input } from "@/core/ui/input"
-import { Button } from "@/core/ui/button"
+import { IconFilter, IconSearch, IconX } from "@tabler/icons-react";
+import type { Table } from "@tanstack/react-table";
+import { useQueryStates } from "nuqs";
+import { useEffect, useState } from "react";
+import { Button } from "@/core/ui/button";
+import { Input } from "@/core/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/core/ui/select"
-import { dashboardSearchParams } from "@/shared/lib/searchparams"
-import { Client } from "../../schemas"
+} from "@/core/ui/select";
+import { dashboardSearchParams } from "@/shared/lib/searchparams";
+import type { Client } from "../../schemas";
 
 interface ClientsSearchFilterProps {
-  table: Table<Client>
+  table: Table<Client>;
 }
 
 export function ClientsSearchFilter({ table }: ClientsSearchFilterProps) {
@@ -27,16 +27,16 @@ export function ClientsSearchFilter({ table }: ClientsSearchFilterProps) {
   });
 
   const { search, status } = queryParams;
-  const [localSearch, setLocalSearch] = useState(search || "")
+  const [localSearch, setLocalSearch] = useState(search || "");
 
   // Sync local state with URL state if it changes externally
   useEffect(() => {
-    setLocalSearch(search || "")
-  }, [search])
+    setLocalSearch(search || "");
+  }, [search]);
 
   const handleSearchChange = (value: string) => {
-    setLocalSearch(value)
-  }
+    setLocalSearch(value);
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -45,32 +45,32 @@ export function ClientsSearchFilter({ table }: ClientsSearchFilterProps) {
       if (trimmedSearch !== (search || "")) {
         setQueryParams({
           search: trimmedSearch || null,
-          page: 1 // Reset to page 1 on search
-        })
+          page: 1, // Reset to page 1 on search
+        });
       }
-    }, 650)
-    return () => clearTimeout(timer)
-  }, [localSearch, search, setQueryParams])
+    }, 650);
+    return () => clearTimeout(timer);
+  }, [localSearch, search, setQueryParams]);
 
   const handleStatusChange = (value: string) => {
     // 🎯 Robust status update with type safety
     setQueryParams({
       status: value as any, // Cast to any to satisfy Zod enum type from parser
-      page: 1 // Reset to page 1 on filter
-    })
-  }
+      page: 1, // Reset to page 1 on filter
+    });
+  };
 
   const clearFilters = () => {
     setQueryParams({
-      search: '',
-      status: 'all',
-      page: 1
-    })
-  }
+      search: "",
+      status: "all",
+      page: 1,
+    });
+  };
 
   // 🎯 hasFilters is true only if values are different from defaults
   // const hasFilters = (search && search.trim() !== '') || (status && status !== 'all')
-  const hasFilters = (status && status !== 'all')
+  const hasFilters = status && status !== "all";
 
   return (
     <div className="flex flex-1 items-center space-x-2">
@@ -87,10 +87,7 @@ export function ClientsSearchFilter({ table }: ClientsSearchFilterProps) {
       {/* We check column existence just to be safe, though filters are now detached from table model mostly */}
       {table.getColumn("estatusCliente") && (
         <div className="flex items-center space-x-2">
-          <Select
-            value={status || "all"}
-            onValueChange={handleStatusChange}
-          >
+          <Select value={status || "all"} onValueChange={handleStatusChange}>
             <SelectTrigger className="lg:w-[130px]">
               <IconFilter className="mr-2 h-4 w-4" />
               <SelectValue placeholder="Filtrar por estatus" />
@@ -114,5 +111,5 @@ export function ClientsSearchFilter({ table }: ClientsSearchFilterProps) {
         </div>
       )}
     </div>
-  )
+  );
 }

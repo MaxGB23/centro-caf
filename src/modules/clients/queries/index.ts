@@ -1,13 +1,29 @@
 // Client queries - atomized and focused
-export { getClientBase } from "./get-client-base";
-export { getClientSummary } from "./get-client-summary";
-export { getPaginatedClients } from "./get-paginated-clients";
-export { getClientInfoData } from "./get-client-info-data";
 
-// Dashboard queries
-export { getDashboardStats } from "./get-dashboard-data";
-export { getDashboardClientsBase } from "./get-dashboard-clients-base";
-
-// Legacy queries (backward compatibility)
-export { getClientDetail } from "./get-client-detail";
-export { getDashboardClients } from "./get-dashboard-data";
+// Analytics Queries
+export {
+  getAnalyticsBaseStats,
+  getGroupedAnalyticsData,
+  getHistoricalAnalytics,
+} from "./analytics/get-analytics-data";
+export {
+  getChartDataAction,
+  getHistoricalAnalyticsAction,
+  revalidateAnalyticsBaseStats,
+  revalidateHistoricalAnalytics,
+} from "./analytics/get-chart-data";
+export { getDashboardClientsBase } from "./dashboard/get-dashboard-clients-base";
+// Dashboard Queries
+export {
+  getDashboardClients,
+  getDashboardStats,
+} from "./dashboard/get-dashboard-data";
+export { getClientDetail } from "./details/get-client-detail";
+export { getClientInfoData } from "./details/get-client-info-data";
+// Details Queries
+export { getClientSummary } from "./details/get-client-summary";
+export { getClientTotals } from "./details/get-client-totals";
+export {
+  getFullClientPaymentsAction,
+  getFullClientSessionsAction,
+} from "./details/get-full-history";

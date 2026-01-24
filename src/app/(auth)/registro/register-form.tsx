@@ -1,6 +1,16 @@
 "use client";
 
-import { cn } from "@/core/utils"
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowLeft, HomeIcon, UserPlusIcon } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
+import z from "zod";
+import { authClient } from "@/core/auth/auth-client";
+import { getErrorMessage } from "@/core/errors/error-mapping";
+import { Button } from "@/core/ui/button";
 import {
   Field,
   FieldDescription,
@@ -8,22 +18,12 @@ import {
   FieldGroup,
   FieldLabel,
   FieldSeparator,
-} from "@/core/ui/field"
-import { Input } from "@/core/ui/input"
-import { PasswordInput } from "@/core/ui/password-input"
-import z from "zod"
-import { Controller, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { passwordSchema } from "@/core/validation"
-import { useState } from "react"
-import { useRouter } from "next/navigation"
-import { LoadingButton } from "@/shared/components/ui/loading-button"
-import { getErrorMessage } from "@/core/errors/error-mapping";
-import { toast } from "sonner";
-import { authClient } from "@/core/auth/auth-client";
-import Link from "next/link";
-import { Button } from "@/core/ui/button";
-import { ArrowLeft, HomeIcon, UserPlusIcon } from "lucide-react";
+} from "@/core/ui/field";
+import { Input } from "@/core/ui/input";
+import { PasswordInput } from "@/core/ui/password-input";
+import { cn } from "@/core/utils";
+import { passwordSchema } from "@/core/validation";
+import { LoadingButton } from "@/shared/components/ui/loading-button";
 
 const signUpSchema = z
   .object({
@@ -41,7 +41,10 @@ const signUpSchema = z
 
 type SignUpValues = z.infer<typeof signUpSchema>;
 
-export function SignupForm({ className, ...props }: React.ComponentProps<"form">) {
+export function SignupForm({
+  className,
+  ...props
+}: React.ComponentProps<"form">) {
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
@@ -75,7 +78,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
     }
   }
 
-  const loading = form.formState.isSubmitting;
+  const isLoading = form.formState.isSubmitting;
 
   return (
     <form
@@ -117,7 +120,12 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel htmlFor="email">Correo Electrónico</FieldLabel>
-              <Input {...field} id="email" type="email" placeholder="Ingresa tu correo" />
+              <Input
+                {...field}
+                id="email"
+                type="email"
+                placeholder="Ingresa tu correo"
+              />
 
               {fieldState.error ? (
                 <FieldError className="pl-1" errors={[fieldState.error]} />
@@ -137,7 +145,11 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel htmlFor="password">Contraseña</FieldLabel>
-              <PasswordInput {...field} id="password" placeholder="Ingresa tu contraseña" />
+              <PasswordInput
+                {...field}
+                id="password"
+                placeholder="Ingresa tu contraseña"
+              />
               {fieldState.error ? (
                 <FieldError className="pl-1" errors={[fieldState.error]} />
               ) : (
@@ -155,7 +167,9 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="passwordConfirmation">Confirmar Contraseña</FieldLabel>
+              <FieldLabel htmlFor="passwordConfirmation">
+                Confirmar Contraseña
+              </FieldLabel>
               <PasswordInput
                 {...field}
                 id="passwordConfirmation"
@@ -173,23 +187,30 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
         />
         {/* ERROR GLOBAL */}
         {error && (
-          <div role="alert" className="text-sm text-center w-full bg-red-50 p-2.5 dark:bg-destructive/50 text-red-600 dark:text-red-100 rounded-lg">
-            {error}
+          <div
+            role="alert"
+            className="text-center w-full bg-red-50 p-2.5 rounded-lg border border-red-100 dark:bg-neutral-800/60 dark:border-neutral-700/80 dark:brightness-105"
+          >
+            <span className="text-sm text-red-600 dark:text-destructive ">
+              {error}
+            </span>
           </div>
         )}
         {/* BOTONES */}
         <Field className="grid grid-cols-2 gap-2">
           <Link href="/dashboard" prefetch={false}>
-            <Button variant="outline" className="w-full"><HomeIcon />Regresar</Button>
+            <Button variant="outline" className="w-full">
+              <HomeIcon />
+              Regresar
+            </Button>
           </Link>
-          <LoadingButton type="submit" loading={loading}>
-            <UserPlusIcon />Crear cuenta
+          <LoadingButton type="submit" loading={isLoading}>
+            <UserPlusIcon />
+            Crear cuenta
           </LoadingButton>
         </Field>
 
         <FieldSeparator>Loviu</FieldSeparator>
-
-
       </FieldGroup>
     </form>
   );

@@ -1,7 +1,7 @@
-"use client"
+"use client";
 
-import { useMemo } from "react"
-import { Quote } from "lucide-react"
+import { Quote } from "lucide-react";
+import { useMemo } from "react";
 
 const MOTIVATIONAL_QUOTES = [
   "Cada sesión es un paso hacia el bienestar",
@@ -11,23 +11,23 @@ const MOTIVATIONAL_QUOTES = [
   "Inspirando salud y equilibrio cada día",
   "La paciencia y la perseverancia son la clave del éxito",
   "Tu bienestar es tu mayor riqueza",
-]
+];
 
 function useMotivationalQuote(quotes = MOTIVATIONAL_QUOTES, seed?: number) {
   return useMemo(() => {
     //  hydration fix: use seed if provided (server time), otherwise client time
-    const day = seed ?? new Date().getDate()
-    return quotes[day % quotes.length]
-  }, [quotes, seed])
+    const day = seed ?? new Date().getDate();
+    return quotes[day % quotes.length];
+  }, [quotes, seed]);
 }
 
 interface QuoteProps {
-  className?: string
-  seed?: number
+  className?: string;
+  seed?: number;
 }
 
 export function MotivationalQuoteCompact({ className, seed }: QuoteProps) {
-  const todayQuote = useMotivationalQuote(MOTIVATIONAL_QUOTES, seed)
+  const todayQuote = useMotivationalQuote(MOTIVATIONAL_QUOTES, seed);
 
   return (
     <div className={`flex items-center gap-2 font-medium ${className}`}>
@@ -38,11 +38,11 @@ export function MotivationalQuoteCompact({ className, seed }: QuoteProps) {
         "{todayQuote}"ㅤ
       </span>
     </div>
-  )
+  );
 }
 
 export function MotivationalQuoteCard({ className, seed }: QuoteProps) {
-  const todayQuote = useMotivationalQuote(MOTIVATIONAL_QUOTES, seed)
+  const todayQuote = useMotivationalQuote(MOTIVATIONAL_QUOTES, seed);
 
   return (
     <div className={`px-4 lg:px-6 ${className}`}>
@@ -63,6 +63,5 @@ export function MotivationalQuoteCard({ className, seed }: QuoteProps) {
         <div className="absolute -bottom-8 left-1/4 size-32 rounded-full bg-indigo-500/5 blur-3xl" />
       </div>
     </div>
-  )
+  );
 }
-

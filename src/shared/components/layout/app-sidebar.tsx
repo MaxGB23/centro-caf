@@ -1,8 +1,10 @@
-"use client"
+"use client";
 
-import * as React from "react"
 import {
+  IconBolt,
+  IconCalendar,
   IconCamera,
+  IconCarambolaFilled,
   IconChartBar,
   IconDashboard,
   IconDatabase,
@@ -11,27 +13,21 @@ import {
   IconFileWord,
   IconFolder,
   IconHelp,
+  IconHome,
   IconInnerShadowTop,
   IconListDetails,
+  IconMail,
+  IconPlayerPlay,
   IconReport,
   IconSearch,
   IconSettings,
   IconUsers,
-  IconHome,
-  IconCalendar,
-  IconMail,
-  IconCarambolaFilled,
-  IconBolt,
-  IconPlayerPlay,
-} from "@tabler/icons-react"
-
+} from "@tabler/icons-react";
 import { Home, HomeIcon, User as UserIcon } from "lucide-react";
-
-
-import { NavDocuments } from "./nav-documents"
-import { NavMain } from "./nav-main"
-import { NavSecondary } from "./nav-secondary"
-import { NavUser } from "./nav-user"
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import * as React from "react";
+import type { User } from "@/core/auth/auth";
 import {
   Sidebar,
   SidebarContent,
@@ -41,31 +37,33 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from "@/core/ui/sidebar"
-
-import { usePathname } from "next/navigation";
-
-import { type User } from "@/core/auth/auth"
-import Link from "next/link";
+} from "@/core/ui/sidebar";
+import { NavDocuments } from "./nav-documents";
+import { NavMain } from "./nav-main";
+import { NavSecondary } from "./nav-secondary";
+import { NavUser } from "./nav-user";
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   user: User;
 }
 
 export function AppSidebar({ user, ...props }: AppSidebarProps) {
-  const pathname = usePathname()
-  const { isMobile, setOpenMobile } = useSidebar()
+  const pathname = usePathname();
+  const { isMobile, setOpenMobile } = useSidebar();
 
   React.useEffect(() => {
     if (isMobile) {
-      setOpenMobile(false)
+      setOpenMobile(false);
     }
-  }, [pathname, isMobile, setOpenMobile])
+  }, [pathname, isMobile, setOpenMobile]);
 
   const navData = {
     user: {
       name: user.name || "Usuario CAF",
-      email: user.position != "Otro" ? user.position : user.email || "No identificado",
+      email:
+        user.position != "Otro"
+          ? user.position
+          : user.email || "No identificado",
       avatar: "/images/nicki-billie.jpg",
     },
     navMain: [
@@ -89,16 +87,24 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
       //   url: "#",
       //   icon: IconCalendar,
       // },
-      ...(user.role === "Admin" ? [{
-        title: "Administración",
-        url: "/dashboard/administracion",
-        icon: IconUsers,
-      }] : []),
-      ...(user.role === "Editor" ? [{
-        title: "Registro (Limitado)",
-        url: "/registro",
-        icon: IconUsers,
-      }] : []),
+      ...(user.role === "Admin"
+        ? [
+            {
+              title: "Administración",
+              url: "/dashboard/administracion",
+              icon: IconUsers,
+            },
+          ]
+        : []),
+      ...(user.role === "Editor"
+        ? [
+            {
+              title: "Registro (Limitado)",
+              url: "/registro",
+              icon: IconUsers,
+            },
+          ]
+        : []),
     ],
 
     navClouds: [
@@ -183,7 +189,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
         icon: IconFileWord,
       },
     ],
-  }
+  };
 
   return (
     <Sidebar collapsible="icon" {...props}>
@@ -196,7 +202,9 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
             >
               <Link href="/" prefetch={false}>
                 <IconCarambolaFilled className="size-5!" />
-                <span className="text-base font-semibold">Centro CAF Acámbaro</span>
+                <span className="text-base font-semibold">
+                  Centro CAF Acámbaro
+                </span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -211,5 +219,5 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
         <NavUser user={navData.user} />
       </SidebarFooter>
     </Sidebar>
-  )
+  );
 }

@@ -1,11 +1,11 @@
-import { useSortable } from "@dnd-kit/sortable"
-import { IconGripVertical } from "@tabler/icons-react"
-import { Button } from "@/core/ui/button"
+import { useSortable } from "@dnd-kit/sortable";
+import { IconGripVertical } from "@tabler/icons-react";
+import { Button } from "@/core/ui/button";
 
 export function DragHandle({ id }: { id: string }) {
   const { attributes, listeners } = useSortable({
     id,
-  })
+  });
 
   return (
     <Button
@@ -18,5 +18,5 @@ export function DragHandle({ id }: { id: string }) {
       <IconGripVertical className="text-muted-foreground size-3" />
       <span className="sr-only">Drag to reorder</span>
     </Button>
-  )
+  );
 }

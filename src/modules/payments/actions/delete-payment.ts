@@ -1,25 +1,22 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import prisma from "@/core/db/prisma";
-import { z } from "zod";
-import { handleActionError } from "@/core/errors/handle-action-error";
-import { getErrorMessage } from "@/core/errors/error-mapping";
-import { APP_ERROR_CODES } from "@/core/errors/error-codes";
-import { validateEditorOrAdmin } from "@/core/auth/guards";
-import { ActionResult } from "@/types";
 
-const deletePaymentSchema = z.object({
-  paymentId: z.string().uuid(),
-  clientId: z.string().uuid(), // Needed for revalidation
-});
+import { validateEditorOrAdmin } from "@/core/auth/guards";
+import prisma from "@/core/db/prisma";
+import { APP_ERROR_CODES } from "@/core/errors/error-codes";
+import { getErrorMessage } from "@/core/errors/error-mapping";
+import { handleActionError } from "@/core/errors/handle-action-error";
+import type { ActionResult } from "@/types";
+
+import { deletePaymentActionSchema, type DeletePaymentActionValues } from "../schemas";
 
 export async function deletePayment(
-  data: z.infer<typeof deletePaymentSchema>
+  data: DeletePaymentActionValues,
 ): Promise<ActionResult<void>> {
   await validateEditorOrAdmin();
 
-  const result = deletePaymentSchema.safeParse(data);
+  const result = deletePaymentActionSchema.safeParse(data);
 
   if (!result.success) {
     return {

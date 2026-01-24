@@ -1,8 +1,8 @@
 "use client";
 
-import { Button } from "@/core/ui/button";
-import { useRouter } from "next/navigation";
 import { ArrowLeft, Home } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/core/ui/button";
 
 export default function DashboardNotFound() {
   const router = useRouter();
@@ -26,17 +26,27 @@ export default function DashboardNotFound() {
               Recurso no encontrado
             </h2>
             <p className="mx-auto max-w-[500px] text-muted-foreground md:text-lg">
-              No pudimos encontrar la página o el recurso que estás buscando dentro del sistema. Verifique la URL o intente nuevamente.
+              No pudimos encontrar la página o el recurso que estás buscando
+              dentro del sistema. Verifique la URL o intente nuevamente.
             </p>
           </div>
         </div>
 
         <div className="flex justify-center gap-4">
-          <Button size="lg" variant="outline" onClick={handleBack} className="w-32">
+          <Button
+            size="lg"
+            variant="outline"
+            onClick={handleBack}
+            className="w-32"
+          >
             <ArrowLeft className="mr-1 h-4 w-4" />
             Regresar
           </Button>
-          <Button size="lg" onClick={() => router.push("/dashboard")} className="w-32">
+          <Button
+            size="lg"
+            onClick={() => router.push("/dashboard")}
+            className="w-32"
+          >
             <Home className="mr-1 h-4 w-4" />
             Inicio
           </Button>

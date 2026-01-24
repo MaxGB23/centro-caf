@@ -1,22 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { validateEditorOrAdmin } from "@/core/auth/guards";
+import type { Client } from "@/core/db/generated/prisma/client";
 import prisma from "@/core/db/prisma";
-import { z } from "zod";
+import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 import { getErrorMessage } from "@/core/errors/error-mapping";
 import { handleActionError } from "@/core/errors/handle-action-error";
-import { APP_ERROR_CODES } from "@/core/errors/error-codes";
-import { ActionResult } from "@/types";
+import type { ActionResult } from "@/types";
+import { type UpdateClientActionValues, updateClientActionSchema } from "../schemas";
 
-import { updateClientFormSchema } from "../schemas";
-import { validateEditorOrAdmin } from "@/core/auth/guards";
-import { Client } from "@/core/db/generated/prisma/client";
-
-const updateClientActionSchema = updateClientFormSchema.extend({
-  id: z.string().uuid(),
-});
-
-export async function updateClient(data: z.infer<typeof updateClientActionSchema>): Promise<ActionResult<Client>> {
+export async function updateClient(data: UpdateClientActionValues): Promise<ActionResult<Client>> {
   await validateEditorOrAdmin();
 
   const result = updateClientActionSchema.safeParse(data);
@@ -30,7 +24,8 @@ export async function updateClient(data: z.infer<typeof updateClientActionSchema
   }
 
   try {
-    const { id, name, age, pathology, email, phone, notes, status } = result.data;
+    const { id, name, age, pathology, email, phone, notes, status } =
+      result.data;
 
     const client = await prisma.client.update({
       where: { id },

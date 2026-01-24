@@ -1,6 +1,6 @@
-import { z } from "zod"
+import { z } from "zod";
 
-export const paymentMethodEnum = z.enum(["Efectivo", "Otro"])
+export const paymentMethodEnum = z.enum(["Efectivo", "Otro"]);
 
 export const createPaymentFormSchema = z.object({
   packageId: z.string().uuid(),
@@ -10,9 +10,11 @@ export const createPaymentFormSchema = z.object({
   }),
   method: paymentMethodEnum,
   notes: z.string().optional(),
-})
+});
 
-export type CreatePaymentFormValues = z.input<typeof createPaymentFormSchema>
+export type CreatePaymentFormValues = z.input<typeof createPaymentFormSchema>;
+export type CreatePaymentActionValues = z.infer<typeof createPaymentFormSchema>;
+
 
 export const updatePaymentFormSchema = z.object({
   amount: z.coerce.number().min(1, "El monto debe ser mayor a 0"),
@@ -21,6 +23,20 @@ export const updatePaymentFormSchema = z.object({
   }),
   method: paymentMethodEnum,
   notes: z.string().optional(),
-})
+});
 
-export type UpdatePaymentFormValues = z.input<typeof updatePaymentFormSchema>
+export type UpdatePaymentFormValues = z.input<typeof updatePaymentFormSchema>;
+
+export const updatePaymentActionSchema = updatePaymentFormSchema.extend({
+  paymentId: z.string().uuid(),
+  clientId: z.string().uuid(),
+});
+
+export type UpdatePaymentActionValues = z.infer<typeof updatePaymentActionSchema>;
+
+export const deletePaymentActionSchema = z.object({
+  paymentId: z.string().uuid(),
+  clientId: z.string().uuid(),
+});
+
+export type DeletePaymentActionValues = z.infer<typeof deletePaymentActionSchema>;

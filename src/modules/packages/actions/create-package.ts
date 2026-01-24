@@ -1,22 +1,20 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import prisma from "@/core/db/prisma";
-import { z } from "zod";
-import { handleActionError } from "@/core/errors/handle-action-error";
-import { getErrorMessage } from "@/core/errors/error-mapping";
-import { APP_ERROR_CODES } from "@/core/errors/error-codes";
+
 import { validateEditorOrAdmin } from "@/core/auth/guards";
-import { ClientPackage } from "@/core/db/generated/prisma/client";
-import { ActionResult } from "@/types";
+import type { ClientPackage } from "@/core/db/generated/prisma/client";
+import prisma from "@/core/db/prisma";
+import { APP_ERROR_CODES } from "@/core/errors/error-codes";
+import { getErrorMessage } from "@/core/errors/error-mapping";
+import { handleActionError } from "@/core/errors/handle-action-error";
 import { parseDateOnly } from "@/shared/utils/date-helpers";
-import { createPackageFormSchema } from "../schemas";
+import type { ActionResult } from "@/types";
+import { createPackageActionSchema, type CreatePackageActionValues } from "../schemas";
 
-const createPackageActionSchema = createPackageFormSchema.extend({
-  clientId: z.string().uuid(),
-})
-
-export async function createPackage(data: z.infer<typeof createPackageActionSchema>): Promise<ActionResult<ClientPackage>> {
+export async function createPackage(
+  data: CreatePackageActionValues,
+): Promise<ActionResult<ClientPackage>> {
   await validateEditorOrAdmin();
 
   const result = createPackageActionSchema.safeParse(data);

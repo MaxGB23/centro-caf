@@ -1,5 +1,4 @@
-
-import * as React from "react"
+import type * as React from "react";
 
 const VisuallyHidden = ({
   children,
@@ -12,7 +11,7 @@ const VisuallyHidden = ({
     >
       {children}
     </span>
-  )
-}
+  );
+};
 
-export { VisuallyHidden }
+export { VisuallyHidden };

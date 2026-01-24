@@ -1,8 +1,8 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { IconDotsVertical, IconTrash, IconPencil } from "@tabler/icons-react"
-import { Button } from "@/core/ui/button"
+import { IconDotsVertical, IconPencil, IconTrash } from "@tabler/icons-react";
+import { useState } from "react";
+import { Button } from "@/core/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,14 +10,14 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/core/ui/dropdown-menu"
-import { EditUserDialog } from "../dialogs/edit-user-dialog"
-import { DeleteUserDialog } from "../dialogs/delete-user-dialog"
-import { UserData } from "../../schemas"
+} from "@/core/ui/dropdown-menu";
+import type { UserData } from "../../schemas";
+import { DeleteUserDialog } from "../dialogs/delete-user-dialog";
+import { EditUserDialog } from "../dialogs/edit-user-dialog";
 
 export function UserActions({ user }: { user: UserData }) {
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   return (
     <>
@@ -35,15 +35,26 @@ export function UserActions({ user }: { user: UserData }) {
             Editar
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={() => setIsDeleteDialogOpen(true)} className="">
+          <DropdownMenuItem
+            onClick={() => setIsDeleteDialogOpen(true)}
+            className=""
+          >
             <IconTrash className="mr-0.5 h-4 w-4 text-destructive" />
             Eliminar
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <EditUserDialog user={user} open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen} />
-      <DeleteUserDialog userId={user.id} open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen} />
+      <EditUserDialog
+        user={user}
+        open={isEditDialogOpen}
+        onOpenChange={setIsEditDialogOpen}
+      />
+      <DeleteUserDialog
+        userId={user.id}
+        open={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+      />
     </>
-  )
+  );
 }

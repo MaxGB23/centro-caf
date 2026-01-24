@@ -1,37 +1,47 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { DollarSign, CalendarCheck, Plus } from "lucide-react"
+import { CalendarCheck, DollarSign, Plus } from "lucide-react";
+import { useState } from "react";
 
-import { Button } from "@/core/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/core/ui/card"
-import { Label } from "@/core/ui/label"
+import { Button } from "@/core/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/core/ui/card";
+import { Label } from "@/core/ui/label";
 
-import { CreatePackageDialog } from "@/modules/packages/components/create-package-dialog"
-import { CreatePaymentDialog } from "@/modules/payments/components/create-payment-dialog"
-import { CreateSessionDialog } from "@/modules/sessions/components/create-session-dialog"
-import { packageNames } from "@/shared/constants/packages"
-import { formatCurrency, formatSessionDateFull, formatSessionTime12h } from "@/shared/utils/format"
-import { isPastDate } from "@/shared/utils/date-helpers"
+import { CreatePackageDialog } from "@/modules/packages/components/create-package-dialog";
+import { CreatePaymentDialog } from "@/modules/payments/components/create-payment-dialog";
+import { CreateSessionDialog } from "@/modules/sessions/components/create-session-dialog";
+import { packageNames } from "@/shared/constants/packages";
+import { isPastDate } from "@/shared/utils/date-helpers";
+import {
+  formatCurrency,
+  formatSessionDateFull,
+  formatSessionTime12h,
+} from "@/shared/utils/format";
 
 interface ClientSummaryProps {
   client: {
-    id: string
+    id: string;
     activePackage: {
-      id: string
-      type: string
-      sessionsRemaining: number
-      sessionsTotal: number
-      currentDebt: number
-      nextSessionDate: Date | null
-    } | null
-  }
+      id: string;
+      type: string;
+      sessionsRemaining: number;
+      sessionsTotal: number;
+      currentDebt: number;
+      nextSessionDate: Date | null;
+    } | null;
+  };
 }
 
 export function ClientSummary({ client }: ClientSummaryProps) {
-  const [openAddPackage, setOpenAddPackage] = useState(false)
-  const [openAddPayment, setOpenAddPayment] = useState(false)
-  const [openAddSession, setOpenAddSession] = useState(false)
+  const [openAddPackage, setOpenAddPackage] = useState(false);
+  const [openAddPayment, setOpenAddPayment] = useState(false);
+  const [openAddSession, setOpenAddSession] = useState(false);
 
   return (
     <div>
@@ -44,35 +54,58 @@ export function ClientSummary({ client }: ClientSummaryProps) {
           {client.activePackage ? (
             <>
               <div>
-                <Label className="text-muted-foreground text-sm">Sesiones</Label>
+                <Label className="text-muted-foreground text-sm">
+                  Sesiones
+                </Label>
                 {client.activePackage.sessionsRemaining === 0 ? (
-                  <p className="font-semibold mt-1">Completadas</p>
+                  <p className="font-semibold mt-1 text-blue-500 dark:text-blue-300">
+                    Completadas
+                  </p>
                 ) : (
-                  <p className="font-semibold mt-1">{client.activePackage.sessionsTotal - client.activePackage.sessionsRemaining} / {client.activePackage.sessionsTotal}</p>
+                  <p className="font-semibold mt-1">
+                    {client.activePackage.sessionsTotal -
+                      client.activePackage.sessionsRemaining}{" "}
+                    / {client.activePackage.sessionsTotal}
+                  </p>
                 )}
               </div>
               <div>
-                <Label className="text-muted-foreground text-sm">Próxima sesión</Label>
-                <p className="font-semibold text-lg mt-1">
-                  {client.activePackage.nextSessionDate ? (() => {
-                    const sessionDate = new Date(client.activePackage.nextSessionDate);
-                    const isOverdue = isPastDate(sessionDate);
+                {/* if completadas show "No hay próxima sesión" */}
+                <Label className="text-muted-foreground text-sm">
+                  Próxima sesión
+                </Label>
+                <p className="font-semibold mt-1">
+                  {client.activePackage.sessionsRemaining === 0 ? (
+                    <span className="text-blue-500 dark:text-blue-300">
+                      No quedan restantes
+                    </span>
+                  ) : client.activePackage.nextSessionDate ? (
+                    (() => {
+                      const sessionDate = new Date(
+                        client.activePackage.nextSessionDate,
+                      );
+                      const isOverdue = isPastDate(sessionDate);
 
-                    return (
-                      <span className={`capitalize ${isOverdue ? 'text-destructive' : 'text-blue-500 dark:text-blue-300'}`}>
-                        {formatSessionDateFull(sessionDate)}
-                        <span className="font-normal text-base text-muted-foreground ml-2">
-                          ({formatSessionTime12h(sessionDate)})
-                        </span>
-                        {/* {isOverdue && (
-                          <span className="block font-medium mt-1">
-                            No asistida
+                      return (
+                        <span
+                          className={`capitalize ${isOverdue ? "text-destructive" : "text-blue-500 dark:text-blue-300"}`}
+                        >
+                          {formatSessionDateFull(sessionDate)}
+                          <span className="font-normal text-muted-foreground ml-1 text-[15px]">
+                            ({formatSessionTime12h(sessionDate)})
                           </span>
-                        )} */}
-                      </span>
-                    );
-                  })() : (
-                    <span className="text-destructive font-semibold text-base">Sin programar</span>
+                          {/* {isOverdue && (
+                            <span className="block font-medium mt-1">
+                              No asistida
+                            </span>
+                          )} */}
+                        </span>
+                      );
+                    })()
+                  ) : (
+                    <span className="text-destructive font-semibold">
+                      Sin programar
+                    </span>
                   )}
                 </p>
               </div>
@@ -85,9 +118,15 @@ export function ClientSummary({ client }: ClientSummaryProps) {
                 )}
               </div> */}
               <div>
-                <Label className="text-muted-foreground text-sm">Adeudo actual</Label>
-                <p className={`font-semibold text-lg mt-1 ${client.activePackage.currentDebt > 0 ? "text-destructive" : "text-green-600 dark:text-green-400"}`}>
-                  {formatCurrency(client.activePackage.currentDebt)}
+                <Label className="text-muted-foreground text-sm">
+                  Adeudo actual
+                </Label>
+                <p
+                  className={`font-semibold mt-1 ${client.activePackage.currentDebt > 0 ? "text-destructive" : "text-blue-500 dark:text-blue-300"}`}
+                >
+                  {client.activePackage.currentDebt === 0
+                    ? "Pagado"
+                    : formatCurrency(client.activePackage.currentDebt)}
                 </p>
               </div>
             </>
@@ -98,11 +137,20 @@ export function ClientSummary({ client }: ClientSummaryProps) {
           <div className="space-y-4">
             {client.activePackage && (
               <div className="grid grid-cols-2 gap-2">
-                <Button variant="outline" className="w-full" onClick={() => setOpenAddPayment(true)}>
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => setOpenAddPayment(true)}
+                >
                   <DollarSign className="h-4 w-4 mr-2" />
                   <span className="hidden lg:block">Pago</span>
                 </Button>
-                <Button variant="outline" className="w-full" onClick={() => setOpenAddSession(true)} disabled={client.activePackage.sessionsRemaining === 0}>
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => setOpenAddSession(true)}
+                  disabled={client.activePackage.sessionsRemaining === 0}
+                >
                   <CalendarCheck className="h-4 w-4 mr-2" />
                   {client.activePackage.sessionsRemaining <= 0 ? (
                     <span className="hidden lg:block">Completadas</span>
@@ -114,7 +162,9 @@ export function ClientSummary({ client }: ClientSummaryProps) {
             )}
             <Button className="w-full" onClick={() => setOpenAddPackage(true)}>
               <Plus className="size-4 mr-2" />
-              <span className="hidden lg:block">{client.activePackage ? "Paquete adicional" : "Nuevo paquete"}</span>
+              <span className="hidden lg:block">
+                {client.activePackage ? "Paquete adicional" : "Nuevo paquete"}
+              </span>
               <span className="block lg:hidden">Paquete</span>
             </Button>
           </div>
@@ -139,5 +189,5 @@ export function ClientSummary({ client }: ClientSummaryProps) {
         onOpenChange={setOpenAddSession}
       />
     </div>
-  )
+  );
 }

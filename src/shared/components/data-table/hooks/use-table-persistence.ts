@@ -1,42 +1,45 @@
-"use client"
+"use client";
 
-import { useEffect, useState } from "react"
-import type { VisibilityState } from "@tanstack/react-table"
+import type { VisibilityState } from "@tanstack/react-table";
+import { useEffect, useState } from "react";
 
 export function useColumnVisibilityPersistence(
   key: string,
-  initialState: VisibilityState = {}
+  initialState: VisibilityState = {},
 ) {
   // Initialize with consistent state for server/client hydration match
-  const [visibility, setVisibility] = useState<VisibilityState>(initialState)
-  const [isLoaded, setIsLoaded] = useState(false)
+  const [visibility, setVisibility] = useState<VisibilityState>(initialState);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   // Load from localStorage on mount
   useEffect(() => {
-    if (typeof window === "undefined") return
+    if (typeof window === "undefined") return;
 
     try {
-      const stored = localStorage.getItem(key)
+      const stored = localStorage.getItem(key);
       if (stored) {
-        setVisibility(JSON.parse(stored))
+        setVisibility(JSON.parse(stored));
       }
     } catch (error) {
-      console.error("Error loading column visibility from localStorage:", error)
+      console.error(
+        "Error loading column visibility from localStorage:",
+        error,
+      );
     } finally {
-      setIsLoaded(true)
+      setIsLoaded(true);
     }
-  }, [key])
+  }, [key]);
 
   // Save to localStorage on change, only after initial load is complete
   useEffect(() => {
-    if (typeof window === "undefined" || !isLoaded) return
+    if (typeof window === "undefined" || !isLoaded) return;
 
     try {
-      localStorage.setItem(key, JSON.stringify(visibility))
+      localStorage.setItem(key, JSON.stringify(visibility));
     } catch (error) {
-      console.error("Error saving column visibility to localStorage:", error)
+      console.error("Error saving column visibility to localStorage:", error);
     }
-  }, [visibility, isLoaded, key])
+  }, [visibility, isLoaded, key]);
 
-  return [visibility, setVisibility] as const
+  return [visibility, setVisibility] as const;
 }

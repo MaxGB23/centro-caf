@@ -1,25 +1,41 @@
 "use server";
 
-import prisma from "@/core/db/prisma";
-import { adminAction } from "@/core/auth/action-utils";
 import { revalidatePath } from "next/cache";
-import { APP_ERROR_CODES, PRISMA_ERROR_CODES } from "@/core/errors/error-codes";
+import { z } from "zod";
+import { validateAdmin } from "@/core/auth/guards";
+import { APP_ERROR_CODES } from "@/core/errors/error-codes";
+import { getErrorMessage } from "@/core/errors/error-mapping";
+import { handleActionError } from "@/core/errors/handle-action-error";
+import type { ActionResult } from "@/types";
+import { UserManagementService } from "../services/user-management.service";
 
-export async function deleteUser(id: string) {
-    await adminAction(async ({ user }) => {
-        if (user.id === id) {
-            throw new Error(APP_ERROR_CODES.CANNOT_DELETE_SELF);
-        }
-        
-        try {            
-            await prisma.user.delete({ where: { id } });
-        } catch (error: any) {
-            if (error.code === PRISMA_ERROR_CODES.RECORD_NOT_FOUND) {
-                throw new Error(APP_ERROR_CODES.USER_NOT_FOUND);
-            }
-            throw error;
-        }
-    });
-    
+const deleteUserSchema = z.object({
+  id: z.string().min(1, "ID de usuario requerido"),
+});
+
+export async function deleteUser(
+  data: z.infer<typeof deleteUserSchema>,
+): Promise<ActionResult<void>> {
+  await validateAdmin();
+
+  const result = deleteUserSchema.safeParse(data);
+
+  if (!result.success) {
+    return {
+      success: false,
+      code: APP_ERROR_CODES.VALIDATION_ERROR,
+      error: getErrorMessage(APP_ERROR_CODES.VALIDATION_ERROR),
+    };
+  }
+
+  try {
+    const { id } = result.data;
+
+    await UserManagementService.deleteUserAsAdmin(id);
+
     revalidatePath("/dashboard/administracion/usuarios");
+    return { success: true, data: undefined };
+  } catch (error) {
+    return handleActionError(error);
+  }
 }

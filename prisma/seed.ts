@@ -1,6 +1,5 @@
-import prisma from "@/core/db/prisma";
 import { hashPassword } from "better-auth/crypto";
-
+import prisma from "@/core/db/prisma";
 
 async function main() {
   const adminEmail = "admin@centrocaf.com";
