@@ -139,3 +139,25 @@ Define el mensaje aquí si es feedback visual inmediato o éxito.
 #### 3. Prohibido 🚫
 *   ❌ **Frontend Adivino:** Nunca inventes la causa de un error en el cliente basándote solo en un status genérico.
 *   ❌ **Backend Diseñador:** Nunca mandes instrucciones de UI desde el servidor.
+
+---
+
+## 💰 Lógica de Negocio y Visualización (Adeudos)
+
+> **Contexto:** La columna "Adeudo" en la tabla de clientes mostraba "Pagado" ($0) erróneamente cuando un cliente tenía deudas históricas pero no tenía un paquete activo.
+
+### 📝 Decisión: Redefinición en Backend (Opción 1)
+Se decidió modificar la lógica del backend (`getDashboardClients`) para que el campo `adeudo` represente la **Deuda Total Global** del cliente.
+
+**Plan de Acción:**
+- [ ] **Backend Query (`getDashboardClients`):**
+    - Modificar el cálculo de `adeudo`.
+    - Iterar sobre **todos** los paquetes del cliente (históricos y activos).
+    - Sumar `(precio - pagado)` de cada uno.
+    - Devolver el total acumulado en el campo `adeudo`.
+- [ ] **Consistencia:**
+    - Mantener el nombre del campo `adeudo` (sin crear `totalDebt` duplicado) para minimizar refactor en frontend.
+    - El significado semántico cambia de "Deuda Paquete Actual" a "Deuda Total Cliente".
+- [ ] **Frontend:**
+    - La columna mostrará automáticamente el saldo total pendiente.
+    - Se elimina el mensaje engañoso de "Pagado" cuando existen deudas viejas.

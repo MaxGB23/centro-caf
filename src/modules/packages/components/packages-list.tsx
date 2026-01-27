@@ -1,16 +1,19 @@
 "use client";
 
-import { IconCircleCheckFilled } from "@tabler/icons-react";
+import { IconAlertHexagonFilled, IconCircleCheckFilled, IconClockHour4Filled, IconXboxXFilled } from "@tabler/icons-react";
 import {
   Calendar,
   CalendarCheck,
+  CircleCheckBig,
   DollarSign,
   Edit,
   MoreHorizontal,
+  OctagonX,
   Plus,
   Trash2,
 } from "lucide-react";
 import { useState } from "react";
+import { cn } from "@/core/utils";
 import { Badge } from "@/core/ui/badge";
 import { Button } from "@/core/ui/button";
 import {
@@ -114,46 +117,45 @@ export function PackagesList({ clientId, packages }: PackagesListProps) {
               <TableCell>{formatPackageDate(pkg.startDate)}</TableCell>
               <TableCell>
                 <div className="flex gap-2">
-                  {pkg.status === "Activo" && (
-                    <Badge
-                      variant="outline"
-                      className="gap-1.5 p-4 py-2 text-sm"
-                    >
-                      <IconCircleCheckFilled className="text-green-500 dark:text-emerald-400" />
-                      Activo
-                    </Badge>
-                  )}
+                  {(() => {
+                    const isActive = pkg.status === "Activo";
+                    const isFinished = pkg.status === "Terminado";
+                    const hasDebt = pkg.cost - pkg.paid > 0;
 
-                  {pkg.status === "Terminado" && (
-                    <Badge
-                      variant="outline"
-                      className="gap-1.5 p-4 py-2 text-sm"
-                    >
-                      <IconCircleCheckFilled />
-                      Terminado
-                    </Badge>
-                  )}
+                    // Estado del Paquete
+                    const StatusIcon = isActive ? IconCircleCheckFilled : CircleCheckBig; // Puedes cambiar el icono de "Terminado" si quieres
 
-                  {/* PAGO */}
-                  {pkg.cost - pkg.paid <= 0 && (
-                    <Badge
-                      variant="outline"
-                      className="gap-1.5 p-4 py-2 text-sm"
-                    >
-                      <IconCircleCheckFilled className="text-blue-500 dark:text-cyan-400" />
-                      Pagado
-                    </Badge>
-                  )}
+                    return (
+                      <>
+                        <Badge variant="outline" className="gap-1.5 p-4 py-2 text-sm">
+                          <StatusIcon
+                            className={cn({
+                              "text-green-500 dark:text-emerald-400": isActive,
+                              "": isFinished,
+                            })}
+                          />
+                          {pkg.status}
+                        </Badge>
 
-                  {pkg.cost - pkg.paid > 0 && (
-                    <Badge
-                      variant="outline"
-                      className="gap-1.5 p-4 py-2 text-sm"
-                    >
-                      <IconCircleCheckFilled className="text-destructive dark:text-pink-500" />
-                      Adeudo
-                    </Badge>
-                  )}
+                        {/* Estado de Pago */}
+                        {/* Estado de Pago */}
+                        {(() => {
+                          const PaymentIcon = hasDebt ? IconXboxXFilled : IconCircleCheckFilled;
+                          return (
+                            <Badge variant="outline" className="gap-1.5 p-4 py-2 text-sm">
+                              <PaymentIcon
+                                className={cn({
+                                  "text-blue-500 dark:text-cyan-400": !hasDebt,
+                                  "text-destructive dark:text-pink-500": hasDebt
+                                })}
+                              />
+                              {hasDebt ? "Adeudo" : "Pagado"}
+                            </Badge>
+                          );
+                        })()}
+                      </>
+                    );
+                  })()}
                 </div>
               </TableCell>
               <TableCell className="text-right">

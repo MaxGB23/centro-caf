@@ -12,6 +12,8 @@ import { authClient } from "@/core/auth/auth-client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/core/ui/avatar";
 import { Badge } from "@/core/ui/badge";
 import { Button } from "@/core/ui/button";
+import { cn } from "@/core/utils";
+import { roleIcons, roleNames, roleStyles } from "@/shared/constants/roles";
 import {
   Card,
   CardContent,
@@ -79,7 +81,10 @@ export default function ProfileInfoPage({ user }: ProfileInfoPageProps) {
     name: personalInfoForm.watch("name"),
     email: user.email,
     position: user.position || "No especificado",
-    role: user.role,
+    roleEn: user.role,
+    role: (roleNames[user.role as keyof typeof roleNames] || user.role),
+    roleKey: user.role as keyof typeof roleNames,
+    RoleIcon: roleIcons[user.role as keyof typeof roleNames] || roleIcons.Admin,
     avatar: user.image || "/images/nicki-billie.jpg",
     coverImage: "/images/snoopy-portada.jpg",
   };
@@ -212,8 +217,8 @@ export default function ProfileInfoPage({ user }: ProfileInfoPageProps) {
                     {profileData.name}
                   </h1>
                   <Badge variant="outline" className="px-2.5 py-1.5 mt-2">
-                    <IconCircleCheckFilled className="text-blue-500 dark:text-cyan-400" />
-                    <span className="tracking-wide">{profileData.role}</span>
+                    <profileData.RoleIcon className={cn("size-3.5!", roleStyles[profileData.roleKey] || "text-gray-500")} />
+                    <span className="text-sm">{profileData.roleEn}</span>
                   </Badge>
                 </div>
                 <p className="text-lg text-muted-foreground">
