@@ -8,6 +8,9 @@ import { DragHandle } from "@/shared/components/data-table/components/drag-handl
 import { formatDate } from "@/shared/utils/format";
 import type { UserData } from "../../schemas";
 import { UserActions } from "./user-actions";
+import { cn } from "@/core/utils";
+import { roleNames, roleStyles, roleIcons } from "@/shared/constants/roles";
+
 
 export const columns: ColumnDef<UserData>[] = [
   {
@@ -53,18 +56,15 @@ export const columns: ColumnDef<UserData>[] = [
     accessorKey: "role",
     header: "Permisos",
     cell: ({ row }) => {
-      const role = row.getValue("role") as string;
+      const role = row.getValue("role") as keyof typeof roleNames;
+      const translatedRole = roleNames[role] || role;
+      const roleColor = roleStyles[role] || "text-gray-500";
+      const RoleIcon = roleIcons[role] || roleIcons.Admin;
+
       return (
-        // editor text-blue-500 dark:text-cyan-400
         <Badge variant="outline" className="gap-1.5 p-4 py-2 text-sm">
-          {role === "Admin" ? (
-            <IconCircleCheckFilled className="text-green-500 dark:text-emerald-400" />
-          ) : role === "Editor" ? (
-            <IconCircleCheckFilled className="text-blue-500 dark:text-cyan-400" />
-          ) : (
-            <IconCircleCheckFilled className="text-red-500 dark:text-pink-400" />
-          )}
-          {role}
+          <RoleIcon className={cn(roleColor)} />
+          {translatedRole}
         </Badge>
       );
     },

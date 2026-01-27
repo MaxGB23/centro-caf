@@ -97,7 +97,7 @@ export function LoginForm({
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="email" className="pl-1 gap-1">
+                    <FieldLabel htmlFor="email" className="pl-1 gap-0.5">
                       Correo Electrónico
                       <span className="text-destructive">*</span>
                     </FieldLabel>
@@ -107,6 +107,7 @@ export function LoginForm({
                       type="email"
                       placeholder="Ingresa tu correo"
                       className="font-sans py-6 focus-visible:ring-blue-300/60 dark:focus-visible:ring-white/70 dark:focus-visible:ring-1"
+                      disabled={isLoading}
                     />
 
                     {fieldState.error ? (
@@ -126,7 +127,7 @@ export function LoginForm({
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="password" className="pl-1 gap-1">
+                    <FieldLabel htmlFor="password" className="pl-1 gap-0.5">
                       Contraseña<span className="text-destructive">*</span>
                     </FieldLabel>
                     <PasswordInput
@@ -134,6 +135,7 @@ export function LoginForm({
                       id="password"
                       placeholder="Ingresa tu contraseña"
                       className="font-sans py-6 focus-visible:ring-blue-300/60 dark:focus-visible:ring-white/70 dark:focus-visible:ring-1"
+                      disabled={isLoading}
                     />
                     {fieldState.error ? (
                       <FieldError

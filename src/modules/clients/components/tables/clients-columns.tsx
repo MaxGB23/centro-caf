@@ -1,4 +1,4 @@
-import { IconCircleCheckFilled, IconX } from "@tabler/icons-react";
+import { IconCircleCheckFilled, IconClockHour4Filled, IconX } from "@tabler/icons-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { format, formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
@@ -10,6 +10,7 @@ import { packageNames } from "@/shared/constants/packages";
 import type { Client } from "../../schemas";
 import { ClientActions } from "./client-actions";
 import { cn } from "@/core/utils";
+import { OctagonX } from "lucide-react";
 
 
 export const columns: ColumnDef<Client>[] = [
@@ -112,7 +113,7 @@ export const columns: ColumnDef<Client>[] = [
             variant="outline"
             className="gap-1.5 p-4 py-2 text-sm bg-gray-50 text-black dark:bg-neutral-900 dark:text-white"
           >
-            <IconX className="text-destructive dark:text-pink-400" />
+            < OctagonX className="text-destructive dark:text-pink-400" />
             Inactivo
           </Badge>
         )}
@@ -122,29 +123,28 @@ export const columns: ColumnDef<Client>[] = [
   {
     accessorKey: "estatusPaquete",
     header: "Estatus Paquete",
-    cell: ({ row }) => (
-      <>
-        {row.original.estatusPaquete === "Activo" ? (
-          row.original.adeudo <= 0 ? (
-            <Badge variant="outline" className="gap-1.5 p-4 py-2 text-sm">
-              <IconCircleCheckFilled className="text-blue-500 dark:text-cyan-400" />
-              Activo/Pagado
-            </Badge>
-          ) : (
-            <Badge variant="outline" className="gap-1.5 p-4 py-2 text-sm">
-              <IconCircleCheckFilled className="text-destructive dark:text-pink-500" />
-              Activo/Adeudo
-            </Badge>
-          )
-        ) : (
-          // <div className="text-sm text-muted-foreground pl-2">Sin paquete</div>
-          <Badge variant="outline" className="gap-1.5 p-4 py-2 text-sm">
-            <IconCircleCheckFilled />
-            Sin paquete
-          </Badge>
-        )}
-      </>
-    ),
+    cell: ({ row }) => {
+      const { estatusPaquete, adeudo } = row.original;
+      const isActive = estatusPaquete === "Activo";
+      const hasDebt = adeudo > 0;
+      const Icon = isActive ? IconCircleCheckFilled : IconClockHour4Filled;
+
+      return (
+        <Badge variant="outline" className="gap-1.5 p-4 py-2 text-sm">
+          <Icon
+            className={cn({
+              "text-blue-500 dark:text-cyan-400": isActive && !hasDebt,
+              "text-destructive dark:text-pink-500": isActive && hasDebt,
+            })}
+          />
+          {!isActive
+            ? "Sin paquete"
+            : !hasDebt
+              ? "Activo/Pagado"
+              : "Activo/Adeudo"}
+        </Badge>
+      );
+    },
   },
 
   {
@@ -195,7 +195,7 @@ export const columns: ColumnDef<Client>[] = [
           <span
             suppressHydrationWarning
             className={cn("text-xs font-medium",
-              isOverdue ? "text-destructive/90 dark:text-destructive dark:brightness-110" : "text-blue-500/90 dark:text-blue-300"
+              isOverdue ? "text-destructive/90 dark:text-destructive dark:brightness-110" : "text-blue-500 dark:text-blue-300"
             )}
           >
             {isOverdue ? "Atrasada " : "Cita en "}
