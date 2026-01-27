@@ -1,4 +1,4 @@
-import { IconCircleCheckFilled, IconClockHour4Filled, IconX } from "@tabler/icons-react";
+import { IconCircleCheckFilled, IconClockHour4Filled, IconXboxXFilled } from "@tabler/icons-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { format, formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
@@ -11,6 +11,7 @@ import type { Client } from "../../schemas";
 import { ClientActions } from "./client-actions";
 import { cn } from "@/core/utils";
 import { OctagonX } from "lucide-react";
+import { formatCurrencyCompact } from "@/shared/utils/format";
 
 
 export const columns: ColumnDef<Client>[] = [
@@ -46,7 +47,8 @@ export const columns: ColumnDef<Client>[] = [
     enableHiding: false,
   },
   {
-    accessorKey: "nombre",
+    id: "nombre",
+    accessorKey: "name",
     header: "Nombre",
     cell: ({ row }) => (
       <Link
@@ -54,18 +56,20 @@ export const columns: ColumnDef<Client>[] = [
         prefetch={false}
         className="text-primary font-medium hover:text-blue-600 dark:hover:text-blue-300"
       >
-        {row.original.nombre}
+        {row.original.name}
       </Link>
     ),
     enableHiding: false,
   },
   {
-    accessorKey: "edad",
+    id: "edad",
+    accessorKey: "age",
     header: "Edad",
-    cell: ({ row }) => <div className="text-sm pl-1">{row.original.edad}</div>,
+    cell: ({ row }) => <div className="text-sm pl-1">{row.original.age}</div>,
   },
   {
-    accessorKey: "patología",
+    id: "patología",
+    accessorKey: "pathology",
     header: "Patología",
     cell: ({ row }) => (
       <div className="text-sm whitespace-normal wrap-break-word">
@@ -74,26 +78,37 @@ export const columns: ColumnDef<Client>[] = [
     ),
   },
   {
-    accessorKey: "paqueteActivo",
+    id: "paquete",
+    accessorKey: "activePackage",
     header: "Paquete",
     cell: ({ row }) => (
-      <div className="text-sm">
-        {row.original.paqueteActivo
-          ? packageNames[row.original.paqueteActivo]
+      <div className={cn("text-sm", {
+        "text-muted-foreground": !row.original.activePackage,
+      })}>
+        {row.original.activePackage
+          ? packageNames[row.original.activePackage]
           : "Sin paquete"}
       </div>
     ),
   },
   {
-    accessorKey: "sesiones",
+    id: "sesiones",
+    accessorKey: "sessionsDisplay",
     header: "Sesiones",
     cell: ({ row }) => (
-      <div className="text-sm pl-1.5">{row.original.sesiones}</div>
+      <div className={cn("text-sm pl-1.5", {
+        "text-muted-foreground": !row.original.activePackage,
+      })}>
+        {row.original.activePackage
+          ? row.original.sessionsDisplay
+          : "N/A"}
+      </div>
     ),
   },
 
   {
-    accessorKey: "estatusCliente",
+    id: "estatusCliente",
+    accessorKey: "clientStatus",
     header: "Estatus Cliente",
     enableColumnFilter: true,
     filterFn: (row, columnId, filterValue) => {
@@ -102,16 +117,16 @@ export const columns: ColumnDef<Client>[] = [
     },
     cell: ({ row }) => (
       <>
-        {row.original.estatusCliente === "Activo" && (
+        {row.original.clientStatus === "Activo" && (
           <Badge variant="outline" className="gap-1.5 p-4 py-2 text-sm">
             <IconCircleCheckFilled className="text-green-500 dark:text-emerald-400" />
             Activo
           </Badge>
         )}
-        {row.original.estatusCliente === "Inactivo" && (
+        {row.original.clientStatus === "Inactivo" && (
           <Badge
             variant="outline"
-            className="gap-1.5 p-4 py-2 text-sm bg-gray-50 text-black dark:bg-neutral-900 dark:text-white"
+            className="gap-1.5 p-4 py-2 text-sm text-foreground bg-neutral-50/50 dark:bg-neutral-900/50 dark:text-white"
           >
             < OctagonX className="text-destructive dark:text-pink-400" />
             Inactivo
@@ -121,20 +136,21 @@ export const columns: ColumnDef<Client>[] = [
     ),
   },
   {
-    accessorKey: "estatusPaquete",
+    id: "estatusPaquete",
+    accessorKey: "packageStatus",
     header: "Estatus Paquete",
     cell: ({ row }) => {
-      const { estatusPaquete, adeudo } = row.original;
-      const isActive = estatusPaquete === "Activo";
-      const hasDebt = adeudo > 0;
+      const { packageStatus, totalDebt } = row.original;
+      const isActive = packageStatus === "Activo";
+      const hasDebt = totalDebt > 0;
       const Icon = isActive ? IconCircleCheckFilled : IconClockHour4Filled;
 
       return (
         <Badge variant="outline" className="gap-1.5 p-4 py-2 text-sm">
           <Icon
             className={cn({
-              "text-blue-500 dark:text-cyan-400": isActive && !hasDebt,
-              "text-destructive dark:text-pink-500": isActive && hasDebt,
+              "text-blue-500 dark:text-cyan-400 ": isActive && !hasDebt,
+              "text-destructive dark:text-pink-500 ": isActive && hasDebt,
             })}
           />
           {!isActive
@@ -148,37 +164,45 @@ export const columns: ColumnDef<Client>[] = [
   },
 
   {
-    accessorKey: "adeudo",
+    id: "adeudo",
+    accessorKey: "totalDebt",
     header: "Adeudo",
     cell: ({ row }) => {
-      const { adeudo, paqueteActivo } = row.original;
-      const isPaid = adeudo === 0;
-      const hasPackage = !!paqueteActivo;
+      const { totalDebt, activePackage } = row.original;
+      const isPaid = totalDebt === 0;
+      const hasActivePackage = !!activePackage;
 
       return (
         <div
           className={cn("font-semibold", {
-            "text-base": isPaid,
-            "text-lg": !isPaid,
-            "text-red-500 dark:text-destructive": adeudo > 0,
-            "text-blue-500 dark:text-blue-300": adeudo <= 0,
-            "text-muted-foreground dark:text-muted-foreground font-normal text-[15px]": !hasPackage,
+            // Estado crítico: Debe dinero (Rojo y más grande)
+            "text-lg text-red-500 dark:text-destructive": totalDebt > 0,
+
+            // Estado positivo: Saldo a favor (Azul)
+            "text-blue-500 dark:text-blue-300 text-lg": totalDebt < 0,
+
+            // Estado neutral: Sin deuda y sin paquete activo (Muted)
+            "font-normal text-muted-foreground": isPaid && !hasActivePackage,
+
+            // Estado neutral: Pagado con paquete activo
+            "text-blue-500 dark:text-blue-300 text-base": isPaid && hasActivePackage,
           })}
         >
-          {adeudo !== 0
-            ? `$${adeudo}`
-            : !hasPackage
-              ? "Sin paquete"
+          {totalDebt !== 0
+            ? formatCurrencyCompact(totalDebt)
+            : !hasActivePackage
+              ? "Al corriente"
               : "Pagado"}
         </div>
       );
     },
   },
   {
-    accessorKey: "Cita",
+    id: "cita",
+    accessorKey: "nextSession",
     header: "Próxima Cita",
     cell: ({ row }) => {
-      const date = row.original.siguienteSesion;
+      const date = row.original.nextSession;
 
       if (!date)
         return (

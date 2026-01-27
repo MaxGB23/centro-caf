@@ -10,6 +10,7 @@ import {
   formatSessionsString,
   getPackageSessionsTotal,
   selectActivePackage,
+  calculateClientTotalDebt,
 } from "@/shared/utils/package-utils";
 
 /**
@@ -47,9 +48,8 @@ export async function getDashboardClients() {
     //   ? getPackageSessionsTotal(activePackage.packageType)
     //   : 0;
 
-    const paid = activePackage ? calculateTotalPaid(activePackage.payments) : 0;
-
-    const adeudo = activePackage ? activePackage.totalPrice - paid : 0;
+    // Calculate total debt across ALL packages using centralized utility
+    const totalDebt = calculateClientTotalDebt(client.packages);
 
     const nextSession = activePackage?.sessions.find(
       (s) => s.status === "Pendiente",
@@ -69,18 +69,18 @@ export async function getDashboardClients() {
 
     return {
       id: client.id,
-      nombre: client.name,
-      edad: client.age,
-      patologia: client.pathology,
-      paqueteActivo: activePackage?.packageType ?? null,
-      sesiones: formatSessionsString(
+      name: client.name,
+      age: client.age,
+      pathology: client.pathology,
+      activePackage: activePackage?.packageType ?? null,
+      sessionsDisplay: formatSessionsString(
         activePackage?.packageType ?? "",
         activePackage?.sessions ?? [],
       ),
-      estatusCliente: client.status,
-      estatusPaquete: estatusPaqueteUI,
-      adeudo,
-      siguienteSesion: nextSession?.sessionDate ?? null,
+      clientStatus: client.status,
+      packageStatus: estatusPaqueteUI,
+      totalDebt,
+      nextSession: nextSession?.sessionDate ?? null,
     };
   });
 }

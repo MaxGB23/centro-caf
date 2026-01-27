@@ -7,6 +7,15 @@ export const formatCurrency = (amount: number) => {
   }).format(amount);
 };
 
+export const formatCurrencyCompact = (amount: number) => {
+  return new Intl.NumberFormat("es-MX", {
+    style: "currency",
+    currency: "MXN",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(amount);
+};
+
 /**
  * Basic date formatting using CDMX timezone (default for the business).
  */

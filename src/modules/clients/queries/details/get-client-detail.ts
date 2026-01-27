@@ -15,6 +15,7 @@ import {
   calculateTotalPaid,
   getPackageSessionsTotal,
   selectActivePackage,
+  calculateClientTotalDebt,
 } from "@/shared/utils/package-utils";
 
 /**
@@ -61,11 +62,8 @@ export async function getClientDetail(clientId: string) {
     ? calculatePackageDebt(activePackage.totalPrice, activePackage.payments)
     : 0;
 
-  // TOTAL debt for the client (sum of all packages)
-  const totalDebt = client.packages.reduce((sum, pkg) => {
-    const debt = calculatePackageDebt(pkg.totalPrice, pkg.payments);
-    return sum + debt;
-  }, 0);
+  // TOTAL debt for the client (sum of all packages) using centralized utility
+  const totalDebt = calculateClientTotalDebt(client.packages);
 
   return {
     id: client.id,
@@ -81,12 +79,12 @@ export async function getClientDetail(clientId: string) {
 
     activePackage: activePackage
       ? {
-          id: activePackage.id,
-          type: activePackage.packageType,
-          sessionsRemaining: totalSessions - completedSessions,
-          sessionsTotal: totalSessions,
-          currentDebt: activePackageDebt,
-        }
+        id: activePackage.id,
+        type: activePackage.packageType,
+        sessionsRemaining: totalSessions - completedSessions,
+        sessionsTotal: totalSessions,
+        currentDebt: activePackageDebt,
+      }
       : null,
   };
 }
