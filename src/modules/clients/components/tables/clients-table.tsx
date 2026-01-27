@@ -70,8 +70,8 @@ export function ClientsTable({
 
   const columnFilters = React.useMemo<ColumnFiltersState>(() => {
     const filters: ColumnFiltersState = [];
-    if (search.trim()) filters.push({ id: "nombre", value: search.trim() });
-    if (status) filters.push({ id: "estatusCliente", value: status });
+    if (search.trim()) filters.push({ id: "name", value: search.trim() });
+    if (status) filters.push({ id: "clientStatus", value: status });
     return filters;
   }, [search, status]);
 

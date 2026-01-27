@@ -1,27 +1,16 @@
 import { validateSession } from "@/core/auth/guards";
 import prisma from "@/core/db/prisma";
 import {
-  calculateSessionsCompleted,
   calculateTotalPaid,
   formatSessionsString,
   getPackageSessionsTotal,
   selectActivePackage,
+  calculateClientTotalDebt,
 } from "@/shared/utils/package-utils";
 
 /**
- * Fetch clients with ONLY their active package for dashboard display.
- * This query respects fetching boundaries by only bringing data visible in the dashboard table.
- *
- * Fetches:
- * - Client base data
- * - Active package only (not historical packages)
- * - Next pending session (for "siguiente sesión" column)
- * - Payments (only for active package debt calculation)
- *
- * Does NOT fetch:
- * - Historical packages
- * - All sessions (only pending ones for next session)
- * - Payments from non-active packages
+ * Fetch clients for dashboard display.
+ * Fetches base data and all packages to calculate true total debt.
  */
 interface GetDashboardClientsOptions {
   page?: number;
@@ -46,7 +35,6 @@ export const getDashboardClientsBase = async (
     where.status = status;
   }
 
-  // Calculate pagination
   const skip = (page - 1) * pageSize;
 
   const [totalCount, clients] = await Promise.all([
@@ -55,23 +43,14 @@ export const getDashboardClientsBase = async (
       where,
       include: {
         packages: {
-          where: {
-            OR: [{ status: "Activo" }],
-          },
           include: {
             sessions: {
-              where: {
-                status: "Pendiente",
-              },
-              orderBy: {
-                sessionDate: "asc",
-              },
+              where: { status: "Pendiente" },
+              orderBy: { sessionDate: "asc" },
               take: 1,
             },
             payments: {
-              select: {
-                amount: true,
-              },
+              select: { amount: true },
             },
             _count: {
               select: {
@@ -82,7 +61,6 @@ export const getDashboardClientsBase = async (
             },
           },
           orderBy: { startDate: "desc" },
-          take: 1,
         },
       },
       orderBy: { createdAt: "desc" },
@@ -95,17 +73,8 @@ export const getDashboardClientsBase = async (
     // Select active package using shared utility
     const activePackage = selectActivePackage(client.packages);
 
-    /* const sessionsUsed = activePackage
-      ? calculateSessionsCompleted(activePackage.sessions)
-      : 0;
-
-    const totalSessions = activePackage
-      ? getPackageSessionsTotal(activePackage.packageType)
-      : 0; */
-
-    const paid = activePackage ? calculateTotalPaid(activePackage.payments) : 0;
-
-    const adeudo = activePackage ? activePackage.totalPrice - paid : 0;
+    // Calculate total debt across ALL packages using centralized utility
+    const totalDebt = calculateClientTotalDebt(client.packages);
 
     const nextSession = activePackage?.sessions.find(
       (s) => s.status === "Pendiente",
@@ -118,24 +87,23 @@ export const getDashboardClientsBase = async (
       if (activePackage.status === "Terminado") {
         estatusPaqueteUI = "Terminado";
       } else {
-        // Everything else is considered "Activo"
         estatusPaqueteUI = "Activo";
       }
     }
 
     return {
       id: client.id,
-      nombre: client.name,
-      edad: client.age,
+      name: client.name,
+      age: client.age,
       pathology: client.pathology,
-      paqueteActivo: activePackage?.packageType ?? null,
-      sesiones: activePackage
+      activePackage: activePackage?.packageType ?? null,
+      sessionsDisplay: activePackage
         ? `${activePackage._count.sessions} / ${getPackageSessionsTotal(activePackage.packageType)}`
         : "0 / 0",
-      estatusCliente: client.status,
-      estatusPaquete: estatusPaqueteUI,
-      adeudo,
-      siguienteSesion: nextSession?.sessionDate ?? null,
+      clientStatus: client.status,
+      packageStatus: estatusPaqueteUI,
+      totalDebt,
+      nextSession: nextSession?.sessionDate ?? null,
     };
   });
 

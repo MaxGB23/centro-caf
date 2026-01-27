@@ -33,6 +33,29 @@ export function calculateTotalPaid(payments: { amount: number }[]): number {
 }
 
 /**
+ * Calculate the total debt for a client across ALL packages
+ * 
+ * This sums the debt (totalPrice - totalPaid) for each package.
+ * Positive values = client owes money
+ * Negative values = client has overpaid (saldo a favor)
+ * 
+ * @param packages - Array of packages with totalPrice and payments
+ * @returns Total debt across all packages (can be negative if overpaid)
+ */
+export function calculateClientTotalDebt(
+  packages: Array<{
+    totalPrice: number;
+    payments: { amount: number }[];
+  }>,
+): number {
+  return packages.reduce((totalDebt, pkg) => {
+    const debt = calculatePackageDebt(pkg.totalPrice, pkg.payments);
+    return totalDebt + debt;
+  }, 0);
+}
+
+
+/**
  * Count the number of completed sessions
  */
 export function calculateSessionsCompleted(

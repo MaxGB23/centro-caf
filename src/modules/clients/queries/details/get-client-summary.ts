@@ -7,6 +7,7 @@ import prisma from "@/core/db/prisma";
 import {
   calculatePackageDebt,
   selectActivePackage,
+  calculateClientTotalDebt,
 } from "@/shared/utils/package-utils";
 
 /**
@@ -36,11 +37,8 @@ export async function getClientSummary(clientId: string) {
     };
   }
 
-  // Calculate total debt across all packages
-  const totalDebt = packages.reduce((sum, pkg) => {
-    const debt = calculatePackageDebt(pkg.totalPrice, pkg.payments);
-    return sum + debt;
-  }, 0);
+  // Calculate total debt across all packages using centralized utility
+  const totalDebt = calculateClientTotalDebt(packages);
 
   // Get active package
   const activePackage = selectActivePackage(packages);

@@ -161,3 +161,36 @@ Se decidió modificar la lógica del backend (`getDashboardClients`) para que el
 - [ ] **Frontend:**
     - La columna mostrará automáticamente el saldo total pendiente.
     - Se elimina el mensaje engañoso de "Pagado" cuando existen deudas viejas.
+
+---
+
+## 🔧 Refactorización de Naming (Clients Schema)
+
+> **Contexto:** El esquema de cliente actual (`clientSchema` en `schemas.ts`) mezcla español e inglés, y no coincide con el modelo de Prisma (inglés). Se decidió unificar todo a Inglés.
+
+### 📝 Plan de Migración (Inglés)
+Aprovechando el cambio de lógica de **Adeudos**, se realizará un refactor de nombres en:
+
+**Archivos Afectados:**
+1.  **`src/modules/clients/schemas.ts`** - Schema principal (source of truth)
+2.  **`src/modules/clients/queries/dashboard/get-dashboard-data.ts`** - Query principal del dashboard
+3.  **`src/modules/clients/queries/dashboard/get-dashboard-clients-base.ts`** - Query base (también usa el schema)
+4.  **`src/modules/clients/components/tables/clients-columns.tsx`** - Definición de columnas
+5.  **`src/modules/clients/components/tables/clients-search-filter.tsx`** - Filtro (referencia a `estatusCliente`)
+6.  **`src/modules/clients/components/tables/clients-table.tsx`** - Tabla (usa `nombre` y `estatusCliente` para filtros)
+
+**Mapeo de Cambios:**
+- [x] `nombre` -> `name`
+- [x] `edad` -> `age` (`pathology` se mantiene)
+- [x] `paqueteActivo` -> `activePackage` (El string S1, S5... se mantiene igual)
+- [x] `sesiones` -> `sessionsDisplay`
+- [x] `estatusCliente` -> `clientStatus`
+- [x] `estatusPaquete` -> `packageStatus`
+- [x] **`adeudo` -> `totalDebt`** (Implementando la lógica de deuda global aquí)
+- [x] `siguienteSesion` -> `nextSession`
+
+**✅ Migración Completada (2026-01-27):**
+- Build exitoso sin errores de TypeScript
+- Todos los archivos afectados actualizados
+- Lógica de `totalDebt` implementada (suma de deudas de todos los paquetes)
+- Naming unificado a inglés en todo el módulo de clientes
