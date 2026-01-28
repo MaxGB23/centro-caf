@@ -8,12 +8,12 @@ import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 import { getErrorMessage } from "@/core/errors/error-mapping";
 import { handleActionError } from "@/core/errors/handle-action-error";
 import type { ActionResult } from "@/types";
-import { type UpdateClientActionValues, updateClientActionSchema } from "../schemas";
+import { type PatchClientActionInput, patchClientActionSchema } from "../schemas";
 
-export async function updateClient(data: UpdateClientActionValues): Promise<ActionResult<Client>> {
+export async function updateClient(data: PatchClientActionInput): Promise<ActionResult<Client>> {
   await validateEditorOrAdmin();
 
-  const result = updateClientActionSchema.safeParse(data);
+  const result = patchClientActionSchema.safeParse(data);
 
   if (!result.success) {
     return {
@@ -24,24 +24,16 @@ export async function updateClient(data: UpdateClientActionValues): Promise<Acti
   }
 
   try {
-    const { id, name, age, pathology, email, phone, notes, status } =
-      result.data;
-
+    const { id, ...dataToUpdate } = result.data;
+    console.log("Data to update", dataToUpdate);
     const client = await prisma.client.update({
       where: { id },
       data: {
-        name,
-        age,
-        pathology,
-        email: email || null,
-        phone: phone || null,
-        notes: notes || null,
-        status,
+        ...dataToUpdate,
       },
     });
 
     revalidatePath(`/dashboard/cliente/${id}`, "page");
-
     return { success: true, data: client };
   } catch (error) {
     return handleActionError(error);

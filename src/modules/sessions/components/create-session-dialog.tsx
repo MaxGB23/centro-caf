@@ -152,8 +152,8 @@ export function CreateSessionDialog({
                           <SelectValue placeholder="Selecciona el estatus" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="Asistida">Asistida</SelectItem>
                           <SelectItem value="Pendiente">Pendiente</SelectItem>
+                          <SelectItem value="Asistida">Asistida</SelectItem>
                           <SelectItem value="Cancelada">Cancelada</SelectItem>
                         </SelectContent>
                       </Select>
