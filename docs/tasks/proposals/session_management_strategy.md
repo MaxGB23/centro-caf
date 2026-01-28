@@ -36,25 +36,25 @@ En lugar de "Cancelar" y crear otra, o "Editar" la fecha sigilosamente, introduc
 - **Flujo**:
   1.  Abre un mini-dialog (o usa el de editar simplificado) pidiendo **solo** la nueva Fecha y Hora.
   2.  **Opción A (Simple - Recomendada)**: Actualiza la fecha de la sesión existente. Mantiene el ID. Es técnicamente un "Update Date", pero semánticamente es "Mover Cita".
-  3.  **Opción B (Auditable)**: Marca la sesión actual como "Cancelada (Sin penalización)" (estado interno o flag) y crea una nueva sesión "Pendiente" en la nueva fecha. *Desventaja: Consume IDs y ensucia el historial visual si no se filtra.*
 
 ### ¿Qué hacer con el estado "Cancelada"?
-Para que tenga utilidad, debe significar **"Sesión perdida / Penalización"**.
+Bajo la nueva política flexible, "Cancelada" funciona como un **registro histórico sin costo**.
 
-- **Definición**: Una sesión "Cancelada" es aquella que **se cobra** (resta del paquete) pero **no se impartió**.
-- **Caso de Uso**: El cliente no se presentó (No Show) y la política del centro es cobrarla.
-- **Visualización**: En el historial, debe verse claramente distinta (quizás gris oscuro o rojo tachado) para indicar "Intento fallido".
+- **Definición**: Una sesión "Cancelada" es un registro de que hubo una intención de asistencia que no se concretó, pero **NO se cobra** ni se resta del paquete.
+- **Regla de Conteo**: `Sesiones Totales Usadas = Pendientes + Asistidas`. (Las `Canceladas` se ignoran para el límite del paquete).
+- **Caso de Uso**: El cliente avisa que no vendrá, o no se presenta, y se decide guardar el registro de "ese día falló" pero sin quitarle la oportunidad de tomar la sesión otro día.
 
 ### Propuesta de Cambios en UI (Sessions List)
 Dropdown de Acciones para una sesión `Pendiente`:
 1.  ✅ **Marcar Asistencia** (Acción rápida, sin modal).
-2.  📅 **Reagendar** (Abre modal solo fecha/hora). *Reemplaza la necesidad de usar "Editar" para cambiar fechas.*
-3.  🚫 **Cancelar (Penalización)** (Confirmación: "¿Seguro? Esto descontará la sesión del paquete").
-4.  ✏️ **Editar Detalles** (El modal completo actual, para corregir errores de dedo).
+2.  📅 **Reagendar** (Mueve la fecha de la sesión actual).
+3.  🚫 **Cancelar Cita** (Cambia estatus a "Cancelada").
+    - **Nota**: Al cancelar, el sistema libera el "cupo" del paquete, permitiendo crear una nueva sesión `Pendiente` en el futuro.
+4.  ✏️ **Editar Detalles** (Corregir datos).
 
 ## 📝 Plan de Acción Actualizado
 
 1.  **Refinar "Marcar Asistencia"**: Implementar server action simple.
-2.  **Validación "Unica Pendiente"**: Añadir check en `create-session`.
-3.  **Botón "Reagendar"**: Implementar acción que solo pide fecha/hora y actualiza la sesión existente (es más limpio que cancelar+crear).
-4.  **Clarificar "Cancelar"**: Añadir tooltip o alerta indicando que esto descuenta la sesión definitivamente.
+2.  **Validación "Unica Pendiente"**: Añadir check en `create-session` para que un cliente solo tenga 1 pendiente a la vez.
+3.  **Lógica de Conteo en `create-session`**: Modificar la validación de límite de paquete para que **ignore las canceladas** (`currentSessionsCount` debe filtrar `status !== 'Cancelada'`).
+4.  **Botón "Reagendar"**: Implementar acción rápida de cambio de fecha.
