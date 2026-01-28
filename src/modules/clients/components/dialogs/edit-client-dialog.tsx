@@ -28,6 +28,7 @@ import { Textarea } from "@/core/ui/textarea";
 import { updateClient } from "@/modules/clients/actions/update-client";
 import { LoadingButton } from "@/shared/components/ui/loading-button";
 import {
+  type PatchClientActionInput,
   type UpdateClientFormValues,
   updateClientFormSchema,
 } from "../../schemas";
@@ -78,19 +79,32 @@ export function EditClientDialog({
   }, [open, client, form]);
 
   function onSubmit(data: UpdateClientFormValues) {
-    startTransition(async () => {
-      const { name, age, pathology, email, phone, notes, status } = data;
+    const { dirtyFields } = form.formState;
 
-      const result = await updateClient({
+    // optimization: if nothing changed, don't send request
+    if (Object.keys(dirtyFields).length === 0) {
+      onOpenChange(false);
+      toast.success("La información ya está actualizada")
+      return;
+    }
+
+    startTransition(async () => {
+      const payload: PatchClientActionInput = {
         id: client.id,
-        name,
-        age: Number(age),
-        pathology,
-        email,
-        phone,
-        notes,
-        status,
+      };
+
+      // Only include dirty fields in the payload
+      (Object.keys(dirtyFields) as Array<keyof UpdateClientFormValues>).forEach((key) => {
+        if (key === "age") {
+          // handle number conversion specifically if it's dirty
+          payload[key] = Number(data[key]);
+        } else {
+          // @ts-expect-error - we know key is keyof UpdateClientFormValues and values match PatchClientActionValues partials
+          payload[key] = data[key];
+        }
       });
+
+      const result = await updateClient(payload);
 
       if (!result.success) {
         toast.error(result.error);

@@ -40,6 +40,16 @@ export const updateClientActionSchema = updateClientFormSchema.extend({
 
 export type UpdateClientActionValues = z.infer<typeof updateClientActionSchema>;
 
+export const patchClientActionSchema = updateClientFormSchema.partial().extend({
+  id: z.string().uuid(),
+  email: z.string().email("Email inválido").optional().nullable().or(z.literal("")).transform((v) => (v === "" ? null : v)),
+  phone: z.string().optional().nullable().or(z.literal("")).transform((v) => (v === "" ? null : v)),
+  notes: z.string().optional().nullable().transform((v) => (v === "" ? null : v)),
+});
+
+export type PatchClientActionInput = z.input<typeof patchClientActionSchema>;
+export type PatchClientActionValues = z.infer<typeof patchClientActionSchema>;
+
 export const deleteClientActionSchema = z.object({
   id: z.string().uuid(),
 });
