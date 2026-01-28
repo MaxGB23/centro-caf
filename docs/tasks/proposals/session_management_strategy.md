@@ -21,6 +21,18 @@ Para evitar un calendario caos donde un cliente tiene 5 citas futuras programada
   - Si existe: Retornar error *"El cliente ya tiene una sesión pendiente programada para el [Fecha]. Complétala o reagéndala antes de crear una nueva."*
 - **Beneficio**: Mantiene el flujo ordenado y lineal.
 
+### 2.1 Distinción de Contexto en el Conteo de Sesiones (⚠️ CRÍTICO)
+Es vital distinguir cómo se cuentan las sesiones dependiendo del objetivo:
+
+| Contexto | Objetivo | Fórmula | Explicación |
+| :--- | :--- | :--- | :--- |
+| **Backend / Gestión** | Validar si hay "cupo" para crear nueva sesión (Overbooking). | `Asistidas + Pendientes` | Una sesión programada (Pendiente) ya "ha reservado" un slot del paquete. Si el paquete es de 5 y hay 3 asistidas + 2 pendientes, está TÉCNICAMENTE LLENO. |
+| **Frontend / Visualización** | Mostrar progreso de consumo al cliente. | `Solo Asistidas` | Una sesión pendiente es un evento futuro, no un consumo realizado. Si hay 3 asistidas y 2 pendientes, el cliente debe ver "3 de 5 Completadas", no 5 de 5. |
+
+**Implicación**:
+- `create-session.ts`: Usa la lógica **Backend** (Cuenta pendientes).
+- `client-summary.tsx`: Usa la lógica **Frontend** (Ignora pendientes para el cálculo de "Completadas").
+
 ## 3. Redefiniendo "Cancelada" y "Reagendar"
 El problema actual es que "Cancelada" consume una sesión del paquete pero no aporta valor si el cliente simplemente no pudo ir y quiere moverla.
 
