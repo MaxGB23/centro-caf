@@ -1,7 +1,7 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { MoreHorizontal, OctagonX, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/core/ui/badge";
 import { Button } from "@/core/ui/button";
@@ -16,13 +16,14 @@ import { formatCurrency } from "@/shared/utils/format";
 import type { PackageDef } from "../../schemas";
 import { DeletePackageDefDialog } from "../dialogs/delete-package-def-dialog";
 import { UpdatePackageDefDialog } from "../dialogs/update-package-def-dialog";
+import { IconCircleCheckFilled, IconXboxXFilled } from "@tabler/icons-react";
 
 export const columns: ColumnDef<PackageDef>[] = [
   {
     accessorKey: "id",
     header: "Código",
     cell: ({ row }) => (
-      <Badge variant="outline" className="font-mono">
+      <Badge variant="outline" className="font-sans p-4 py-2">
         {row.getValue("id")}
       </Badge>
     ),
@@ -33,7 +34,7 @@ export const columns: ColumnDef<PackageDef>[] = [
   },
   {
     accessorKey: "sessions",
-    header: () => <div className="text-center">Sesiones</div>,
+    header: () => <div className=" text-center">Sesiones</div>,
     cell: ({ row }) => (
       <div className="text-center font-medium">{row.getValue("sessions")}</div>
     ),
@@ -52,9 +53,23 @@ export const columns: ColumnDef<PackageDef>[] = [
     cell: ({ row }) => {
       const status = row.getValue("status") as string;
       return (
-        <Badge variant={status === "Activo" ? "default" : "secondary"}>
-          {status}
-        </Badge>
+        <>
+          {status === "Activo" && (
+            <Badge variant="outline" className="gap-1.5 p-4 py-2 text-sm">
+              <IconCircleCheckFilled className="text-green-500 dark:text-emerald-400" />
+              Activo
+            </Badge>
+          )}
+          {status === "Inactivo" && (
+            <Badge
+              variant="outline"
+              className="gap-1.5 p-4 py-2 text-sm text-foreground bg-neutral-50/50 dark:bg-neutral-900/50 dark:text-white"
+            >
+              < IconXboxXFilled className="text-destructive dark:text-pink-400" />
+              Inactivo
+            </Badge>
+          )}
+        </>
       );
     },
   },

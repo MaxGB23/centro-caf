@@ -12,9 +12,7 @@ import type { ActionResult } from "@/types";
 
 import { updatePackageActionSchema, type UpdatePackageActionValues } from "../schemas";
 
-export async function updatePackage(
-  data: UpdatePackageActionValues,
-): Promise<ActionResult<ClientPackage>> {
+export async function updatePackage(data: UpdatePackageActionValues): Promise<ActionResult<ClientPackage>> {
   await validateEditorOrAdmin();
   const result = updatePackageActionSchema.safeParse(data);
 
@@ -27,16 +25,32 @@ export async function updatePackage(
   }
 
   try {
-    const { packageId, clientId, packageType, totalPrice, status } =
-      result.data;
+    const { packageId, packageType, totalPrice, status } = result.data;
+    // Ignoramos result.data.clientId (si viniera), usamos la DB como source of truth.
+
+    // 1. Obtener el paquete actual para conocer su dueño (clientId)
+    const existingPackage = await prisma.clientPackage.findUnique({
+      where: { id: packageId },
+      select: { clientId: true },
+    });
+
+    if (!existingPackage) {
+      return {
+        success: false,
+        code: APP_ERROR_CODES.PACKAGE_NOT_FOUND,
+        error: getErrorMessage(APP_ERROR_CODES.PACKAGE_NOT_FOUND),
+      };
+    }
+
+    const realClientId = existingPackage.clientId;
 
     // Si el nuevo estatus es "Activo", marcar todos los demás paquetes activos como "Terminado"
     if (status === "Activo") {
       await prisma.clientPackage.updateMany({
         where: {
-          clientId: clientId,
+          clientId: realClientId, // Usamos el ID real de la DB, no del frontend
           status: "Activo",
-          id: { not: packageId }, // Excluir el paquete que estamos actualizando
+          id: { not: packageId },
         },
         data: {
           status: "Terminado",
@@ -44,7 +58,7 @@ export async function updatePackage(
       });
     }
 
-    const updatedPackage = await prisma.clientPackage.update({
+    const pkg = await prisma.clientPackage.update({
       where: { id: packageId },
       data: {
         packageType,
@@ -53,9 +67,9 @@ export async function updatePackage(
       },
     });
 
-    revalidatePath(`/dashboard/cliente/${clientId}`);
+    revalidatePath(`/dashboard/cliente/${realClientId}`, "page");
 
-    return { success: true, data: updatedPackage };
+    return { success: true, data: pkg };
   } catch (error) {
     return handleActionError(error);
   }

@@ -11,9 +11,7 @@ import type { ActionResult } from "@/types";
 
 import { deletePackageActionSchema, type DeletePackageActionValues } from "../schemas";
 
-export async function deletePackage(
-  data: DeletePackageActionValues,
-): Promise<ActionResult<void>> {
+export async function deletePackage(data: DeletePackageActionValues): Promise<ActionResult<void>> {
   await validateEditorOrAdmin();
 
   const result = deletePackageActionSchema.safeParse(data);
@@ -27,18 +25,30 @@ export async function deletePackage(
   }
 
   try {
-    const { packageId, clientId } = result.data;
+    const { packageId } = result.data;
+    // Ignoramos result.data.clientId.
 
-    // Use deleteMany to avoid throwing an error if the record doesn't exist
-    // This allows us to handle the "not found" case as a business logic result (idempotent success)
-    await prisma.clientPackage.deleteMany({
-      where: {
-        id: packageId,
-        clientId: clientId,
-      },
+    // 1. Obtener el 'clientId' real ANTES de borrar
+    const existingPackage = await prisma.clientPackage.findUnique({
+      where: { id: packageId },
+      select: { clientId: true },
     });
 
-    revalidatePath(`/dashboard/cliente/${clientId}`, "page");
+    if (!existingPackage) {
+      return {
+        success: false,
+        code: APP_ERROR_CODES.PACKAGE_NOT_FOUND,
+        error: getErrorMessage(APP_ERROR_CODES.PACKAGE_NOT_FOUND),
+      };
+    }
+
+    const realClientId = existingPackage.clientId;
+
+    await prisma.clientPackage.delete({
+      where: { id: packageId },
+    });
+
+    revalidatePath(`/dashboard/cliente/${realClientId}`, "page");
 
     return { success: true, data: undefined };
   } catch (error) {

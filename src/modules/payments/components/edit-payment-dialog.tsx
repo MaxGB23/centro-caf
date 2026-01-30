@@ -45,14 +45,12 @@ interface EditPaymentDialogProps {
     method: string;
     notes: string | null;
   } | null;
-  clientId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 export function EditPaymentDialog({
   payment,
-  clientId,
   open,
   onOpenChange,
 }: EditPaymentDialogProps) {
@@ -91,10 +89,9 @@ export function EditPaymentDialog({
       const result = await updatePayment({
         paymentId: payment.id,
         amount: Number(amount),
-        paymentDate, // Send as string
-        method: method,
+        paymentDate,
+        method,
         notes,
-        clientId: clientId,
       });
 
       if (!result.success) {

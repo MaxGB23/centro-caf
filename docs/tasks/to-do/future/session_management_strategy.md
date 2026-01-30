@@ -13,13 +13,18 @@ Como se definió previamente, esta acción es **atómica y exclusiva** para camb
   - Idealmente, al marcar asistencia, se verifica si era la última sesión del paquete para tal vez desencadenar una alerta de "Paquete Terminado".
 
 ## 2. Regla de Negocio: "Solo una Sesión Pendiente"
-Para evitar un calendario caos donde un cliente tiene 5 citas futuras programadas (lo cual es raro en este modelo de negocio de paquetes), se propone una restricción.
+Para evitar un calendario caos, se recomienda tener solo una cita futura a la vez, pero se permite flexibilidad si el usuario lo confirma explícitamente.
 
-- **Propuesta**: Un cliente activo solo puede tener **UNA** sesión con estado `Pendiente` a la vez por paquete.
-- **Implementación**:
-  - En `create-session` action: Antes de crear, buscar si existe `session.customerId = X AND status = 'Pendiente'`.
-  - Si existe: Retornar error *"El cliente ya tiene una sesión pendiente programada para el [Fecha]. Complétala o reagéndala antes de crear una nueva."*
-- **Beneficio**: Mantiene el flujo ordenado y lineal.
+- **Propuesta**: Detectar si ya existe una sesión `Pendiente` y advertir al usuario, pero permitir la creación si se desea.
+- **Implementación (Soft Block)**:
+  1.  **Server Action**: Recibe un flag opcional `force: boolean`.
+  2.  **Validación**:
+      - Si `force` es `false` y ya existe una pendiente: Retorna `result.warning` con el mensaje *"Ya existe una sesión pendiente el [Fecha]. ¿Deseas crear otra?"*.
+      - Si `force` es `true`: Omite la comprobación y crea la sesión.
+- **UI (Dialog)**:
+  - Al recibir `warning`, muestra un `ConfirmDialog` al usuario.
+  - Si el usuario acepta, vuelve a llamar a la acción con `force: true`.
+- **Beneficio**: Flexibilidad controlada para casos reales donde un cliente agenda múltiples citas de golpe.
 
 ### 2.1 Distinción de Contexto en el Conteo de Sesiones (⚠️ CRÍTICO)
 Es vital distinguir cómo se cuentan las sesiones dependiendo del objetivo:

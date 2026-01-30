@@ -54,7 +54,7 @@ export const columns: ColumnDef<UserData>[] = [
   },
   {
     accessorKey: "role",
-    header: "Permisos",
+    header: () => <div className="pl-4">Permisos</div>,
     cell: ({ row }) => {
       const role = row.getValue("role") as keyof typeof roleNames;
       const translatedRole = roleNames[role] || role;

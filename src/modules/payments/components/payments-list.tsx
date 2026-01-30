@@ -83,7 +83,7 @@ export function PaymentsList({
               <TableHead>Monto</TableHead>
               <TableHead>Método</TableHead>
               <TableHead>Paquete relacionado</TableHead>
-              <TableHead>Notas</TableHead>
+              <TableHead className="w-28">Notas</TableHead>
               <TableHead className="text-right">Acciones</TableHead>
             </TableRow>
           </TableHeader>
@@ -164,14 +164,12 @@ export function PaymentsList({
 
         <EditPaymentDialog
           payment={selectedPayment}
-          clientId={clientId}
           open={openEditPayment}
           onOpenChange={setOpenEditPayment}
         />
 
         <DeletePaymentDialog
           paymentId={selectedPayment?.id}
-          clientId={clientId}
           open={openDeletePayment}
           onOpenChange={setOpenDeletePayment}
         />

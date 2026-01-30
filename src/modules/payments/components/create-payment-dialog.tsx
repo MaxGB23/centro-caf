@@ -1,38 +1,21 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useTransition } from "react";
+import { useEffect, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { z } from "zod";
 
 import { Button } from "@/core/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/core/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, } from "@/core/ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/core/ui/field";
 import { Input } from "@/core/ui/input";
 import { Label } from "@/core/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, } from "@/core/ui/select";
 import { Textarea } from "@/core/ui/textarea";
 import { createPayment } from "@/modules/payments/actions/create-payment";
 import { LoadingButton } from "@/shared/components/ui/loading-button";
 import { getBrowserLocalInputValue } from "@/shared/utils/date-helpers";
-import {
-  type CreatePaymentFormValues,
-  createPaymentFormSchema,
-} from "../schemas";
+import { type CreatePaymentFormValues, createPaymentFormSchema, } from "../schemas";
 
 interface CreatePaymentDialogProps {
   packageId: string | null;
@@ -47,22 +30,22 @@ export function CreatePaymentDialog({
 }: CreatePaymentDialogProps) {
   const [isPending, startTransition] = useTransition();
 
+  const defaultValues = getPaymentDefaults(packageId);
+
   const form = useForm<CreatePaymentFormValues>({
     resolver: zodResolver(createPaymentFormSchema),
-    defaultValues: {
-      packageId: packageId ?? "",
-      amount: "" as unknown as number,
-      paymentDate: getBrowserLocalInputValue(),
-      method: "Efectivo",
-      notes: "",
-    },
+    defaultValues,
   });
+
+  useEffect(() => {
+    if (packageId) {
+      form.reset(getPaymentDefaults(packageId));
+    }
+  }, [packageId, form]);
 
   function onSubmit(data: CreatePaymentFormValues) {
     if (!packageId) {
-      toast.error(
-        "Error interno: Paquete relacionado no encontrado. Vuelve a intentarlo",
-      );
+      toast.error("Error interno: Paquete relacionado no encontrado. Vuelve a intentarlo");
       return;
     }
 
@@ -83,7 +66,8 @@ export function CreatePaymentDialog({
       }
 
       toast.success("Pago registrado correctamente");
-      form.reset();
+      // Reseteamos usando el helper, garantizando consistencia
+      form.reset(getPaymentDefaults(packageId));
       onOpenChange(false);
     });
   }
@@ -204,4 +188,14 @@ export function CreatePaymentDialog({
       </DialogContent>
     </Dialog>
   );
+}
+
+function getPaymentDefaults(packageId: string | null): CreatePaymentFormValues {
+  return {
+    packageId: packageId ?? "",
+    amount: "" as unknown as number,
+    paymentDate: getBrowserLocalInputValue(),
+    method: "Efectivo",
+    notes: "",
+  };
 }

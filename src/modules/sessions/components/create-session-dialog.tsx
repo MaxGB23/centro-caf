@@ -53,7 +53,7 @@ export function CreateSessionDialog({
       packageId: packageId ?? "",
       sessionDate: getBrowserLocalInputValue(),
       sessionTime: formatToLocalInputTime(new Date()),
-      status: "Asistida",
+      status: "Pendiente",
     },
   });
 

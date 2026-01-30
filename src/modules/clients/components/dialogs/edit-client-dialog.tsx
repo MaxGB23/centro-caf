@@ -79,6 +79,11 @@ export function EditClientDialog({
   }, [open, client, form]);
 
   function onSubmit(data: UpdateClientFormValues) {
+    if (!client) {
+      toast.error("Error interno: Cliente no encontrado. Vuelve a intentarlo");
+      return;
+    }
+
     const { dirtyFields } = form.formState;
 
     // optimization: if nothing changed, don't send request

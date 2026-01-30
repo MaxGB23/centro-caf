@@ -25,15 +25,28 @@ export async function updateClient(data: PatchClientActionInput): Promise<Action
 
   try {
     const { id, ...dataToUpdate } = result.data;
-    console.log("Data to update", dataToUpdate);
-    const client = await prisma.client.update({
+
+    const existingClient = await prisma.client.findUnique({
       where: { id },
+      select: { id: true },
+    });
+
+    if (!existingClient) {
+      return {
+        success: false,
+        code: APP_ERROR_CODES.CLIENT_NOT_FOUND,
+        error: getErrorMessage(APP_ERROR_CODES.CLIENT_NOT_FOUND),
+      };
+    }
+
+    const client = await prisma.client.update({
+      where: { id: existingClient.id },
       data: {
         ...dataToUpdate,
       },
     });
 
-    revalidatePath(`/dashboard/cliente/${id}`, "page");
+    revalidatePath(`/dashboard/cliente/${existingClient.id}`, "page");
     return { success: true, data: client };
   } catch (error) {
     return handleActionError(error);

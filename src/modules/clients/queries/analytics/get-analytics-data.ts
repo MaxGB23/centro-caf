@@ -130,6 +130,7 @@ const _getGroupedAnalyticsData = unstable_cache(
     // 1. Get raw data for Active Clients
     // Rule: COUNT(DISTINCT c."clientId")
     // Rule: sessionDate IS NOT NULL
+    // Rule: Only count "Asistida" sessions (actual attendance)
     const clientsQuery = `
     SELECT
       ${dateProjectionSession} as date,
@@ -139,6 +140,7 @@ const _getGroupedAnalyticsData = unstable_cache(
     WHERE s."sessionDate" >= $1
       AND s."sessionDate" <= $2
       AND s."sessionDate" IS NOT NULL
+      AND s."status" = 'Asistida'
     GROUP BY 1
     ORDER BY 1 ASC
   `;

@@ -11,9 +11,7 @@ import type { ActionResult } from "@/types";
 
 import { deletePaymentActionSchema, type DeletePaymentActionValues } from "../schemas";
 
-export async function deletePayment(
-  data: DeletePaymentActionValues,
-): Promise<ActionResult<void>> {
+export async function deletePayment(data: DeletePaymentActionValues): Promise<ActionResult<void>> {
   await validateEditorOrAdmin();
 
   const result = deletePaymentActionSchema.safeParse(data);
@@ -27,12 +25,17 @@ export async function deletePayment(
   }
 
   try {
-    const payment = await prisma.payment.findUnique({
+    const existingPayment = await prisma.payment.findUnique({
       where: { id: result.data.paymentId },
-      select: { clientPackageId: true },
+      select: {
+        clientPackageId: true,
+        clientPackage: {
+          select: { clientId: true },
+        },
+      },
     });
 
-    if (!payment) {
+    if (!existingPayment) {
       return {
         success: false,
         code: APP_ERROR_CODES.PAYMENT_NOT_FOUND,
@@ -44,7 +47,7 @@ export async function deletePayment(
       where: { id: result.data.paymentId },
     });
 
-    revalidatePath(`/dashboard/cliente/${result.data.clientId}`, "page");
+    revalidatePath(`/dashboard/cliente/${existingPayment.clientPackage.clientId}`, "page");
 
     return { success: true, data: undefined };
   } catch (error) {

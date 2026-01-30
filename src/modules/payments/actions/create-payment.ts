@@ -12,9 +12,7 @@ import { parseDateOnly } from "@/shared/utils/date-helpers";
 import type { ActionResult } from "@/types";
 import { createPaymentFormSchema, type CreatePaymentActionValues } from "../schemas";
 
-export async function createPayment(
-  data: CreatePaymentActionValues,
-): Promise<ActionResult<Payment>> {
+export async function createPayment(data: CreatePaymentActionValues): Promise<ActionResult<Payment>> {
   await validateEditorOrAdmin();
 
   const result = createPaymentFormSchema.safeParse(data);
@@ -30,23 +28,12 @@ export async function createPayment(
   try {
     const { packageId, amount, paymentDate, method, notes } = result.data;
 
-    const payment = await prisma.payment.create({
-      data: {
-        clientPackageId: packageId,
-        amount,
-        paymentDate: parseDateOnly(paymentDate), // ✅ Helper usage
-        type: method,
-        notes,
-      },
-    });
-
-    // We need to fetch the client ID to revalidate the path
-    const clientPackage = await prisma.clientPackage.findUnique({
+    const parentPackage = await prisma.clientPackage.findUnique({
       where: { id: packageId },
       select: { clientId: true },
     });
 
-    if (!clientPackage) {
+    if (!parentPackage) {
       return {
         success: false,
         code: APP_ERROR_CODES.PACKAGE_NOT_FOUND,
@@ -54,7 +41,17 @@ export async function createPayment(
       };
     }
 
-    revalidatePath(`/dashboard/cliente/${clientPackage.clientId}`);
+    const payment = await prisma.payment.create({
+      data: {
+        clientPackageId: packageId,
+        amount,
+        paymentDate: parseDateOnly(paymentDate),
+        type: method,
+        notes,
+      },
+    });
+
+    revalidatePath(`/dashboard/cliente/${parentPackage.clientId}`);
 
     return { success: true, data: payment };
   } catch (error) {

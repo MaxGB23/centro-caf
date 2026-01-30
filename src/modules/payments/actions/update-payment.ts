@@ -12,9 +12,7 @@ import { parseDateOnly } from "@/shared/utils/date-helpers";
 import type { ActionResult } from "@/types";
 import { updatePaymentActionSchema, type UpdatePaymentActionValues } from "../schemas";
 
-export async function updatePayment(
-  data: UpdatePaymentActionValues,
-): Promise<ActionResult<Payment>> {
+export async function updatePayment(data: UpdatePaymentActionValues): Promise<ActionResult<Payment>> {
   await validateEditorOrAdmin();
 
   const result = updatePaymentActionSchema.safeParse(data);
@@ -28,20 +26,37 @@ export async function updatePayment(
   }
 
   try {
-    const { paymentId, amount, paymentDate, method, notes, clientId } =
-      result.data;
+    const { paymentId, amount, paymentDate, method, notes } = result.data;
+
+    const existingPayment = await prisma.payment.findUnique({
+      where: { id: paymentId },
+      select: {
+        id: true,
+        clientPackage: {
+          select: { clientId: true },
+        },
+      },
+    });
+
+    if (!existingPayment) {
+      return {
+        success: false,
+        code: APP_ERROR_CODES.PAYMENT_NOT_FOUND,
+        error: getErrorMessage(APP_ERROR_CODES.PAYMENT_NOT_FOUND),
+      };
+    }
 
     const payment = await prisma.payment.update({
       where: { id: paymentId },
       data: {
         amount,
-        paymentDate: parseDateOnly(paymentDate), // ✅ Helper usage
+        paymentDate: parseDateOnly(paymentDate),
         type: method,
         notes,
       },
     });
 
-    revalidatePath(`/dashboard/cliente/${clientId}`);
+    revalidatePath(`/dashboard/cliente/${existingPayment.clientPackage.clientId}`, "page");
 
     return { success: true, data: payment };
   } catch (error) {
