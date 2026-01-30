@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { z } from "zod";
 
 import { Button } from "@/core/ui/button";
 import {
@@ -29,6 +28,8 @@ import { updatePackage } from "@/modules/packages/actions/update-package";
 import { LoadingButton } from "@/shared/components/ui/loading-button";
 import { packageCosts } from "@/shared/constants/packages";
 import {
+  type PackageStatus,
+  type PackageType,
   type UpdatePackageFormValues,
   updatePackageFormSchema,
 } from "../schemas";
@@ -36,9 +37,9 @@ import {
 interface EditPackageDialogProps {
   package: {
     id: string;
-    type: string;
+    type: PackageType;
     cost: number;
-    status: string;
+    status: PackageStatus;
   } | null;
   clientId: string;
   open: boolean;
@@ -53,22 +54,16 @@ export function EditPackageDialog({
 }: EditPackageDialogProps) {
   const [isPending, startTransition] = useTransition();
 
+  const defaultValues = getEditPackageDefaults(pkg);
+
   const form = useForm<UpdatePackageFormValues>({
     resolver: zodResolver(updatePackageFormSchema),
-    defaultValues: {
-      packageType: "S1",
-      totalPrice: 0,
-      status: "Activo",
-    },
+    defaultValues,
   });
 
   useEffect(() => {
     if (pkg && open) {
-      form.reset({
-        packageType: pkg.type as "S1" | "S5" | "S10" | "S15" | "S20",
-        totalPrice: pkg.cost,
-        status: pkg.status as "Activo" | "Terminado",
-      });
+      form.reset(getEditPackageDefaults(pkg));
     }
   }, [pkg, open, form]);
 
@@ -89,19 +84,20 @@ export function EditPackageDialog({
   function onSubmit(data: UpdatePackageFormValues) {
     if (!pkg) {
       toast.error(
-        "Error interno: No se identificó el paquete. Vuelve a intentarlo",
+        "Error interno: Paquete no encontrado. Vuelve a intentarlo",
       );
       return;
     }
 
     startTransition(async () => {
       const { packageType, totalPrice, status } = data;
+
       const result = await updatePackage({
         packageId: pkg.id,
-        clientId: clientId,
-        packageType: packageType,
+        clientId,
+        packageType,
         totalPrice: Number(totalPrice),
-        status: status,
+        status,
       });
 
       if (!result.success) {
@@ -230,4 +226,20 @@ export function EditPackageDialog({
       </DialogContent>
     </Dialog>
   );
+}
+
+function getEditPackageDefaults(
+  pkg: { type: PackageType; cost: number; status: PackageStatus } | null,
+): UpdatePackageFormValues {
+  return pkg
+    ? {
+      packageType: pkg.type,
+      totalPrice: pkg.cost,
+      status: pkg.status,
+    }
+    : {
+      packageType: "S1",
+      totalPrice: 0,
+      status: "Activo",
+    };
 }

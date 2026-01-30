@@ -1,10 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { z } from "zod";
 
 import { Button } from "@/core/ui/button";
 import {
@@ -56,7 +55,6 @@ export function CreatePackageDialog({
     },
   });
 
-  // Watch package type to update price
   const watchedPackageType = form.watch("packageType");
   useEffect(() => {
     if (watchedPackageType && packageCosts[watchedPackageType]) {
@@ -65,16 +63,21 @@ export function CreatePackageDialog({
   }, [watchedPackageType, form]);
 
   function onSubmit(data: CreatePackageFormValues) {
+
+    if (!clientId) {
+      toast.error("Error interno: Cliente no encontrado. Vuelve a intentarlo");
+      return;
+    }
+
     startTransition(async () => {
       const { packageType, totalPrice, startDate } = data;
-      const formattedData = {
+
+      const result = await createPackage({
         clientId,
         packageType,
         totalPrice: Number(totalPrice),
-        startDate, // Send as string
-      };
-
-      const result = await createPackage(formattedData);
+        startDate,
+      });
 
       if (!result.success) {
         toast.error(result.error);

@@ -37,6 +37,7 @@ export function LoginForm({
   ...props
 }: React.ComponentProps<"div">) {
   const [error, setError] = useState<string | null>(null);
+  const [isRedirecting, setIsRedirecting] = useState(false);
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -72,12 +73,13 @@ export function LoginForm({
       setError(message);
       toast.error(message);
     } else {
+      setIsRedirecting(true);
       toast.success("Bienvenido de nuevo!");
       router.push(safeRedirect);
     }
   }
 
-  const isLoading = form.formState.isSubmitting;
+  const isLoading = form.formState.isSubmitting || isRedirecting;
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>

@@ -95,6 +95,9 @@ export const columns: ColumnDef<Client>[] = [
     id: "sesiones",
     accessorKey: "sessionsDisplay",
     header: "Sesiones",
+    meta: {
+      className: "text-center",
+    },
     cell: ({ row }) => (
       <div className={cn("text-sm pl-1.5", {
         "text-muted-foreground": !row.original.activePackage,
@@ -110,35 +113,45 @@ export const columns: ColumnDef<Client>[] = [
     id: "estatusCliente",
     accessorKey: "clientStatus",
     header: "Estatus Cliente",
+    meta: {
+      className: "text-center pr-0",
+    },
     enableColumnFilter: true,
     filterFn: (row, columnId, filterValue) => {
       if (!filterValue) return true;
       return String(row.getValue(columnId)) === String(filterValue);
     },
-    cell: ({ row }) => (
-      <>
-        {row.original.clientStatus === "Activo" && (
+    cell: ({ row }) => {
+      const status = row.original.clientStatus;
+      if (status === "Activo") {
+        return (
           <Badge variant="outline" className="gap-1.5 p-4 py-2 text-sm">
             <IconCircleCheckFilled className="text-green-500 dark:text-emerald-400" />
             Activo
           </Badge>
-        )}
-        {row.original.clientStatus === "Inactivo" && (
+        );
+      }
+      if (status === "Inactivo") {
+        return (
           <Badge
             variant="outline"
             className="gap-1.5 p-4 py-2 text-sm text-foreground bg-neutral-50/50 dark:bg-neutral-900/50 dark:text-white"
           >
-            < OctagonX className="text-destructive dark:text-pink-400" />
+            < IconXboxXFilled className="text-destructive dark:text-pink-400" />
             Inactivo
           </Badge>
-        )}
-      </>
-    ),
+        );
+      }
+      return null;
+    },
   },
   {
     id: "estatusPaquete",
     accessorKey: "packageStatus",
     header: "Estatus Paquete",
+    meta: {
+      className: "text-center pr-0",
+    },
     cell: ({ row }) => {
       const { packageStatus, totalDebt } = row.original;
       const isActive = packageStatus === "Activo";
@@ -146,15 +159,16 @@ export const columns: ColumnDef<Client>[] = [
       const Icon = isActive ? IconCircleCheckFilled : IconClockHour4Filled;
 
       return (
-        <Badge variant="outline" className="gap-1.5 p-4 py-2 text-sm">
+        <Badge variant="outline" className="gap-1.5 p-4 py-2 text-sm ">
           <Icon
             className={cn({
               "text-blue-500 dark:text-cyan-400 ": isActive && !hasDebt,
               "text-destructive dark:text-pink-500 ": isActive && hasDebt,
+
             })}
           />
           {!isActive
-            ? "Sin paquete"
+            ? "No contratado"
             : !hasDebt
               ? "Activo/Pagado"
               : "Activo/Adeudo"}

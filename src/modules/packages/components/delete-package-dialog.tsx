@@ -36,6 +36,11 @@ export function DeletePackageDialog({
       return;
     }
 
+    if (!clientId) {
+      toast.error("Error interno: Cliente no encontrado. Vuelve a intentarlo");
+      return;
+    }
+
     startTransition(async () => {
       const result = await deletePackage({
         packageId: packageId,

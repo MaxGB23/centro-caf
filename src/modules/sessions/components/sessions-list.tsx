@@ -83,7 +83,7 @@ export function SessionsList({
               <TableHead>Fecha</TableHead>
               <TableHead>Hora</TableHead>
               <TableHead>Paquete</TableHead>
-              <TableHead className="pl-4">Estado</TableHead>
+              <TableHead className="pl-10">Estado</TableHead>
               <TableHead className="text-right">Acciones</TableHead>
             </TableRow>
           </TableHeader>
@@ -103,7 +103,7 @@ export function SessionsList({
                 <TableCell>
                   {packageNames[session.packageType] || session.packageType}
                 </TableCell>
-                <TableCell>
+                <TableCell className="">
                   {session.status === "Asistida" && (
                     <Badge
                       variant="outline"
@@ -202,6 +202,6 @@ export function SessionsList({
           onOpenChange={setOpenDeleteSession}
         />
       </CardContent>
-    </Card>
+    </Card >
   );
 }

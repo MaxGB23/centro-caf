@@ -46,6 +46,7 @@ export function SignupForm({
   ...props
 }: React.ComponentProps<"form">) {
   const [error, setError] = useState<string | null>(null);
+  const [isRedirecting, setIsRedirecting] = useState(false);
   const router = useRouter();
 
   const form = useForm<SignUpValues>({
@@ -72,13 +73,14 @@ export function SignupForm({
       setError(message);
       toast.error(message);
     } else {
+      setIsRedirecting(true);
       toast.success("Cuenta creada exitosamente");
       router.refresh();
       router.push("/dashboard");
     }
   }
 
-  const isLoading = form.formState.isSubmitting;
+  const isLoading = form.formState.isSubmitting || isRedirecting;
 
   return (
     <form

@@ -3,6 +3,9 @@ import { z } from "zod";
 export const packageTypeEnum = z.enum(["S1", "S5", "S10", "S15", "S20"]);
 export const packageStatusEnum = z.enum(["Activo", "Terminado"]);
 
+export type PackageType = z.infer<typeof packageTypeEnum>;
+export type PackageStatus = z.infer<typeof packageStatusEnum>;
+
 export const createPackageFormSchema = z.object({
   packageType: packageTypeEnum,
   totalPrice: z.coerce.number().min(0, "El precio es requerido"),

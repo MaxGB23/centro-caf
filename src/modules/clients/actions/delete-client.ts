@@ -18,14 +18,29 @@ export async function deleteClient(id: string): Promise<ActionResult<void>> {
   if (!result.success) {
     return {
       success: false,
-      code: APP_ERROR_CODES.USER_NOT_FOUND,
-      error: getErrorMessage(APP_ERROR_CODES.USER_NOT_FOUND),
+      code: APP_ERROR_CODES.CLIENT_NOT_FOUND,
+      error: getErrorMessage(APP_ERROR_CODES.CLIENT_NOT_FOUND),
     };
   }
 
   try {
-    await prisma.client.delete({
+    const { id } = result.data;
+
+    const existingClient = await prisma.client.findUnique({
       where: { id },
+      select: { id: true },
+    });
+
+    if (!existingClient) {
+      return {
+        success: false,
+        code: APP_ERROR_CODES.CLIENT_NOT_FOUND,
+        error: getErrorMessage(APP_ERROR_CODES.CLIENT_NOT_FOUND),
+      };
+    }
+
+    await prisma.client.delete({
+      where: { id: existingClient.id },
     });
 
     revalidatePath("/dashboard", "page");

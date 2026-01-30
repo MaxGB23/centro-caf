@@ -15,11 +15,25 @@ export default async function PackageDefinitionsPage() {
       status: "Activo",
     },
     {
+      id: "S1_DOMICILIO",
+      name: "1 sesión a domicilio",
+      sessions: 1,
+      price: 600,
+      status: "Inactivo",
+    },
+    {
       id: "S5",
       name: "5 sesiones",
       sessions: 5,
-      price: 1500,
+      price: 1400,
       status: "Activo",
+    },
+    {
+      id: "S5_PROMO_NAVIDAD",
+      name: "5 sesiones promoción navidad",
+      sessions: 5,
+      price: 1000,
+      status: "Inactivo",
     },
     {
       id: "S10",
@@ -32,9 +46,16 @@ export default async function PackageDefinitionsPage() {
       id: "S15",
       name: "15 sesiones",
       sessions: 15,
-      price: 4000,
-      status: "Inactivo",
+      price: 4200,
+      status: "Activo",
     },
+    {
+      id: "S20",
+      name: "20 sesiones",
+      sessions: 20,
+      price: 5600,
+      status: "Activo",
+    }
   ];
 
   return (

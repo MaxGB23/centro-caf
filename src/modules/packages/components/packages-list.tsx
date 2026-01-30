@@ -41,6 +41,7 @@ import {
 } from "@/core/ui/table";
 import { DeletePackageDialog } from "@/modules/packages/components/delete-package-dialog";
 import { EditPackageDialog } from "@/modules/packages/components/edit-package-dialog";
+import { type PackageStatus, type PackageType } from "@/modules/packages/schemas";
 import { CreatePaymentDialog } from "@/modules/payments/components/create-payment-dialog";
 import { CreateSessionDialog } from "@/modules/sessions/components/create-session-dialog";
 
@@ -51,14 +52,14 @@ interface PackagesListProps {
   clientId: string;
   packages: {
     id: string;
-    type: string;
+    type: PackageType;
     cost: number;
     paid: number;
     debt: number;
     sessionsCompleted: number;
     sessionsTotal: number;
     startDate: Date;
-    status: string;
+    status: PackageStatus;
   }[];
 }
 
@@ -86,7 +87,7 @@ export function PackagesList({ clientId, packages }: PackagesListProps) {
             <TableHead>Adeudo</TableHead>
             <TableHead>Sesiones</TableHead>
             <TableHead>Fecha de Inicio</TableHead>
-            <TableHead>Estado</TableHead>
+            <TableHead className="w-[148px] pl-4">Estado</TableHead>
             <TableHead className="text-right pr-6">Acciones</TableHead>
           </TableRow>
         </TableHeader>

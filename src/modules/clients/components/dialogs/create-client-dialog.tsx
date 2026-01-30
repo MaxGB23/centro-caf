@@ -107,7 +107,7 @@ export function CreateClientDialog({
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
                       <FieldLabel className="gap-0.5" htmlFor="name">
-                        Nombre completo<span className="text-red-500">*</span>
+                        Nombre completo<span className="text-destructive">*</span>
                       </FieldLabel>
                       <Input
                         {...field}
@@ -128,7 +128,7 @@ export function CreateClientDialog({
                     render={({ field, fieldState }) => (
                       <Field data-invalid={fieldState.invalid}>
                         <FieldLabel className="gap-0.5" htmlFor="age">
-                          Edad<span className="text-red-500">*</span>
+                          Edad<span className="text-destructive">*</span>
                         </FieldLabel>
                         <Input
                           name={field.name}
@@ -192,7 +192,7 @@ export function CreateClientDialog({
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
                       <FieldLabel className="gap-0.5" htmlFor="pathology">
-                        Patología<span className="text-red-500">*</span>
+                        Patología<span className="text-destructive">*</span>
                       </FieldLabel>
                       <Input
                         {...field}

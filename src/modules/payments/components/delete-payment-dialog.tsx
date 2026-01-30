@@ -17,14 +17,12 @@ import { LoadingButton } from "@/shared/components/ui/loading-button";
 
 interface DeletePaymentDialogProps {
   paymentId: string | undefined;
-  clientId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 export function DeletePaymentDialog({
   paymentId,
-  clientId,
   open,
   onOpenChange,
 }: DeletePaymentDialogProps) {
@@ -34,10 +32,7 @@ export function DeletePaymentDialog({
     if (!paymentId) return;
 
     startTransition(async () => {
-      const result = await deletePayment({
-        paymentId: paymentId,
-        clientId: clientId,
-      });
+      const result = await deletePayment({ paymentId });
 
       if (!result.success) {
         toast.error(result.error);

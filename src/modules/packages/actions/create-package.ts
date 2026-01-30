@@ -12,9 +12,7 @@ import { parseDateOnly } from "@/shared/utils/date-helpers";
 import type { ActionResult } from "@/types";
 import { createPackageActionSchema, type CreatePackageActionValues } from "../schemas";
 
-export async function createPackage(
-  data: CreatePackageActionValues,
-): Promise<ActionResult<ClientPackage>> {
+export async function createPackage(data: CreatePackageActionValues): Promise<ActionResult<ClientPackage>> {
   await validateEditorOrAdmin();
 
   const result = createPackageActionSchema.safeParse(data);
@@ -30,7 +28,19 @@ export async function createPackage(
   try {
     const { clientId, packageType, totalPrice, startDate } = result.data;
 
-    // Marcar todos los paquetes activos existentes como "Terminado"
+    const parentClient = await prisma.client.findUnique({
+      where: { id: clientId },
+      select: { id: true },
+    });
+
+    if (!parentClient) {
+      return {
+        success: false,
+        code: APP_ERROR_CODES.CLIENT_NOT_FOUND,
+        error: getErrorMessage(APP_ERROR_CODES.CLIENT_NOT_FOUND),
+      };
+    }
+
     await prisma.clientPackage.updateMany({
       where: {
         clientId,
@@ -41,7 +51,7 @@ export async function createPackage(
       },
     });
 
-    const newPackage = await prisma.clientPackage.create({
+    const pkg = await prisma.clientPackage.create({
       data: {
         clientId,
         packageType,
@@ -51,9 +61,9 @@ export async function createPackage(
       },
     });
 
-    revalidatePath(`/dashboard/cliente/${clientId}`, "page");
+    revalidatePath(`/dashboard/cliente/${parentClient.id}`, "page");
 
-    return { success: true, data: newPackage };
+    return { success: true, data: pkg };
   } catch (error) {
     return handleActionError(error);
   }

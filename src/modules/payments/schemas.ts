@@ -29,14 +29,12 @@ export type UpdatePaymentFormValues = z.input<typeof updatePaymentFormSchema>;
 
 export const updatePaymentActionSchema = updatePaymentFormSchema.extend({
   paymentId: z.string().uuid(),
-  clientId: z.string().uuid(),
 });
 
 export type UpdatePaymentActionValues = z.infer<typeof updatePaymentActionSchema>;
 
 export const deletePaymentActionSchema = z.object({
   paymentId: z.string().uuid(),
-  clientId: z.string().uuid(),
 });
 
 export type DeletePaymentActionValues = z.infer<typeof deletePaymentActionSchema>;
