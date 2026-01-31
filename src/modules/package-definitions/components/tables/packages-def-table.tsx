@@ -1,22 +1,10 @@
 "use client";
 
-import {
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/core/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/core/ui/table";
+import { SimpleDataTable } from "@/shared/components/data-table/simple-data-table";
 
 import type { PackageDef } from "../../schemas";
 import { CreatePackageDefDialog } from "../dialogs/create-package-def-dialog";
@@ -28,12 +16,6 @@ interface PackagesDefTableProps {
 
 export function PackagesDefTable({ data }: PackagesDefTableProps) {
   const [showCreateDialog, setShowCreateDialog] = useState(false);
-
-  const table = useReactTable({
-    data,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-  });
 
   return (
     <div className="space-y-4">
@@ -47,56 +29,12 @@ export function PackagesDefTable({ data }: PackagesDefTableProps) {
         </Button>
       </div>
 
-      <div className="rounded-md border">
-        <Table>
-          <TableHeader className="bg-muted">
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => {
-                  return (
-                    <TableHead key={header.id}>
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                    </TableHead>
-                  );
-                })}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && "selected"}
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-24 text-center"
-                >
-                  No hay resultados.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      <SimpleDataTable
+        data={data}
+        columns={columns}
+        emptyMessage="No hay paquetes definidos."
+        showBorder={true}
+      />
 
       <CreatePackageDefDialog
         open={showCreateDialog}
