@@ -1,8 +1,5 @@
 "use client";
 
-import { Calendar, Edit, MoreHorizontal, Trash2 } from "lucide-react";
-import { useState } from "react";
-
 import { Button } from "@/core/ui/button";
 import {
   Card,
@@ -11,26 +8,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/core/ui/card";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@/core/ui/dropdown-menu";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/core/ui/table";
-import { DeletePaymentDialog } from "@/modules/payments/components/delete-payment-dialog";
-import { EditPaymentDialog } from "@/modules/payments/components/edit-payment-dialog";
+import { SimpleDataTable } from "@/shared/components/data-table/simple-data-table";
 
-import { packageNames } from "@/shared/constants/packages";
-import { formatCurrency, formatPaymentDate } from "@/shared/utils/format";
+import { columns } from "./tables/payments-columns";
 
 interface PaymentsListProps {
   clientId: string;
@@ -56,17 +36,6 @@ export function PaymentsList({
   isLoadingMore?: boolean;
   showLoadMore?: boolean;
 }) {
-  const [selectedPayment, setSelectedPayment] = useState<
-    (typeof payments)[0] | null
-  >(null);
-  const [openEditPayment, setOpenEditPayment] = useState(false);
-  const [openDeletePayment, setOpenDeletePayment] = useState(false);
-
-  const onEditPaymentClick = (payment: (typeof payments)[0]) => {
-    setSelectedPayment(payment);
-    setOpenEditPayment(true);
-  };
-
   return (
     <Card>
       <CardHeader>
@@ -76,79 +45,13 @@ export function PaymentsList({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="p-4">Fecha</TableHead>
-              <TableHead>Monto</TableHead>
-              <TableHead>Método</TableHead>
-              <TableHead>Paquete relacionado</TableHead>
-              <TableHead className="w-28">Notas</TableHead>
-              <TableHead className="text-right">Acciones</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {payments.map((payment) => (
-              <TableRow key={payment.id}>
-                <TableCell>
-                  <div className="flex items-center gap-2 p-2">
-                    <Calendar className="h-4 w-4 text-muted-foreground" />
-                    {formatPaymentDate(payment.date)}
-                  </div>
-                </TableCell>
-                <TableCell className="font-semibold text-green-600 dark:text-green-400">
-                  {formatCurrency(payment.amount)}
-                </TableCell>
-                <TableCell>{payment.method}</TableCell>
-                <TableCell>
-                  {packageNames[payment.packageType] || payment.packageType}
-                </TableCell>
-                <TableCell className="text-muted-foreground">
-                  {payment.notes || "—"}
-                </TableCell>
-                <TableCell className="text-right">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" className="h-8 w-8 p-0">
-                        <span className="sr-only">Abrir menú</span>
-                        <MoreHorizontal className="h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuLabel>Acciones</DropdownMenuLabel>
-                      <DropdownMenuItem
-                        onClick={() => onEditPaymentClick(payment)}
-                      >
-                        <Edit className="mr-2 h-4 w-4" />
-                        Editar pago
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        className="text-destructive focus:text-destructive"
-                        onClick={() => {
-                          setSelectedPayment(payment);
-                          setOpenDeletePayment(true);
-                        }}
-                      >
-                        <Trash2 className="mr-2 h-4 w-4 text-destructive" />
-                        Eliminar pago
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </TableCell>
-              </TableRow>
-            ))}
-            {payments.length === 0 && (
-              <TableRow>
-                <TableCell
-                  colSpan={6}
-                  className="text-center py-8 text-muted-foreground"
-                >
-                  No hay pagos registrados
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
+        <SimpleDataTable
+          data={payments}
+          columns={columns}
+          emptyMessage="No hay pagos registrados"
+          showBorder={false}
+
+        />
 
         {showLoadMore && (
           <div className="flex justify-center pt-2">
@@ -161,18 +64,6 @@ export function PaymentsList({
             </Button>
           </div>
         )}
-
-        <EditPaymentDialog
-          payment={selectedPayment}
-          open={openEditPayment}
-          onOpenChange={setOpenEditPayment}
-        />
-
-        <DeletePaymentDialog
-          paymentId={selectedPayment?.id}
-          open={openDeletePayment}
-          onOpenChange={setOpenDeletePayment}
-        />
       </CardContent>
     </Card>
   );

@@ -22,18 +22,18 @@ export default async function PackageDefinitionsPage() {
       status: "Inactivo",
     },
     {
-      id: "S5",
-      name: "5 sesiones",
-      sessions: 5,
-      price: 1400,
-      status: "Activo",
-    },
-    {
       id: "S5_PROMO_NAVIDAD",
       name: "5 sesiones promoción navidad",
       sessions: 5,
       price: 1000,
       status: "Inactivo",
+    },
+    {
+      id: "S5",
+      name: "5 sesiones",
+      sessions: 5,
+      price: 1400,
+      status: "Activo",
     },
     {
       id: "S10",

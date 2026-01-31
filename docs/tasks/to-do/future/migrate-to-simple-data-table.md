@@ -8,7 +8,7 @@ Refactorizar las tablas estáticas que actualmente usan rendering manual con `fl
 ## 📋 Tareas
 
 ### 1. Crear el Componente Base
-- [ ] **Crear `SimpleDataTable`**
+- [x] **Crear `SimpleDataTable`**
   - **Ubicación**: `src/shared/components/data-table/simple-data-table.tsx`
   - **Props requeridas**:
     - `data: TData[]`
@@ -27,7 +27,7 @@ Refactorizar las tablas estáticas que actualmente usan rendering manual con `fl
 ### 2. Migrar `package-definitions` (Prioridad Alta)
 **Razón**: Ya usa TanStack Table, migración más directa.
 
-- [ ] **Refactorizar `packages-def-table.tsx`**
+- [x] **Refactorizar `packages-def-table.tsx`**
   - Reemplazar el rendering manual por `<SimpleDataTable>`.
   - Usar `showBorder={true}` (standalone, no está en Card).
   - Mantener el toolbar inline (título + botón "Nuevo Paquete").
@@ -56,7 +56,7 @@ Refactorizar las tablas estáticas que actualmente usan rendering manual con `fl
 />
 ```
 
-- [ ] **Implementar Sorting por Precio** (Opcional, Post-Migración)
+- [x] **Implementar Sorting por Precio** (Opcional, Post-Migración)
   - **Objetivo**: Permitir al usuario ordenar paquetes por precio (menor a mayor / mayor a menor).
   - **Implementación**:
     1. **Habilitar Sorting en `SimpleDataTable`**:
@@ -118,7 +118,7 @@ Refactorizar las tablas estáticas que actualmente usan rendering manual con `fl
 ### 3. Migrar `payments-list` (Prioridad Media)
 **Contexto**: Tabla dentro de `<Card>`, requiere `showBorder={false}`.
 
-- [ ] **Crear archivo de columnas**
+- [x] **Crear archivo de columnas**
   - **Ubicación**: `src/modules/payments/components/tables/payments-columns.tsx`
   - **Columnas a definir**:
     - `date` (con icono Calendar)
@@ -128,7 +128,7 @@ Refactorizar las tablas estáticas que actualmente usan rendering manual con `fl
     - `notes` (con fallback "—")
     - `actions` (DropdownMenu con Edit/Delete)
 
-- [ ] **Refactorizar `payments-list.tsx`**
+- [x] **Refactorizar `payments-list.tsx`**
   - Importar `SimpleDataTable` y `columns`.
   - Reemplazar `<Table>...</Table>` por `<SimpleDataTable>`.
   - Usar `showBorder={false}` (está dentro de Card).
@@ -140,7 +140,7 @@ Refactorizar las tablas estáticas que actualmente usan rendering manual con `fl
 ### 4. Migrar `sessions-list` (Prioridad Media)
 **Contexto**: Tabla dentro de `<Card>`, requiere `showBorder={false}`.
 
-- [ ] **Crear archivo de columnas**
+- [x] **Crear archivo de columnas**
   - **Ubicación**: `src/modules/sessions/components/tables/sessions-columns.tsx`
   - **Columnas a definir**:
     - `sessionNumber` (formato "Sesión #X")
@@ -150,7 +150,7 @@ Refactorizar las tablas estáticas que actualmente usan rendering manual con `fl
     - `status` (Badges condicionales: Asistida/Pendiente/Cancelada)
     - `actions` (DropdownMenu con Edit/Delete)
 
-- [ ] **Refactorizar `sessions-list.tsx`**
+- [x] **Refactorizar `sessions-list.tsx`**
   - Importar `SimpleDataTable` y `columns`.
   - Reemplazar `<Table>...</Table>` por `<SimpleDataTable>`.
   - Usar `showBorder={false}`.
@@ -162,7 +162,7 @@ Refactorizar las tablas estáticas que actualmente usan rendering manual con `fl
 ### 5. Migrar `packages-list` (Prioridad Baja)
 **Contexto**: Tabla standalone (con borde), pero con lógica compleja de badges.
 
-- [ ] **Crear archivo de columnas**
+- [x] **Crear archivo de columnas**
   - **Ubicación**: `src/modules/packages/components/tables/packages-columns.tsx`
   - **Columnas a definir**:
     - `type` (traducido con `packageNames`)
@@ -174,7 +174,7 @@ Refactorizar las tablas estáticas que actualmente usan rendering manual con `fl
     - `status` (doble Badge: Estado del Paquete + Estado de Pago)
     - `actions` (DropdownMenu complejo con 4 opciones)
 
-- [ ] **Refactorizar `packages-list.tsx`**
+- [x] **Refactorizar `packages-list.tsx`**
   - Importar `SimpleDataTable` y `columns`.
   - Reemplazar `<Table>...</Table>` por `<SimpleDataTable>`.
   - Usar `showBorder={true}` (standalone).
@@ -195,12 +195,12 @@ Refactorizar las tablas estáticas que actualmente usan rendering manual con `fl
 
 ## ✅ Criterios de Éxito
 
-- [ ] Todas las tablas usan `SimpleDataTable`.
-- [ ] No hay código duplicado de `flexRender`.
-- [ ] Los bordes se aplican correctamente (standalone vs Card).
-- [ ] Los empty states son consistentes.
-- [ ] La funcionalidad existente (dialogs, acciones) sigue funcionando.
-- [ ] El build pasa sin errores de TypeScript.
+- [x] Todas las tablas usan `SimpleDataTable`.
+- [x] No hay código duplicado de `flexRender`.
+- [x] Los bordes se aplican correctamente (standalone vs Card).
+- [x] Los empty states son consistentes.
+- [x] La funcionalidad existente (dialogs, acciones) sigue funcionando.
+- [x] El build pasa sin errores de TypeScript.
 
 ---
 
