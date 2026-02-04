@@ -14,11 +14,9 @@ import { handleActionError } from "@/core/errors/handle-action-error";
 import { packageSessionLimits } from "@/shared/constants/packages";
 import { parseCDMXToUTC } from "@/shared/utils/date-helpers";
 import type { ActionResult } from "@/types";
-import { createSessionFormSchema, type CreateSessionActionValues } from "../schemas";
+import { createSessionFormSchema, type CreateSessionActionInput } from "../schemas";
 
-export async function createSession(
-  data: CreateSessionActionValues,
-): Promise<ActionResult<SessionRecord>> {
+export async function createSession(data: CreateSessionActionInput): Promise<ActionResult<SessionRecord>> {
   await validateEditorOrAdmin();
 
   const result = createSessionFormSchema.safeParse(data);
@@ -50,6 +48,8 @@ export async function createSession(
       };
     }
 
+    const realClientId = clientPackage.clientId;
+
     const maxSessions = packageSessionLimits[clientPackage.packageType];
     const currentSessionsCount = clientPackage.sessions.length;
 
@@ -71,7 +71,7 @@ export async function createSession(
       },
     });
 
-    revalidatePath(`/dashboard/cliente/${clientPackage.clientId}`);
+    revalidatePath(`/dashboard/cliente/${realClientId}`);
 
     return { success: true, data: session };
   } catch (error: any) {

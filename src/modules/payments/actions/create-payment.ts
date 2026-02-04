@@ -10,9 +10,9 @@ import { getErrorMessage } from "@/core/errors/error-mapping";
 import { handleActionError } from "@/core/errors/handle-action-error";
 import { parseDateOnly } from "@/shared/utils/date-helpers";
 import type { ActionResult } from "@/types";
-import { createPaymentFormSchema, type CreatePaymentActionValues } from "../schemas";
+import { createPaymentFormSchema, type CreatePaymentActionInput } from "../schemas";
 
-export async function createPayment(data: CreatePaymentActionValues): Promise<ActionResult<Payment>> {
+export async function createPayment(data: CreatePaymentActionInput): Promise<ActionResult<Payment>> {
   await validateEditorOrAdmin();
 
   const result = createPaymentFormSchema.safeParse(data);
@@ -41,6 +41,8 @@ export async function createPayment(data: CreatePaymentActionValues): Promise<Ac
       };
     }
 
+    const realClientId = parentPackage.clientId;
+
     const payment = await prisma.payment.create({
       data: {
         clientPackageId: packageId,
@@ -51,7 +53,7 @@ export async function createPayment(data: CreatePaymentActionValues): Promise<Ac
       },
     });
 
-    revalidatePath(`/dashboard/cliente/${parentPackage.clientId}`);
+    revalidatePath(`/dashboard/cliente/${realClientId}`);
 
     return { success: true, data: payment };
   } catch (error) {

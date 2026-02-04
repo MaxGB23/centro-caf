@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { IconLoader, IconPlus } from "@tabler/icons-react";
+import { IconPlus } from "@tabler/icons-react";
 import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -24,20 +24,12 @@ import {
   type CreateClientFormValues,
   createClientFormSchema,
 } from "../../schemas";
+import { getCreateClientDefaults } from "../../utils";
 
 interface CreateClientDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
-
-const initialValues: CreateClientFormValues = {
-  name: "",
-  age: "" as unknown as number,
-  phone: "",
-  email: "",
-  pathology: "",
-  notes: "",
-};
 
 export function CreateClientDialog({
   open,
@@ -47,7 +39,7 @@ export function CreateClientDialog({
 
   const form = useForm<CreateClientFormValues>({
     resolver: zodResolver(createClientFormSchema),
-    defaultValues: initialValues,
+    defaultValues: getCreateClientDefaults(),
   });
 
   function onSubmit(data: CreateClientFormValues) {
@@ -56,7 +48,7 @@ export function CreateClientDialog({
 
       const result = await createClient({
         name,
-        age: Number(age),
+        age,
         pathology,
         email,
         phone,

@@ -49,7 +49,7 @@ export function CreatePaymentDialog({
 
       const result = await createPayment({
         packageId,
-        amount: Number(amount),
+        amount,
         paymentDate,
         method,
         notes,

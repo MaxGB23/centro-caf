@@ -76,7 +76,7 @@ export function EditPaymentDialog({
 
       const result = await updatePayment({
         paymentId: payment.id,
-        amount: Number(amount),
+        amount,
         paymentDate,
         method,
         notes,

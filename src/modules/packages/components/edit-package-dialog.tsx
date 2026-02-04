@@ -33,6 +33,7 @@ import {
   type UpdatePackageFormValues,
   updatePackageFormSchema,
 } from "../schemas";
+import { getUpdatePackageDefaults } from "../utils";
 
 interface EditPackageDialogProps {
   package: {
@@ -52,7 +53,7 @@ export function EditPackageDialog({
 }: EditPackageDialogProps) {
   const [isPending, startTransition] = useTransition();
 
-  const defaultValues = getEditPackageDefaults(pkg);
+  const defaultValues = getUpdatePackageDefaults(pkg);
 
   const form = useForm<UpdatePackageFormValues>({
     resolver: zodResolver(updatePackageFormSchema),
@@ -61,7 +62,7 @@ export function EditPackageDialog({
 
   useEffect(() => {
     if (open) {
-      form.reset(getEditPackageDefaults(pkg));
+      form.reset(getUpdatePackageDefaults(pkg));
     }
   }, [pkg, open, form]);
 
@@ -87,7 +88,7 @@ export function EditPackageDialog({
       const result = await updatePackage({
         packageId: pkg.id,
         packageType,
-        totalPrice: Number(totalPrice),
+        totalPrice,
         status,
       });
 
@@ -217,14 +218,4 @@ export function EditPackageDialog({
       </DialogContent>
     </Dialog>
   );
-}
-
-function getEditPackageDefaults(
-  pkg: EditPackageDialogProps["package"],
-): UpdatePackageFormValues {
-  return {
-    packageType: pkg.type,
-    totalPrice: pkg.cost,
-    status: pkg.status,
-  };
 }

@@ -14,6 +14,10 @@ export const createPaymentFormSchema = z.object({
 });
 
 export type CreatePaymentFormValues = z.input<typeof createPaymentFormSchema>;
+
+/** Type for Server Action param (raw input) */
+export type CreatePaymentActionInput = z.input<typeof createPaymentFormSchema>;
+/** Type for validated data (internal use) */
 export type CreatePaymentActionValues = z.infer<typeof createPaymentFormSchema>;
 
 
@@ -32,6 +36,11 @@ export const updatePaymentActionSchema = updatePaymentFormSchema.extend({
   paymentId: z.string().uuid(),
 });
 
+export type UpdatePaymentActionSchema = typeof updatePaymentActionSchema;
+
+/** Type for Server Action param (raw input) */
+export type UpdatePaymentActionInput = z.input<typeof updatePaymentActionSchema>;
+/** Type for validated data (internal use) */
 export type UpdatePaymentActionValues = z.infer<typeof updatePaymentActionSchema>;
 
 export const deletePaymentActionSchema = z.object({

@@ -195,24 +195,116 @@ Aprovechando el cambio de lógica de **Adeudos**, se realizará un refactor de n
 - Lógica de `totalDebt` implementada (suma de deudas de todos los paquetes)
 - Naming unificado a inglés en todo el módulo de clientes
 
-## 🛠️ Post-Refactor: Estandarización de Módulos (Architecture)
+### 🏗️ Fase 3: Estandarización de Arquitectura (Módulos Core)
 
-> **Contexto:** Aplicación del patrón `utils.ts` + Separation of Concerns en módulos complejos.
+> **Estrategia:** Aplicar el "Modelo de Oro" (Users) a todos los módulos del proyecto.  
+> **Contexto:** Ver `docs/tasks/analysis/type-strategy-analysis.md` para el análisis arquitectónico completo.
 
-- [x] **Users (Admin):** Migrado a `utils.ts` y Enums estrictos. ✅
-- [ ] **Clients (Core):** Migrar lógica de negocio y defaults a `src/modules/clients/utils.ts`.
-    - *Objetivo:* Extraer lógica como el cálculo de edad, formateo de nombres y valores por defecto del diálogo.
-- [ ] **Packages (Core):** Migrar lógica de negocio y defaults a `src/modules/packages/utils.ts`.
-    - *Objetivo:* Centralizar cálculos de progreso, fechas de vencimiento y estado (Activo/Completado).
-- [ ] **Global:** Separar `ActionSchema` (ID+Lógica) de `FormSchema` (UI) en todos los módulos (Payments, Sessions).
-    - *Objetivo:* Eliminar `id` de los formularios visuales (`zod.object({ name... })`) y crear esquemas de acción estrictos (`zod.object({ id, data })`).
-- [ ] **Package Definitions (Futuro):** Implementar directamente con este patrón (actualmente pospuesto).
-    - *Objetivo:* Aplicar estructura `schemas + utils + actions` desde el inicio ("Greenfield").
+---
+
+#### 3.1 Clients (Core) 👥
+- [x] **Utils Pattern:** Extraer lógica de negocio (`calculateAge`, `defaults`) a `src/modules/clients/utils.ts`.
+- [x] **Strict Schemas:** Separar `ActionSchema` (con ID) de `FormSchema` (Clean UI).
+- [x] **Type Safety:** Definir Enums para `Pathology` y `Status` (si aplica).
+
+#### 3.2 Packages (Core) 📦
+- [x] **Utils Pattern:** Centralizar lógica de estado (`isExpired`, `progress`) y defaults en `src/modules/packages/utils.ts`.
+- [x] **Strict Schemas:** Separar `ActionSchema` vs `FormSchema`.
+- [x] **Type Safety:** Unificar Enums de `PackageType` y `Status`.
+
+#### 3.3 Payments (Satélite) 💳
+**Objetivo:** Aplicar patrón completo de Users a Payments.
+
+- [ ] **Utils Pattern:** Crear `src/modules/payments/utils.ts` y migrar `getPaymentDefaults` desde `create-payment-dialog.tsx`
+- [ ] **Strict Schemas:** Verificar separación `FormSchema` vs `ActionSchema` (actualmente implementado correctamente)
+- [ ] **Type Safety:** Verificar que `paymentMethodEnum` esté bien usado (actualmente OK)
+- [ ] **Mensajes Explícitos:** Mejorar schema de `amount` con `invalid_type_error` y `required_error`
+
+#### 3.4 Sessions (Satélite) 📅
+**Objetivo:** Aplicar patrón completo de Users a Sessions.
+
+- [ ] **Utils Pattern:** Crear `src/modules/sessions/utils.ts` y migrar `getSessionDefaults` desde `create-session-dialog.tsx`
+- [ ] **Strict Schemas:** Verificar separación `FormSchema` vs `ActionSchema` (actualmente implementado correctamente)
+- [ ] **Type Safety:** Verificar que `sessionStatusEnum` esté bien usado (actualmente OK)
+
+---
+
+#### 3.5 Global Cleanup (Transversal) 🧹
+
+##### 3.5.1 Conversión Numérica (Quick Win - Prioridad Alta) ✅ COMPLETADO
+**Objetivo:** Eliminar conversiones manuales redundantes (`Number(...)`) y mejorar mensajes de error.
+
+**Tareas por módulo:**
+
+- [x] **Clients:**
+  - [x] Eliminar `Number(age)` de `create-client-dialog.tsx` (línea 51)
+  - [x] Actualizar action para aceptar `z.input<>` en lugar de tipo inferido
+  - [x] Schema mantiene `z.coerce.number().min(1)` (mensajes explícitos no soportados en Zod v4)
+
+- [x] **Packages:**
+  - [x] Eliminar `Number(totalPrice)` de `create-package-dialog.tsx` (línea 68)
+  - [x] Eliminar `Number(totalPrice)` de `edit-package-dialog.tsx` (línea 91)
+  - [x] Actualizar actions para aceptar `z.input<>` en lugar de tipo inferido
+
+- [x] **Payments:**
+  - [x] Eliminar `Number(amount)` de `create-payment-dialog.tsx` (línea 52)
+  - [x] Eliminar `Number(amount)` de `edit-payment-dialog.tsx` (línea 79)
+  - [x] Actualizar actions para aceptar `z.input<>` en lugar de tipo inferido
+
+- [x] **Verificación Final:**
+  - [x] Confirmado que `safeParse` en todas las Actions hace la coerción correctamente
+  - [ ] Testing manual de validaciones en UI (campos vacíos, valores inválidos) - **PENDIENTE POR USUARIO**
+
+- [x] **Refactor de Tipos Input (Cleanup):**
+  - [x] **Clients:** Exportar `CreateClientActionInput` desde `schemas.ts` y eliminar `z.input<>` inline en action
+  - [x] **Packages:** Exportar `CreatePackageActionInput` y `UpdatePackageActionInput` desde `schemas.ts`
+  - [x] **Payments:** Exportar `CreatePaymentActionInput` y `UpdatePaymentActionInput` desde `schemas.ts`
+
+##### 3.5.2 Domain Types Unification (Arquitectura - Prioridad Media)
+**Objetivo:** Eliminar shadowing Zod vs Prisma. Usar Prisma como fuente de verdad para entidades.
+
+**Análisis Previo:**
+- [ ] **Análisis de Impacto:** Revisar uso de `type Client = z.infer<...>` en tablas/columnas y estimar riesgo
+
+**Migración por módulo:**
+
+- [ ] **Clients:**
+  - [ ] Eliminar `export type Client = z.infer<typeof clientSchema>` de `schemas.ts`
+  - [ ] Importar `import type { Client } from "@prisma/client"` en `clients-columns.tsx`
+  - [ ] Importar `import type { Client } from "@prisma/client"` en `clients-search-filter.tsx`
+  - [ ] Aplicar `Readonly<Client>` en tipos de props de componentes
+  - [ ] Verificar que no haya errores de tipo en tablas/listas
+
+- [ ] **Packages:**
+  - [ ] Verificar si existe shadowing (revisar `schemas.ts`)
+  - [ ] Si existe, migrar a Prisma siguiendo patrón de Clients
+  - [ ] Aplicar `Readonly<Package>` si aplica
+
+- [ ] **Payments:**
+  - [ ] Verificar si existe shadowing (revisar `schemas.ts`)
+  - [ ] Si existe, migrar a Prisma siguiendo patrón de Clients
+  - [ ] Aplicar `Readonly<Payment>` si aplica
+
+- [ ] **Sessions:**
+  - [ ] Verificar si existe shadowing (revisar `schemas.ts`)
+  - [ ] Si existe, migrar a Prisma siguiendo patrón de Clients
+  - [ ] Aplicar `Readonly<Session>` si aplica
+
+**Documentación:**
+- [ ] Actualizar `.agent/rules/schemas.md` con la estrategia final (Prisma para entidades, Zod para inputs)
+- [ ] Documentar patrón de `Readonly<>` en rules
+
+##### 3.5.3 Mejora de Schemas (Opcional - Backlog)
+**Objetivo:** Aplicar mejoras menores de calidad en schemas.
+
+- [ ] **Payments:** Considerar añadir más métodos de pago al enum (Transferencia, Tarjeta, etc.)
+- [ ] **Sessions:** Evaluar si el regex de `sessionTime` cubre todos los casos edge
+- [ ] **Global:** Estandarizar mensajes de error en español consistente
 
 ## 🔧 Deuda Técnica & Optimizaciones (Completado)
 - [x] **Users Module:** Verificar comportamiento de Better-Auth ("stale data"). *Resultado: OK (Database sessions).*
 - [x] **Data Integrity:** Evaluar el uso de `Readonly<Type>` para DTOs del dominio y `as const`. *Implementado.*
 - [x] **UX Improvements:** Implementar validación previa de unicidad de Email en el Service. *Implementado.*
-- [ ] **Domain Types Unification:** Unificar tipos de entidad (`Client`, `Payment`, etc.). Usar Prisma como fuente de verdad para entidades DB y Zod solo para validación de Inputs/DTOs para evitar duplicidad.
+
 
 

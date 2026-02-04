@@ -9,9 +9,9 @@ import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 import { getErrorMessage } from "@/core/errors/error-mapping";
 import { handleActionError } from "@/core/errors/handle-action-error";
 import type { ActionResult } from "@/types";
-import { createClientFormSchema, type CreateClientActionValues } from "../schemas";
+import { createClientFormSchema, type CreateClientActionInput } from "../schemas";
 
-export async function createClient(data: CreateClientActionValues): Promise<ActionResult<Client>> {
+export async function createClient(data: CreateClientActionInput): Promise<ActionResult<Client>> {
   await validateEditorOrAdmin();
 
   const result = createClientFormSchema.safeParse(data);

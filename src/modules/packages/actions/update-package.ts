@@ -10,9 +10,9 @@ import { getErrorMessage } from "@/core/errors/error-mapping";
 import { handleActionError } from "@/core/errors/handle-action-error";
 import type { ActionResult } from "@/types";
 
-import { updatePackageActionSchema, type UpdatePackageActionValues } from "../schemas";
+import { updatePackageActionSchema, type UpdatePackageActionInput } from "../schemas";
 
-export async function updatePackage(data: UpdatePackageActionValues): Promise<ActionResult<ClientPackage>> {
+export async function updatePackage(data: UpdatePackageActionInput): Promise<ActionResult<ClientPackage>> {
   await validateEditorOrAdmin();
   const result = updatePackageActionSchema.safeParse(data);
 
