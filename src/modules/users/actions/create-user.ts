@@ -1,17 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { z } from "zod";
 import { validateAdmin } from "@/core/auth/guards";
 import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 import { getErrorMessage } from "@/core/errors/error-mapping";
 import { handleActionError } from "@/core/errors/handle-action-error";
 import type { ActionResult } from "@/types";
-import { createUserFormSchema } from "../schemas";
+import { createUserFormSchema, type CreateUserActionInput } from "../schemas";
 import { UserManagementService } from "../services/user-management.service";
 
 export async function createUser(
-  data: z.infer<typeof createUserFormSchema>,
+  data: CreateUserActionInput,
 ): Promise<ActionResult<{ userId: string }>> {
   await validateAdmin();
 

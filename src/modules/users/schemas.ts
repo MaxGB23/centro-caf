@@ -37,7 +37,9 @@ export const createUserFormSchema = z
   });
 
 export type CreateUserFormValues = z.input<typeof createUserFormSchema>;
-// Action input matches form values for Create (no ID needed)
+// Action input (boundary crossing)
+export type CreateUserActionInput = z.input<typeof createUserFormSchema>;
+// Validated data (internal)
 export type CreateUserActionValues = z.infer<typeof createUserFormSchema>;
 
 
@@ -75,7 +77,10 @@ export const updateUserActionSchema = z.object({
   data: updateUserFormSchema,
 });
 
-export type UpdateUserActionInput = z.infer<typeof updateUserActionSchema>;
+// Action input (boundary crossing)
+export type UpdateUserActionInput = z.input<typeof updateUserActionSchema>;
+// Validated data (internal)
+export type UpdateUserActionValues = z.infer<typeof updateUserActionSchema>;
 
 
 /**

@@ -18,6 +18,10 @@ export const createSessionFormSchema = z.object({
 });
 
 export type CreateSessionFormValues = z.input<typeof createSessionFormSchema>;
+
+/** Type for Server Action param (boundary crossing) */
+export type CreateSessionActionInput = z.input<typeof createSessionFormSchema>;
+/** Type for validated data (internal use) */
 export type CreateSessionActionValues = z.infer<typeof createSessionFormSchema>;
 
 
@@ -39,6 +43,9 @@ export const updateSessionActionSchema = updateSessionFormSchema.extend({
   // clientId removido - se obtiene de DB en la action
 });
 
+/** Type for Server Action param (boundary crossing) */
+export type UpdateSessionActionInput = z.input<typeof updateSessionActionSchema>;
+/** Type for validated data (internal use) */
 export type UpdateSessionActionValues = z.infer<typeof updateSessionActionSchema>;
 
 export const deleteSessionActionSchema = z.object({

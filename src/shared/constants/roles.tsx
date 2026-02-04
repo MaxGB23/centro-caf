@@ -1,7 +1,7 @@
 export const roleNames = {
-  Admin: "Administrador",
+  Admin: "Admin",
   Editor: "Editor",
-  Viewer: "Visualizador",
+  Viewer: "Invitado",
 } as const;
 
 export type RoleType = keyof typeof roleNames;
@@ -15,10 +15,10 @@ export const roleStyles = {
 /* Fallback for undefined roles */
 export const defaultRoleStyle = "text-gray-500";
 
-import { IconCircleCheckFilled, IconCarambolaFilled, IconEyeFilled, IconShieldCheckeredFilled } from "@tabler/icons-react";
+import { IconCircleCheckFilled, IconCarambolaFilled, IconEyeFilled, IconUserFilled } from "@tabler/icons-react";
 
 export const roleIcons = {
   Admin: IconCarambolaFilled,
   Editor: IconCircleCheckFilled,
-  Viewer: IconEyeFilled,
+  Viewer: IconUserFilled,
 } as const;

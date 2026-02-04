@@ -1,20 +1,37 @@
 import { z } from "zod";
 
+/**
+ * Client Status & Package Enums
+ */
+export const clientStatusEnum = z.enum(["Activo", "Inactivo"]);
+export const packageStatusEnum = z.enum(["Activo", "Terminado"]);
+export const packageTypeEnum = z.enum(["S1", "S5", "S10", "S15", "S20"]);
+
+export type ClientStatus = z.infer<typeof clientStatusEnum>;
+export type PackageStatus = z.infer<typeof packageStatusEnum>;
+export type PackageType = z.infer<typeof packageTypeEnum>;
+
+/**
+ * Client Domain Schema (for tables/lists)
+ */
 export const clientSchema = z.object({
   id: z.string(),
   name: z.string(),
   age: z.number(),
   pathology: z.string(),
-  activePackage: z.enum(["S1", "S5", "S10", "S15", "S20"]).nullable(),
+  activePackage: packageTypeEnum.nullable(),
   sessionsDisplay: z.string(),
-  clientStatus: z.enum(["Activo", "Inactivo"]),
-  packageStatus: z.enum(["Activo", "Terminado"]).nullable(),
+  clientStatus: clientStatusEnum,
+  packageStatus: packageStatusEnum.nullable(),
   totalDebt: z.number(),
   nextSession: z.date().nullable(),
 });
 
 export type Client = z.infer<typeof clientSchema>;
 
+/**
+ * Create Client Schemas
+ */
 export const createClientFormSchema = z.object({
   name: z.string().min(1, "El nombre es requerido"),
   age: z.coerce.number().min(1, "La edad es requerida"),
@@ -26,10 +43,24 @@ export const createClientFormSchema = z.object({
 
 export type CreateClientFormValues = z.input<typeof createClientFormSchema>;
 
-export type CreateClientActionValues = z.infer<typeof createClientFormSchema>;
+// Action schema (same as form for create, but explicit for consistency)
+export const createClientActionSchema = createClientFormSchema;
 
+/**
+ * Input type for the Server Action (accepts raw strings for coercion)
+ */
+export type CreateClientActionInput = z.input<typeof createClientActionSchema>;
+
+/**
+ * Validated data type (internal use after safeParse)
+ */
+export type CreateClientActionValues = z.infer<typeof createClientActionSchema>;
+
+/**
+ * Update Client Schemas
+ */
 export const updateClientFormSchema = createClientFormSchema.extend({
-  status: z.enum(["Activo", "Inactivo"]),
+  status: clientStatusEnum,
 });
 
 export type UpdateClientFormValues = z.input<typeof updateClientFormSchema>;
@@ -40,6 +71,7 @@ export const updateClientActionSchema = updateClientFormSchema.extend({
   clientId: z.string().uuid(),
 });
 // LEGACY - DESPUES DE IMPLEMENTAR PATCH
+export type UpdateClientActionInput = z.input<typeof updateClientActionSchema>;
 export type UpdateClientActionValues = z.infer<typeof updateClientActionSchema>;
 
 
@@ -53,6 +85,9 @@ export const patchClientActionSchema = updateClientFormSchema.partial().extend({
 export type PatchClientActionInput = z.input<typeof patchClientActionSchema>;
 export type PatchClientActionValues = z.infer<typeof patchClientActionSchema>;
 
+/**
+ * Delete Client Schema
+ */
 export const deleteClientActionSchema = z.object({
   clientId: z.string().uuid(),
 });

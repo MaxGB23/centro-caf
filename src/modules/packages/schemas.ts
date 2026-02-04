@@ -24,6 +24,10 @@ export const createPackageActionSchema = createPackageFormSchema.extend({
   clientId: z.string().uuid(),
 });
 export type CreatePackageFormValues = z.input<typeof createPackageFormSchema>;
+
+/** Type for Server Action param (raw input) */
+export type CreatePackageActionInput = z.input<typeof createPackageActionSchema>;
+/** Type for validated data (internal use) */
 export type CreatePackageActionValues = z.infer<typeof createPackageActionSchema>;
 
 
@@ -43,6 +47,9 @@ export const updatePackageActionSchema = updatePackageFormSchema.extend({
   packageId: z.string().uuid(),
 });
 
+/** Type for Server Action param (raw input) */
+export type UpdatePackageActionInput = z.input<typeof updatePackageActionSchema>;
+/** Type for validated data (internal use) */
 export type UpdatePackageActionValues = z.infer<typeof updatePackageActionSchema>;
 
 

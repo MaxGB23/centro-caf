@@ -43,11 +43,13 @@ export async function deletePayment(data: DeletePaymentActionValues): Promise<Ac
       };
     }
 
+    const realClientId = existingPayment.clientPackage.clientId;
+
     await prisma.payment.delete({
       where: { id: result.data.paymentId },
     });
 
-    revalidatePath(`/dashboard/cliente/${existingPayment.clientPackage.clientId}`, "page");
+    revalidatePath(`/dashboard/cliente/${realClientId}`, "page");
 
     return { success: true, data: undefined };
   } catch (error) {

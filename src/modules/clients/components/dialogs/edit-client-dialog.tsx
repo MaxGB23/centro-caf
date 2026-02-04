@@ -32,6 +32,7 @@ import {
   type UpdateClientFormValues,
   updateClientFormSchema,
 } from "../../schemas";
+import { getUpdateClientDefaults } from "../../utils";
 import type { ClientStatus } from "../details/client-detail-view";
 
 interface EditClientDialogProps {
@@ -56,7 +57,7 @@ export function EditClientDialog({
 }: EditClientDialogProps) {
   const [isPending, startTransition] = useTransition();
 
-  const defaultValues = getEditClientDefaults(client);
+  const defaultValues = getUpdateClientDefaults(client);
 
   const form = useForm<UpdateClientFormValues>({
     resolver: zodResolver(updateClientFormSchema),
@@ -65,7 +66,7 @@ export function EditClientDialog({
 
   useEffect(() => {
     if (open) {
-      form.reset(getEditClientDefaults(client));
+      form.reset(getUpdateClientDefaults(client));
     }
   }, [open, client, form]);
 
@@ -279,18 +280,4 @@ export function EditClientDialog({
       </DialogContent>
     </Dialog>
   );
-}
-
-function getEditClientDefaults(
-  client: EditClientDialogProps["client"],
-): UpdateClientFormValues {
-  return {
-    name: client.name,
-    age: client.age,
-    pathology: client.pathology,
-    email: client.email ?? "",
-    phone: client.phone ?? "",
-    notes: client.notes ?? "",
-    status: client.status,
-  };
 }

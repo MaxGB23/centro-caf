@@ -27,11 +27,11 @@ import {
 import { createPackage } from "@/modules/packages/actions/create-package";
 import { LoadingButton } from "@/shared/components/ui/loading-button";
 import { packageCosts } from "@/shared/constants/packages";
-import { getBrowserLocalInputValue } from "@/shared/utils/date-helpers";
 import {
   type CreatePackageFormValues,
   createPackageFormSchema,
 } from "../schemas";
+import { getCreatePackageDefaults } from "../utils";
 
 interface CreatePackageDialogProps {
   clientId: string;
@@ -48,7 +48,7 @@ export function CreatePackageDialog({
 
   const form = useForm<CreatePackageFormValues>({
     resolver: zodResolver(createPackageFormSchema),
-    defaultValues: getPackageDefaults(),
+    defaultValues: getCreatePackageDefaults(),
   });
 
   const watchedPackageType = form.watch("packageType");
@@ -65,7 +65,7 @@ export function CreatePackageDialog({
       const result = await createPackage({
         clientId,
         packageType,
-        totalPrice: Number(totalPrice),
+        totalPrice,
         startDate,
       });
 
@@ -75,7 +75,7 @@ export function CreatePackageDialog({
       }
 
       toast.success("Paquete creado correctamente");
-      form.reset(getPackageDefaults());
+      form.reset(getCreatePackageDefaults());
       onOpenChange(false);
     });
   }
@@ -191,12 +191,4 @@ export function CreatePackageDialog({
       </DialogContent>
     </Dialog>
   );
-}
-
-function getPackageDefaults(): CreatePackageFormValues {
-  return {
-    packageType: "S1",
-    totalPrice: packageCosts["S1"],
-    startDate: getBrowserLocalInputValue(),
-  };
 }
