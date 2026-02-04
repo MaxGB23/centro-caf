@@ -31,8 +31,27 @@ export async function updateSession(
   }
 
   try {
-    const { sessionId, sessionDate, sessionTime, status, clientId } =
-      result.data;
+    const { sessionId, sessionDate, sessionTime, status } = result.data;
+
+    // Obtener clientId de la DB (source of truth) antes de actualizar
+    const existingSession = await prisma.sessionRecord.findUnique({
+      where: { id: sessionId },
+      include: {
+        clientPackage: {
+          select: { clientId: true },
+        },
+      },
+    });
+
+    if (!existingSession) {
+      return {
+        success: false,
+        code: APP_ERROR_CODES.SESSION_NOT_FOUND,
+        error: getErrorMessage(APP_ERROR_CODES.SESSION_NOT_FOUND),
+      };
+    }
+
+    const realClientId = existingSession.clientPackage.clientId;
 
     const session = await prisma.sessionRecord.update({
       where: { id: sessionId },
@@ -42,7 +61,8 @@ export async function updateSession(
       },
     });
 
-    revalidatePath(`/dashboard/cliente/${clientId}`);
+    // Usar clientId obtenido de la DB (seguro)
+    revalidatePath(`/dashboard/cliente/${realClientId}`);
 
     return { success: true, data: session };
   } catch (error) {

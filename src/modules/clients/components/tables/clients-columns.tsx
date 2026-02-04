@@ -8,9 +8,8 @@ import { Checkbox } from "@/core/ui/checkbox";
 import { DragHandle } from "@/shared/components/data-table/components/drag-handle";
 import { packageNames } from "@/shared/constants/packages";
 import type { Client } from "../../schemas";
-import { ClientActions } from "./client-actions";
+import { ClientActions } from "./clients-actions";
 import { cn } from "@/core/utils";
-import { OctagonX } from "lucide-react";
 import { formatCurrencyCompact } from "@/shared/utils/format";
 
 
@@ -248,6 +247,6 @@ export const columns: ColumnDef<Client>[] = [
   },
   {
     id: "actions",
-    cell: ({ row }) => <ClientActions id={row.original.id} />,
+    cell: ({ row }) => <ClientActions clientId={row.original.id} />,
   },
 ];

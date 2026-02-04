@@ -177,17 +177,21 @@ export function ClientSummary({ client }: ClientSummaryProps) {
         onOpenChange={setOpenAddPackage}
       />
 
-      <CreatePaymentDialog
-        packageId={client.activePackage?.id || null}
-        open={openAddPayment}
-        onOpenChange={setOpenAddPayment}
-      />
+      {client.activePackage && (
+        <>
+          <CreatePaymentDialog
+            packageId={client.activePackage.id}
+            open={openAddPayment}
+            onOpenChange={setOpenAddPayment}
+          />
 
-      <CreateSessionDialog
-        packageId={client.activePackage?.id || null}
-        open={openAddSession}
-        onOpenChange={setOpenAddSession}
-      />
+          <CreateSessionDialog
+            packageId={client.activePackage.id}
+            open={openAddSession}
+            onOpenChange={setOpenAddSession}
+          />
+        </>
+      )}
     </div>
   );
 }

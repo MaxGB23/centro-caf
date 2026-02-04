@@ -1,5 +1,7 @@
 import { validateSession } from "@/core/auth/guards";
 import prisma from "@/core/db/prisma";
+import { type PackageType } from "@/modules/packages/schemas";
+import { type PaymentMethod } from "@/modules/payments/schemas";
 
 export async function getClientPayments(
   clientId: string,
@@ -34,9 +36,9 @@ export async function getClientPayments(
     id: p.id,
     date: p.paymentDate,
     amount: p.amount,
-    method: p.type,
+    method: p.type as PaymentMethod,
     packageId: p.clientPackage.id,
-    packageType: p.clientPackage.packageType,
+    packageType: p.clientPackage.packageType as PackageType,
     notes: p.notes,
   }));
 }

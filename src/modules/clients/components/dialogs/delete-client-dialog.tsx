@@ -13,7 +13,6 @@ import {
 } from "@/core/ui/dialog";
 import { deleteClient } from "@/modules/clients/actions/delete-client";
 import { LoadingButton } from "@/shared/components/ui/loading-button";
-
 interface DeleteClientDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -35,7 +34,7 @@ export function DeleteClientDialog({
     }
 
     startTransition(async () => {
-      const result = await deleteClient(clientId);
+      const result = await deleteClient({ clientId });
 
       if (!result.success) {
         toast.error(result.error);

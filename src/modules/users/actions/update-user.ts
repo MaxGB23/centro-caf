@@ -1,12 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { z } from "zod";
 import { validateAdmin } from "@/core/auth/guards";
 import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 import { getErrorMessage } from "@/core/errors/error-mapping";
 import { handleActionError } from "@/core/errors/handle-action-error";
-import { updateUserFormSchema } from "../schemas";
+import {
+  type UpdateUserActionInput,
+  updateUserActionSchema,
+} from "../schemas";
 import { UserManagementService } from "../services/user-management.service";
 
 type UpdateUserResult =
@@ -15,11 +17,11 @@ type UpdateUserResult =
   | { success: false; code: string; error: string };
 
 export async function updateUser(
-  data: z.infer<typeof updateUserFormSchema>,
+  input: UpdateUserActionInput,
 ): Promise<UpdateUserResult> {
   await validateAdmin();
 
-  const result = updateUserFormSchema.safeParse(data);
+  const result = updateUserActionSchema.safeParse(input);
 
   if (!result.success) {
     return {
@@ -30,14 +32,14 @@ export async function updateUser(
   }
 
   try {
-    const { id, name, email, password, role, position } = result.data;
+    const { id, data } = result.data;
+    const { name, email, password, role, position, confirmPassword } = data;
 
     const serviceResult = await UserManagementService.updateUserAsAdmin(id, {
-      id,
       name,
       email,
       password,
-      confirmPassword: result.data.confirmPassword,
+      confirmPassword,
       role,
       position,
     });

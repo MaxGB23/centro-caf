@@ -10,23 +10,16 @@ import {
 } from "@/core/ui/card";
 import { SimpleDataTable } from "@/shared/components/data-table/simple-data-table";
 
-import { columns } from "./tables/payments-columns";
+import { columns } from "./payments-columns";
+
+import { PaymentRow } from "./types";
 
 interface PaymentsListProps {
   clientId: string;
-  payments: {
-    id: string;
-    date: Date;
-    amount: number;
-    method: string;
-    packageId: string;
-    packageType: string;
-    notes: string | null;
-  }[];
+  payments: PaymentRow[];
 }
 
 export function PaymentsList({
-  clientId,
   payments,
   onShowAll,
   isLoadingMore = false,

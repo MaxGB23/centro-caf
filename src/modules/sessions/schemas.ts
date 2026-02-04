@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const sessionStatusEnum = z.enum(["Pendiente", "Asistida", "Cancelada"]);
+export type SessionStatus = z.infer<typeof sessionStatusEnum>;
 
 export const createSessionFormSchema = z.object({
   packageId: z.string().uuid(),
@@ -28,20 +29,21 @@ export const updateSessionFormSchema = z.object({
     .string()
     .regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Hora inválida"),
   status: sessionStatusEnum,
-  clientId: z.string().uuid(),
+  // clientId removido - se obtiene de DB en la action
 });
 
 export type UpdateSessionFormValues = z.input<typeof updateSessionFormSchema>;
 
 export const updateSessionActionSchema = updateSessionFormSchema.extend({
   sessionId: z.string().uuid(),
+  // clientId removido - se obtiene de DB en la action
 });
 
 export type UpdateSessionActionValues = z.infer<typeof updateSessionActionSchema>;
 
 export const deleteSessionActionSchema = z.object({
   sessionId: z.string().uuid(),
-  clientId: z.string().uuid(),
+  // clientId removido - se obtiene de DB en la action
 });
 
 export type DeleteSessionActionValues = z.infer<typeof deleteSessionActionSchema>;

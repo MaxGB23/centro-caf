@@ -8,12 +8,12 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/core/ui/dropdown-menu";
 import type { UserData } from "../../schemas";
 import { DeleteUserDialog } from "../dialogs/delete-user-dialog";
 import { EditUserDialog } from "../dialogs/edit-user-dialog";
+import { Edit, Trash2 } from "lucide-react";
 
 export function UserActions({ user }: { user: UserData }) {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -31,19 +31,18 @@ export function UserActions({ user }: { user: UserData }) {
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Acciones</DropdownMenuLabel>
           <DropdownMenuItem onClick={() => setIsEditDialogOpen(true)}>
-            <IconPencil className="mr-0.5 h-4 w-4 text-blue-500 dark:text-blue-400" />
+            <Edit className="mr-2 h-4 w-4" />
             Editar
           </DropdownMenuItem>
-          <DropdownMenuSeparator />
           <DropdownMenuItem
+            className="text-destructive focus:text-destructive"
             onClick={() => setIsDeleteDialogOpen(true)}
-            className=""
           >
-            <IconTrash className="mr-0.5 h-4 w-4 text-destructive" />
+            <Trash2 className="mr-2 h-4 w-4 text-destructive" />
             Eliminar
           </DropdownMenuItem>
         </DropdownMenuContent>
-      </DropdownMenu>
+      </DropdownMenu >
 
       <EditUserDialog
         user={user}

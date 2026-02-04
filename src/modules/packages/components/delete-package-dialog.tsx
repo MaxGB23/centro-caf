@@ -16,15 +16,13 @@ import { deletePackage } from "@/modules/packages/actions/delete-package";
 import { LoadingButton } from "@/shared/components/ui/loading-button";
 
 interface DeletePackageDialogProps {
-  packageId: string | undefined;
-  clientId: string;
+  packageId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 export function DeletePackageDialog({
   packageId,
-  clientId,
   open,
   onOpenChange,
 }: DeletePackageDialogProps) {
@@ -36,15 +34,9 @@ export function DeletePackageDialog({
       return;
     }
 
-    if (!clientId) {
-      toast.error("Error interno: Cliente no encontrado. Vuelve a intentarlo");
-      return;
-    }
-
     startTransition(async () => {
       const result = await deletePackage({
-        packageId: packageId,
-        clientId: clientId,
+        packageId,
       });
 
       if (!result.success) {

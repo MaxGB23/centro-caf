@@ -8,12 +8,12 @@ import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 import { getErrorMessage } from "@/core/errors/error-mapping";
 import { handleActionError } from "@/core/errors/handle-action-error";
 import type { ActionResult } from "@/types";
-import { deleteClientActionSchema } from "../schemas";
+import { deleteClientActionSchema, type DeleteClientActionValues } from "../schemas";
 
-export async function deleteClient(id: string): Promise<ActionResult<void>> {
+export async function deleteClient(data: DeleteClientActionValues): Promise<ActionResult<void>> {
   await validateEditorOrAdmin();
 
-  const result = deleteClientActionSchema.safeParse({ id });
+  const result = deleteClientActionSchema.safeParse(data);
 
   if (!result.success) {
     return {
@@ -24,10 +24,10 @@ export async function deleteClient(id: string): Promise<ActionResult<void>> {
   }
 
   try {
-    const { id } = result.data;
+    const { clientId } = result.data;
 
     const existingClient = await prisma.client.findUnique({
-      where: { id },
+      where: { id: clientId },
       select: { id: true },
     });
 
@@ -39,8 +39,10 @@ export async function deleteClient(id: string): Promise<ActionResult<void>> {
       };
     }
 
+    const realClientId = existingClient.id;
+
     await prisma.client.delete({
-      where: { id: existingClient.id },
+      where: { id: realClientId },
     });
 
     revalidatePath("/dashboard", "page");

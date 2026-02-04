@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo } from "react";
 import { Button } from "@/core/ui/button";
 import {
   Card,
@@ -11,15 +10,14 @@ import {
 } from "@/core/ui/card";
 import { SimpleDataTable } from "@/shared/components/data-table/simple-data-table";
 
-import { getColumns, type Session } from "./tables/sessions-columns";
+import { columns } from "./sessions-columns";
+import type { SessionRow } from "./types";
 
 interface SessionsListProps {
-  clientId: string;
-  sessions: Session[];
+  sessions: SessionRow[];
 }
 
 export function SessionsList({
-  clientId,
   sessions,
   onShowAll,
   isLoadingMore = false,
@@ -29,7 +27,6 @@ export function SessionsList({
   isLoadingMore?: boolean;
   showLoadMore?: boolean;
 }) {
-  const columns = useMemo(() => getColumns(clientId), [clientId]);
 
   return (
     <Card>

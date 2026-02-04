@@ -24,4 +24,3 @@ This project uses a modular documentation system to reduce token consumption.
 - **Merged**:
   - `Server-Only Boundaries` $\rightarrow$ `architecture.md`
   - `Server Actions Security` $\rightarrow$ `security.md` & `error-handling.md`
-

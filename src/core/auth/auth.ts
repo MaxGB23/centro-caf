@@ -33,4 +33,4 @@ export const auth = betterAuth({
 
 export type Session = typeof auth.$Infer.Session;
 export type User = typeof auth.$Infer.Session.user;
-export type Role = "Admin" | "Editor" | "Viewer";
+export type { Role } from "@/modules/users/schemas";

@@ -17,14 +17,13 @@ import { LoadingButton } from "@/shared/components/ui/loading-button";
 
 interface DeleteSessionDialogProps {
   sessionId: string | undefined;
-  clientId: string;
+  // clientId removido - se obtiene de DB en la action
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 export function DeleteSessionDialog({
   sessionId,
-  clientId,
   open,
   onOpenChange,
 }: DeleteSessionDialogProps) {
@@ -39,7 +38,6 @@ export function DeleteSessionDialog({
     startTransition(async () => {
       const result = await deleteSession({
         sessionId: sessionId,
-        clientId: clientId,
       });
 
       if (!result.success) {

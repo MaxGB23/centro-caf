@@ -41,50 +41,32 @@ interface EditSessionDialogProps {
     id: string;
     date: Date | null;
     status: string;
-  } | null;
-  clientId: string;
+  };
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 export function EditSessionDialog({
   session,
-  clientId,
   open,
   onOpenChange,
 }: EditSessionDialogProps) {
   const [isPending, startTransition] = useTransition();
 
+  const defaultValues = getEditSessionDefaults(session);
+
   const form = useForm<UpdateSessionFormValues>({
     resolver: zodResolver(updateSessionFormSchema),
-    defaultValues: {
-      clientId: clientId,
-      sessionDate: getBrowserLocalInputValue(),
-      sessionTime: "00:00",
-      status: "Asistida",
-    },
+    defaultValues,
   });
 
   useEffect(() => {
-    if (session && open) {
-      const dateObj = new Date(session.date || new Date());
-      form.reset({
-        clientId: clientId,
-        sessionDate: formatToLocalInputDate(dateObj),
-        sessionTime: formatToLocalInputTime(dateObj),
-        status: session.status as "Pendiente" | "Asistida" | "Cancelada",
-      });
+    if (open) {
+      form.reset(getEditSessionDefaults(session));
     }
   }, [session, open, form]);
 
   function onSubmit(data: UpdateSessionFormValues) {
-    if (!session) {
-      toast.error(
-        "Error interno: No se identificó la sesión. Vuelve a intentarlo",
-      );
-      return;
-    }
-
     startTransition(async () => {
       const { sessionDate, sessionTime, status } = data;
 
@@ -93,7 +75,6 @@ export function EditSessionDialog({
         sessionDate,
         sessionTime,
         status,
-        clientId: clientId,
       });
 
       if (!result.success) {
@@ -208,4 +189,15 @@ export function EditSessionDialog({
       </DialogContent>
     </Dialog>
   );
+}
+
+function getEditSessionDefaults(
+  session: EditSessionDialogProps["session"],
+): UpdateSessionFormValues {
+  const dateObj = new Date(session.date || new Date());
+  return {
+    sessionDate: formatToLocalInputDate(dateObj),
+    sessionTime: formatToLocalInputTime(dateObj),
+    status: session.status as "Pendiente" | "Asistida" | "Cancelada",
+  };
 }

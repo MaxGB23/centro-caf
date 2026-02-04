@@ -13,8 +13,10 @@ import {
   getFullClientPaymentsAction,
   getFullClientSessionsAction,
 } from "@/modules/clients/queries/details/get-full-history";
-import { PaymentsList } from "@/modules/payments/components/payments-list";
-import { SessionsList } from "@/modules/sessions/components/sessions-list";
+import { PaymentsList } from "@/modules/payments/components/tables/payments-list";
+import { SessionsList } from "@/modules/sessions/components/tables/sessions-list";
+import { PaymentRow } from "@/modules/payments/components/tables/types";
+import { SessionRow } from "@/modules/sessions/components/tables/types";
 import { packageNames } from "@/shared/constants/packages";
 import { formatPackageDate } from "@/shared/utils/format";
 import { HistorySummary } from "./history-summary";
@@ -26,8 +28,8 @@ interface ClientHistoryProps {
     type: string;
     startDate: Date;
   }[];
-  payments: any[];
-  sessions: any[];
+  payments: PaymentRow[];
+  sessions: SessionRow[];
   hasMorePayments: boolean;
   hasMoreSessions: boolean;
   totals?: {
@@ -163,7 +165,6 @@ export function ClientHistory({
       />
 
       <SessionsList
-        clientId={clientId}
         sessions={filteredSessions}
         onShowAll={loadFullSessions}
         isLoadingMore={isSessionsLoading}

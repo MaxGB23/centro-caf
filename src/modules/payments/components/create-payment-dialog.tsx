@@ -18,7 +18,7 @@ import { getBrowserLocalInputValue } from "@/shared/utils/date-helpers";
 import { type CreatePaymentFormValues, createPaymentFormSchema, } from "../schemas";
 
 interface CreatePaymentDialogProps {
-  packageId: string | null;
+  packageId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -38,17 +38,12 @@ export function CreatePaymentDialog({
   });
 
   useEffect(() => {
-    if (packageId) {
+    if (open) {
       form.reset(getPaymentDefaults(packageId));
     }
-  }, [packageId, form]);
+  }, [packageId, open, form]);
 
   function onSubmit(data: CreatePaymentFormValues) {
-    if (!packageId) {
-      toast.error("Error interno: Paquete relacionado no encontrado. Vuelve a intentarlo");
-      return;
-    }
-
     startTransition(async () => {
       const { amount, paymentDate, method, notes } = data;
 
@@ -190,9 +185,9 @@ export function CreatePaymentDialog({
   );
 }
 
-function getPaymentDefaults(packageId: string | null): CreatePaymentFormValues {
+function getPaymentDefaults(packageId: string): CreatePaymentFormValues {
   return {
-    packageId: packageId ?? "",
+    packageId,
     amount: "" as unknown as number,
     paymentDate: getBrowserLocalInputValue(),
     method: "Efectivo",

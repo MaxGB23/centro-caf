@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { passwordSchema } from "@/core/validation";
 
+/**
+ * Enums & Constants
+ */
 export const roleEnum = z.enum(["Admin", "Editor", "Viewer"]);
 export const positionEnum = z.enum([
   "Fisioterapeuta",
@@ -9,6 +12,16 @@ export const positionEnum = z.enum([
   "Otro",
 ]);
 
+export type Role = z.infer<typeof roleEnum>;
+export type Position = z.infer<typeof positionEnum>;
+
+// Arrays for UI Selects
+export const ROLES = roleEnum.options;
+export const POSITIONS = positionEnum.options;
+
+/**
+ * Create User Schemas
+ */
 export const createUserFormSchema = z
   .object({
     name: z.string().min(1, "El nombre es obligatorio"),
@@ -23,9 +36,17 @@ export const createUserFormSchema = z
     path: ["confirmPassword"],
   });
 
+export type CreateUserFormValues = z.input<typeof createUserFormSchema>;
+// Action input matches form values for Create (no ID needed)
+export type CreateUserActionValues = z.infer<typeof createUserFormSchema>;
+
+
+/**
+ * Update User Schemas
+ */
 export const updateUserFormSchema = z
   .object({
-    id: z.string(),
+    // ID removed from Form Schema (UI concern)
     name: z.string().min(1, "El nombre es obligatorio").optional(),
     email: z.email("Email inválido").optional(),
     role: roleEnum.optional(),
@@ -46,15 +67,27 @@ export const updateUserFormSchema = z
     },
   );
 
-export type CreateUserFormValues = z.input<typeof createUserFormSchema>;
 export type UpdateUserFormValues = z.input<typeof updateUserFormSchema>;
 
-// Define shape of User data used in functionality
+// Action Schema includes ID + Form Data
+export const updateUserActionSchema = z.object({
+  id: z.string().uuid().or(z.string()), // UUID preferred, keeping string for flexibility if legacy IDs exist
+  data: updateUserFormSchema,
+});
+
+export type UpdateUserActionInput = z.infer<typeof updateUserActionSchema>;
+
+
+/**
+ * Domain Types
+ */
 export type UserData = {
   id: string;
   name: string;
   email: string;
-  role: string;
-  position: string;
+  role: Role; // Strict Type
+  position: Position; // Strict Type
   createdAt: Date;
 };
+
+// End of file

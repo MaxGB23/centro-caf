@@ -26,7 +26,6 @@ export async function updatePackage(data: UpdatePackageActionValues): Promise<Ac
 
   try {
     const { packageId, packageType, totalPrice, status } = result.data;
-    // Ignoramos result.data.clientId (si viniera), usamos la DB como source of truth.
 
     // 1. Obtener el paquete actual para conocer su dueño (clientId)
     const existingPackage = await prisma.clientPackage.findUnique({
@@ -44,11 +43,10 @@ export async function updatePackage(data: UpdatePackageActionValues): Promise<Ac
 
     const realClientId = existingPackage.clientId;
 
-    // Si el nuevo estatus es "Activo", marcar todos los demás paquetes activos como "Terminado"
     if (status === "Activo") {
       await prisma.clientPackage.updateMany({
         where: {
-          clientId: realClientId, // Usamos el ID real de la DB, no del frontend
+          clientId: realClientId,
           status: "Activo",
           id: { not: packageId },
         },

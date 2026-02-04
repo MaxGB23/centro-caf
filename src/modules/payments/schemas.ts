@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const paymentMethodEnum = z.enum(["Efectivo", "Otro"]);
+export type PaymentMethod = z.infer<typeof paymentMethodEnum>;
 
 export const createPaymentFormSchema = z.object({
   packageId: z.string().uuid(),

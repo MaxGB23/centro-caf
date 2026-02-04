@@ -7,7 +7,7 @@ import { Checkbox } from "@/core/ui/checkbox";
 import { DragHandle } from "@/shared/components/data-table/components/drag-handle";
 import { formatDate } from "@/shared/utils/format";
 import type { UserData } from "../../schemas";
-import { UserActions } from "./user-actions";
+import { UserActions } from "./users-actions";
 import { cn } from "@/core/utils";
 import { roleNames, roleStyles, roleIcons } from "@/shared/constants/roles";
 
@@ -88,6 +88,9 @@ export const columns: ColumnDef<UserData>[] = [
   {
     id: "actions",
     header: "Acciones",
+    meta: {
+      className: "text-center",
+    },
     cell: ({ row }) => <UserActions user={row.original} />,
   },
 ];
