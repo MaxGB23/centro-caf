@@ -11,7 +11,7 @@ import {
 } from "@/core/ui/dropdown-menu";
 import { DeleteClientDialog } from "../dialogs/delete-client-dialog";
 
-export function ClientActions({ id }: { id: string }) {
+export function ClientActions({ clientId }: { clientId: string }) {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   return (
@@ -27,7 +27,7 @@ export function ClientActions({ id }: { id: string }) {
             <span className="sr-only">Abrir menu</span>
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-32">
+        <DropdownMenuContent align="end">
           <DropdownMenuItem
             variant="default"
             onSelect={() => setIsDeleteDialogOpen(true)}
@@ -41,7 +41,7 @@ export function ClientActions({ id }: { id: string }) {
       <DeleteClientDialog
         open={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
-        clientId={id}
+        clientId={clientId}
       />
     </>
   );

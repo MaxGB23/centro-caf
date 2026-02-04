@@ -2,6 +2,8 @@
 
 import { validateSession } from "@/core/auth/guards";
 import prisma from "@/core/db/prisma";
+import { type PackageType } from "@/modules/packages/schemas";
+import { type SessionStatus } from "@/modules/sessions/schemas";
 
 export async function getClientSessions(
   clientId: string,
@@ -37,8 +39,8 @@ export async function getClientSessions(
     sessionNumber: s.sessionNumber,
     date: s.sessionDate,
     packageId: s.clientPackage.id,
-    packageType: s.clientPackage.packageType,
-    status: s.status,
+    packageType: s.clientPackage.packageType as PackageType,
+    status: s.status as SessionStatus,
   }));
 }
 

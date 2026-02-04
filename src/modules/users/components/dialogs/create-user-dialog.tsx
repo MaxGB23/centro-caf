@@ -35,10 +35,13 @@ import {
 import { LoadingButton } from "@/shared/components/ui/loading-button";
 
 import { createUser } from "../../actions/create-user";
-import { type CreateUserFormValues, createUserFormSchema } from "../../schemas";
-
-const roles = ["Admin", "Editor", "Viewer"];
-const positions = ["Fisioterapeuta", "Secretaria", "Secretario", "Otro"];
+import {
+  POSITIONS,
+  ROLES,
+  type CreateUserFormValues,
+  createUserFormSchema,
+} from "../../schemas";
+import { getCreateUserDefaults } from "../../utils";
 
 interface CreateUserDialogProps {
   open: boolean;
@@ -53,14 +56,7 @@ export function CreateUserDialog({
 
   const form = useForm<CreateUserFormValues>({
     resolver: zodResolver(createUserFormSchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      role: "Viewer" as any,
-      position: "Otro" as any,
-      password: "",
-      confirmPassword: "",
-    },
+    defaultValues: getCreateUserDefaults(),
   });
 
   function onSubmit(values: CreateUserFormValues) {
@@ -164,7 +160,7 @@ export function CreateUserDialog({
                             <SelectValue placeholder="Selecciona un rol" />
                           </SelectTrigger>
                           <SelectContent>
-                            {roles.map((r) => (
+                            {ROLES.map((r) => (
                               <SelectItem key={r} value={r}>
                                 {r}
                               </SelectItem>
@@ -195,7 +191,7 @@ export function CreateUserDialog({
                             <SelectValue placeholder="Puesto" />
                           </SelectTrigger>
                           <SelectContent>
-                            {positions.map((p) => (
+                            {POSITIONS.map((p) => (
                               <SelectItem key={p} value={p}>
                                 {p}
                               </SelectItem>

@@ -30,6 +30,15 @@ interface CreateClientDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+const initialValues: CreateClientFormValues = {
+  name: "",
+  age: "" as unknown as number,
+  phone: "",
+  email: "",
+  pathology: "",
+  notes: "",
+};
+
 export function CreateClientDialog({
   open,
   onOpenChange,
@@ -38,14 +47,7 @@ export function CreateClientDialog({
 
   const form = useForm<CreateClientFormValues>({
     resolver: zodResolver(createClientFormSchema),
-    defaultValues: {
-      name: "",
-      age: "" as unknown as number,
-      phone: "",
-      email: "",
-      pathology: "",
-      notes: "",
-    },
+    defaultValues: initialValues,
   });
 
   function onSubmit(data: CreateClientFormValues) {

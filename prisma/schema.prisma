@@ -121,7 +121,7 @@ model Payment {
   id              String        @id @default(uuid())
   clientPackageId String
   amount          Int
-  type            PaymentType
+  type            PaymentType // usar "Method" por palabra reservada
   paymentDate     DateTime      @default(now())
   notes           String?
   createdAt       DateTime      @default(now())

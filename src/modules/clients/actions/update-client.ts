@@ -24,10 +24,10 @@ export async function updateClient(data: PatchClientActionInput): Promise<Action
   }
 
   try {
-    const { id, ...dataToUpdate } = result.data;
+    const { clientId, ...dataToUpdate } = result.data;
 
     const existingClient = await prisma.client.findUnique({
-      where: { id },
+      where: { id: clientId },
       select: { id: true },
     });
 
@@ -39,14 +39,16 @@ export async function updateClient(data: PatchClientActionInput): Promise<Action
       };
     }
 
+    const realClientId = existingClient.id;
+
     const client = await prisma.client.update({
-      where: { id: existingClient.id },
+      where: { id: realClientId },
       data: {
         ...dataToUpdate,
       },
     });
 
-    revalidatePath(`/dashboard/cliente/${existingClient.id}`, "page");
+    revalidatePath(`/dashboard/cliente/${realClientId}`, "page");
     return { success: true, data: client };
   } catch (error) {
     return handleActionError(error);

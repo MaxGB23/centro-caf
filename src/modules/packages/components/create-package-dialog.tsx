@@ -48,11 +48,7 @@ export function CreatePackageDialog({
 
   const form = useForm<CreatePackageFormValues>({
     resolver: zodResolver(createPackageFormSchema),
-    defaultValues: {
-      packageType: "S1",
-      totalPrice: packageCosts["S1"],
-      startDate: getBrowserLocalInputValue(),
-    },
+    defaultValues: getPackageDefaults(),
   });
 
   const watchedPackageType = form.watch("packageType");
@@ -63,12 +59,6 @@ export function CreatePackageDialog({
   }, [watchedPackageType, form]);
 
   function onSubmit(data: CreatePackageFormValues) {
-
-    if (!clientId) {
-      toast.error("Error interno: Cliente no encontrado. Vuelve a intentarlo");
-      return;
-    }
-
     startTransition(async () => {
       const { packageType, totalPrice, startDate } = data;
 
@@ -85,11 +75,7 @@ export function CreatePackageDialog({
       }
 
       toast.success("Paquete creado correctamente");
-      form.reset({
-        packageType: "S1",
-        totalPrice: packageCosts["S1"],
-        startDate: getBrowserLocalInputValue(),
-      });
+      form.reset(getPackageDefaults());
       onOpenChange(false);
     });
   }
@@ -205,4 +191,12 @@ export function CreatePackageDialog({
       </DialogContent>
     </Dialog>
   );
+}
+
+function getPackageDefaults(): CreatePackageFormValues {
+  return {
+    packageType: "S1",
+    totalPrice: packageCosts["S1"],
+    startDate: getBrowserLocalInputValue(),
+  };
 }

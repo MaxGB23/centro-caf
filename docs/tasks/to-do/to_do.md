@@ -194,3 +194,19 @@ Aprovechando el cambio de lógica de **Adeudos**, se realizará un refactor de n
 - Todos los archivos afectados actualizados
 - Lógica de `totalDebt` implementada (suma de deudas de todos los paquetes)
 - Naming unificado a inglés en todo el módulo de clientes
+
+## 🛠️ Post-Refactor: Estandarización de Módulos (Architecture)
+
+> **Contexto:** Aplicación del patrón `utils.ts` + Separation of Concerns en módulos complejos.
+
+- [x] **Users (Admin):** Migrado a `utils.ts` y Enums estrictos. ✅
+- [ ] **Clients (Core):** Migrar lógica de negocio y defaults a `src/modules/clients/utils.ts`.
+    - *Objetivo:* Extraer lógica como el cálculo de edad, formateo de nombres y valores por defecto del diálogo.
+- [ ] **Packages (Core):** Migrar lógica de negocio y defaults a `src/modules/packages/utils.ts`.
+    - *Objetivo:* Centralizar cálculos de progreso, fechas de vencimiento y estado (Activo/Completado).
+- [ ] **Global:** Separar `ActionSchema` (ID+Lógica) de `FormSchema` (UI) en todos los módulos (Payments, Sessions).
+    - *Objetivo:* Eliminar `id` de los formularios visuales (`zod.object({ name... })`) y crear esquemas de acción estrictos (`zod.object({ id, data })`).
+- [ ] **Package Definitions (Futuro):** Implementar directamente con este patrón (actualmente pospuesto).
+    - *Objetivo:* Aplicar estructura `schemas + utils + actions` desde el inicio ("Greenfield").
+
+

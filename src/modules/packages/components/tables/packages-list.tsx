@@ -1,18 +1,15 @@
 "use client";
 
-import { useMemo } from "react";
 import { SimpleDataTable } from "@/shared/components/data-table/simple-data-table";
 
-import { getColumns, type Package } from "./tables/packages-columns";
+import { columns } from "./packages-columns";
+import type { PackageRow } from "./types";
 
 interface PackagesListProps {
-  clientId: string;
-  packages: Package[];
+  packages: PackageRow[];
 }
 
-export function PackagesList({ clientId, packages }: PackagesListProps) {
-  const columns = useMemo(() => getColumns(clientId), [clientId]);
-
+export function PackagesList({ packages }: PackagesListProps) {
   return (
     <SimpleDataTable
       data={packages}

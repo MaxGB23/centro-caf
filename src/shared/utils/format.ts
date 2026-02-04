@@ -29,6 +29,26 @@ export const formatDate = (date: Date | string | null) => {
   });
 };
 
+export const formatDateDMYShort = (date: Date | string | null) => {
+  if (!date) return "—";
+  return new Date(date).toLocaleDateString("es-MX", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: TIMEZONE_CDMX,
+  });
+};
+
+export const formatDateDMY = (date: Date | string | null) => {
+  if (!date) return "—";
+  return new Date(date).toLocaleDateString("es-MX", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: TIMEZONE_CDMX,
+  });
+};
+
 /**
  * Basic time formatting using CDMX timezone.
  */

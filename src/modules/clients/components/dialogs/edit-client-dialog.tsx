@@ -55,34 +55,21 @@ export function EditClientDialog({
   client,
 }: EditClientDialogProps) {
   const [isPending, startTransition] = useTransition();
-  const { name, age, pathology, email, phone, notes, status } = client;
 
-  const formValues: UpdateClientFormValues = {
-    name,
-    age,
-    pathology,
-    email: email ?? "",
-    phone: phone ?? "",
-    notes: notes ?? "",
-    status,
-  };
+  const defaultValues = getEditClientDefaults(client);
 
   const form = useForm<UpdateClientFormValues>({
     resolver: zodResolver(updateClientFormSchema),
-    defaultValues: formValues,
+    defaultValues,
   });
 
   useEffect(() => {
     if (open) {
-      form.reset(formValues);
+      form.reset(getEditClientDefaults(client));
     }
   }, [open, client, form]);
 
   function onSubmit(data: UpdateClientFormValues) {
-    if (!client) {
-      toast.error("Error interno: Cliente no encontrado. Vuelve a intentarlo");
-      return;
-    }
 
     const { dirtyFields } = form.formState;
 
@@ -95,7 +82,7 @@ export function EditClientDialog({
 
     startTransition(async () => {
       const payload: PatchClientActionInput = {
-        id: client.id,
+        clientId: client.id,
       };
 
       // Only include dirty fields in the payload
@@ -292,4 +279,18 @@ export function EditClientDialog({
       </DialogContent>
     </Dialog>
   );
+}
+
+function getEditClientDefaults(
+  client: EditClientDialogProps["client"],
+): UpdateClientFormValues {
+  return {
+    name: client.name,
+    age: client.age,
+    pathology: client.pathology,
+    email: client.email ?? "",
+    phone: client.phone ?? "",
+    notes: client.notes ?? "",
+    status: client.status,
+  };
 }

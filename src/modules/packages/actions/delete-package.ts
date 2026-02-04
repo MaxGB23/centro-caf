@@ -26,7 +26,6 @@ export async function deletePackage(data: DeletePackageActionValues): Promise<Ac
 
   try {
     const { packageId } = result.data;
-    // Ignoramos result.data.clientId.
 
     // 1. Obtener el 'clientId' real ANTES de borrar
     const existingPackage = await prisma.clientPackage.findUnique({

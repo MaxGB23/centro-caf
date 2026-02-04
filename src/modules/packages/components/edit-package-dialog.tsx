@@ -40,15 +40,13 @@ interface EditPackageDialogProps {
     type: PackageType;
     cost: number;
     status: PackageStatus;
-  } | null;
-  clientId: string;
+  };
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 export function EditPackageDialog({
   package: pkg,
-  clientId,
   open,
   onOpenChange,
 }: EditPackageDialogProps) {
@@ -62,7 +60,7 @@ export function EditPackageDialog({
   });
 
   useEffect(() => {
-    if (pkg && open) {
+    if (open) {
       form.reset(getEditPackageDefaults(pkg));
     }
   }, [pkg, open, form]);
@@ -82,19 +80,12 @@ export function EditPackageDialog({
   }, [watchedEditPackageType, open, form]);
 
   function onSubmit(data: UpdatePackageFormValues) {
-    if (!pkg) {
-      toast.error(
-        "Error interno: Paquete no encontrado. Vuelve a intentarlo",
-      );
-      return;
-    }
 
     startTransition(async () => {
       const { packageType, totalPrice, status } = data;
 
       const result = await updatePackage({
         packageId: pkg.id,
-        clientId,
         packageType,
         totalPrice: Number(totalPrice),
         status,
@@ -229,17 +220,11 @@ export function EditPackageDialog({
 }
 
 function getEditPackageDefaults(
-  pkg: { type: PackageType; cost: number; status: PackageStatus } | null,
+  pkg: EditPackageDialogProps["package"],
 ): UpdatePackageFormValues {
-  return pkg
-    ? {
-      packageType: pkg.type,
-      totalPrice: pkg.cost,
-      status: pkg.status,
-    }
-    : {
-      packageType: "S1",
-      totalPrice: 0,
-      status: "Activo",
-    };
+  return {
+    packageType: pkg.type,
+    totalPrice: pkg.cost,
+    status: pkg.status,
+  };
 }

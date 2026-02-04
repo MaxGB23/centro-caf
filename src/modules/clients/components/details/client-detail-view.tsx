@@ -9,7 +9,7 @@ import { Button } from "@/core/ui/button";
 import { Skeleton } from "@/core/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/core/ui/tabs";
 import { CreatePackageDialog } from "@/modules/packages/components/create-package-dialog";
-import { PackagesList } from "@/modules/packages/components/packages-list";
+import { PackagesList } from "@/modules/packages/components/tables/packages-list";
 import { clientDetailSearchParams } from "@/shared/lib/searchparams";
 import { formatCurrency } from "@/shared/utils/format";
 import { ClientHistory } from "./client-history";
@@ -174,7 +174,7 @@ export function ClientDetailView({
               </div>
 
               {initialPackages ? (
-                <PackagesList clientId={client.id} packages={initialPackages} />
+                <PackagesList packages={initialPackages} />
               ) : (
                 <PackagesSkeleton />
               )}

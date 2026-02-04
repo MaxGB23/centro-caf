@@ -1,21 +1,36 @@
 import { z } from "zod";
 
+/**
+ *  Package Type Enum and Status Enum
+ *  @description Enum for package types and status
+ */
 export const packageTypeEnum = z.enum(["S1", "S5", "S10", "S15", "S20"]);
 export const packageStatusEnum = z.enum(["Activo", "Terminado"]);
-
 export type PackageType = z.infer<typeof packageTypeEnum>;
 export type PackageStatus = z.infer<typeof packageStatusEnum>;
 
+/**
+ *  Create Package Schema
+ *  @description Schema for creating a package
+ */
 export const createPackageFormSchema = z.object({
   packageType: packageTypeEnum,
-  totalPrice: z.coerce.number().min(0, "El precio es requerido"),
+  totalPrice: z.coerce.number().min(0, "El precio debe ser mayor o igual a 0"),
   startDate: z.string().refine((date) => !isNaN(Date.parse(date)), {
     message: "Fecha inválida",
   }),
 });
-
+export const createPackageActionSchema = createPackageFormSchema.extend({
+  clientId: z.string().uuid(),
+});
 export type CreatePackageFormValues = z.input<typeof createPackageFormSchema>;
+export type CreatePackageActionValues = z.infer<typeof createPackageActionSchema>;
 
+
+/**
+ *  Update Package Schema
+ *  @description Schema for updating a package
+ */
 export const updatePackageFormSchema = z.object({
   packageType: packageTypeEnum,
   totalPrice: z.coerce.number().min(0, "El precio debe ser mayor o igual a 0"),
@@ -24,22 +39,20 @@ export const updatePackageFormSchema = z.object({
 
 export type UpdatePackageFormValues = z.input<typeof updatePackageFormSchema>;
 
-export const createPackageActionSchema = createPackageFormSchema.extend({
-  clientId: z.string().uuid(),
-});
-
-export type CreatePackageActionValues = z.infer<typeof createPackageActionSchema>;
-
 export const updatePackageActionSchema = updatePackageFormSchema.extend({
   packageId: z.string().uuid(),
-  clientId: z.string().uuid(),
 });
 
 export type UpdatePackageActionValues = z.infer<typeof updatePackageActionSchema>;
 
+
+
+/**
+ *  Delete Package Schema
+ *  @description Schema for deleting a package
+ */
 export const deletePackageActionSchema = z.object({
   packageId: z.string().uuid(),
-  clientId: z.string().uuid(),
 });
 
 export type DeletePackageActionValues = z.infer<typeof deletePackageActionSchema>;

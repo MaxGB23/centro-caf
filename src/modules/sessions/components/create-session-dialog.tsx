@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useTransition } from "react";
+import { useEffect, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/core/ui/button";
@@ -35,7 +35,7 @@ import {
 } from "../schemas";
 
 interface CreateSessionDialogProps {
-  packageId: string | null;
+  packageId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -47,24 +47,21 @@ export function CreateSessionDialog({
 }: CreateSessionDialogProps) {
   const [isPending, startTransition] = useTransition();
 
+  const defaultValues = getSessionDefaults(packageId);
+
   const form = useForm<CreateSessionFormValues>({
     resolver: zodResolver(createSessionFormSchema),
-    defaultValues: {
-      packageId: packageId ?? "",
-      sessionDate: getBrowserLocalInputValue(),
-      sessionTime: formatToLocalInputTime(new Date()),
-      status: "Pendiente",
-    },
+    defaultValues,
   });
 
-  function onSubmit(data: CreateSessionFormValues) {
-    if (!packageId) {
-      toast.error(
-        "Error interno: No se identificó el paquete. Vuelve a intentarlo",
-      );
-      return;
+  // Reset form when opening or changing package
+  useEffect(() => {
+    if (open) {
+      form.reset(getSessionDefaults(packageId));
     }
+  }, [packageId, open, form]);
 
+  function onSubmit(data: CreateSessionFormValues) {
     startTransition(async () => {
       const { sessionDate, sessionTime, status } = data;
 
@@ -81,7 +78,7 @@ export function CreateSessionDialog({
       }
 
       toast.success("Sesión registrada correctamente");
-      form.reset();
+      form.reset(getSessionDefaults(packageId));
       onOpenChange(false);
     });
   }
@@ -184,4 +181,13 @@ export function CreateSessionDialog({
       </DialogContent>
     </Dialog>
   );
+}
+
+function getSessionDefaults(packageId: string): CreateSessionFormValues {
+  return {
+    packageId,
+    sessionDate: getBrowserLocalInputValue(),
+    sessionTime: formatToLocalInputTime(new Date()),
+    status: "Pendiente",
+  };
 }

@@ -33,13 +33,13 @@ import {
 import { LoadingButton } from "@/shared/components/ui/loading-button";
 import { updateUser } from "../../actions/update-user";
 import {
+  POSITIONS,
+  ROLES,
   type UpdateUserFormValues,
   type UserData,
   updateUserFormSchema,
 } from "../../schemas";
-
-const roles = ["Admin", "Editor", "Viewer"];
-const positions = ["Fisioterapeuta", "Secretaria", "Secretario", "Otro"];
+import { getUpdateUserDefaults } from "../../utils";
 
 interface EditUserDialogProps {
   user: UserData;
@@ -56,20 +56,15 @@ export function EditUserDialog({
 
   const form = useForm<UpdateUserFormValues>({
     resolver: zodResolver(updateUserFormSchema),
-    defaultValues: {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      role: user.role as any,
-      position: user.position as any,
-      password: "",
-      confirmPassword: "",
-    },
+    defaultValues: getUpdateUserDefaults(user),
   });
 
   function onSubmit(values: UpdateUserFormValues) {
     startTransition(async () => {
-      const result = await updateUser(values);
+      const result = await updateUser({
+        id: user.id,
+        data: values,
+      });
 
       if (!result.success) {
         toast.error(result.error);
@@ -171,7 +166,7 @@ export function EditUserDialog({
                             <SelectValue placeholder="Selecciona un rol" />
                           </SelectTrigger>
                           <SelectContent>
-                            {roles.map((r) => (
+                            {ROLES.map((r) => (
                               <SelectItem key={r} value={r}>
                                 {r}
                               </SelectItem>
@@ -202,7 +197,7 @@ export function EditUserDialog({
                             <SelectValue placeholder="Puesto" />
                           </SelectTrigger>
                           <SelectContent>
-                            {positions.map((p) => (
+                            {POSITIONS.map((p) => (
                               <SelectItem key={p} value={p}>
                                 {p}
                               </SelectItem>

@@ -44,7 +44,7 @@ interface EditPaymentDialogProps {
     amount: number;
     method: string;
     notes: string | null;
-  } | null;
+  };
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -56,33 +56,21 @@ export function EditPaymentDialog({
 }: EditPaymentDialogProps) {
   const [isPending, startTransition] = useTransition();
 
+  // payment is guaranteed to be present when dialog is open
+  const defaultValues = getEditPaymentDefaults(payment);
+
   const form = useForm<UpdatePaymentFormValues>({
     resolver: zodResolver(updatePaymentFormSchema),
-    defaultValues: {
-      amount: 0,
-      paymentDate: getBrowserLocalInputValue(),
-      method: "Efectivo",
-      notes: "",
-    },
+    defaultValues,
   });
 
   useEffect(() => {
-    if (payment && open) {
-      form.reset({
-        amount: payment.amount,
-        paymentDate: formatToUTCInputDate(payment.date),
-        method: payment.method as "Efectivo" | "Otro",
-        notes: payment.notes || "",
-      });
+    if (open) {
+      form.reset(getEditPaymentDefaults(payment));
     }
   }, [payment, open, form]);
 
   function onSubmit(data: UpdatePaymentFormValues) {
-    if (!payment) {
-      toast.error("Error interno: Pago no encontrado. Vuelve a intentarlo");
-      return;
-    }
-
     startTransition(async () => {
       const { amount, paymentDate, method, notes } = data;
 
@@ -219,4 +207,15 @@ export function EditPaymentDialog({
       </DialogContent>
     </Dialog>
   );
+}
+
+function getEditPaymentDefaults(
+  payment: EditPaymentDialogProps["payment"],
+): UpdatePaymentFormValues {
+  return {
+    amount: payment.amount,
+    paymentDate: formatToUTCInputDate(payment.date),
+    method: payment.method as "Efectivo" | "Otro",
+    notes: payment.notes || "",
+  };
 }
