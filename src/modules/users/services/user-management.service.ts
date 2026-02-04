@@ -1,6 +1,7 @@
 import { auth } from "@/core/auth/auth";
 import { secureHash } from "@/core/auth/crypto-utils";
 import prisma from "@/core/db/prisma";
+import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 import type { CreateUserFormValues, UpdateUserFormValues } from "../schemas";
 
 export const UserManagementService = {
@@ -10,6 +11,14 @@ export const UserManagementService = {
    */
   async createUserAsAdmin(data: CreateUserFormValues) {
     let newUserId: string | null = null;
+
+    // Check email uniqueness first for better UX error
+    const existingUser = await prisma.user.findUnique({
+      where: { email: data.email },
+    });
+    if (existingUser) {
+      throw new Error(APP_ERROR_CODES.AUTH_USER_ALREADY_EXISTS);
+    }
 
     try {
       const res = await auth.api.signUpEmail({
@@ -21,15 +30,15 @@ export const UserManagementService = {
         asResponse: false,
       });
 
-      if (!res?.user) throw new Error("FAILED_TO_CREATE_USER");
+      if (!res?.user) throw new Error(APP_ERROR_CODES.FAILED_TO_CREATE_USER);
       newUserId = res.user.id;
 
       //  additional fields 'input: false'
       await prisma.user.update({
         where: { id: newUserId },
         data: {
-          role: data.role as any,
-          position: data.position as any,
+          role: data.role,
+          position: data.position,
         },
       });
 
@@ -45,12 +54,29 @@ export const UserManagementService = {
   },
 
   async updateUserAsAdmin(id: string, data: UpdateUserFormValues) {
-    const { password, confirmPassword, ...rest } = data;
+    const { password, role, position, name, email } = data;
+
+    // Check email uniqueness if email is being updated
+    if (email) {
+      const existingUser = await prisma.user.findFirst({
+        where: {
+          email: email,
+          id: { not: id }, // Exclude current user
+        },
+      });
+
+      if (existingUser) {
+        throw new Error(APP_ERROR_CODES.AUTH_USER_ALREADY_EXISTS);
+      }
+    }
 
     await prisma.user.update({
       where: { id },
       data: {
-        ...(rest as any),
+        name,
+        email,
+        role,
+        position,
       },
     });
 
@@ -71,7 +97,7 @@ export const UserManagementService = {
         // Retornar éxito parcial con advertencia
         return {
           success: true,
-          warning: "FAILED_TO_UPDATE_PASSWORD",
+          warning: APP_ERROR_CODES.AUTH_FAILED_TO_UPDATE_PASSWORD,
         };
       }
     }
@@ -85,11 +111,11 @@ export const UserManagementService = {
     });
 
     if (!session?.user) {
-      throw new Error("UNAUTHORIZED");
+      throw new Error(APP_ERROR_CODES.UNAUTHORIZED);
     }
 
     if (session.user.id === id) {
-      throw new Error("CANNOT_DELETE_SELF");
+      throw new Error(APP_ERROR_CODES.CANNOT_DELETE_SELF);
     }
 
     await prisma.user.delete({ where: { id } });
