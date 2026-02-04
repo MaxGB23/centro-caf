@@ -209,4 +209,10 @@ Aprovechando el cambio de lógica de **Adeudos**, se realizará un refactor de n
 - [ ] **Package Definitions (Futuro):** Implementar directamente con este patrón (actualmente pospuesto).
     - *Objetivo:* Aplicar estructura `schemas + utils + actions` desde el inicio ("Greenfield").
 
+## 🔧 Deuda Técnica & Optimizaciones (Completado)
+- [x] **Users Module:** Verificar comportamiento de Better-Auth ("stale data"). *Resultado: OK (Database sessions).*
+- [x] **Data Integrity:** Evaluar el uso de `Readonly<Type>` para DTOs del dominio y `as const`. *Implementado.*
+- [x] **UX Improvements:** Implementar validación previa de unicidad de Email en el Service. *Implementado.*
+- [ ] **Domain Types Unification:** Unificar tipos de entidad (`Client`, `Payment`, etc.). Usar Prisma como fuente de verdad para entidades DB y Zod solo para validación de Inputs/DTOs para evitar duplicidad.
+
 

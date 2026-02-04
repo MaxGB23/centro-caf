@@ -81,13 +81,13 @@ export type UpdateUserActionInput = z.infer<typeof updateUserActionSchema>;
 /**
  * Domain Types
  */
-export type UserData = {
+export type UserData = Readonly<{
   id: string;
   name: string;
   email: string;
   role: Role; // Strict Type
   position: Position; // Strict Type
   createdAt: Date;
-};
+}>;
 
 // End of file

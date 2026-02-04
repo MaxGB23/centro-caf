@@ -61,7 +61,6 @@ export function CreatePaymentDialog({
       }
 
       toast.success("Pago registrado correctamente");
-      // Reseteamos usando el helper, garantizando consistencia
       form.reset(getPaymentDefaults(packageId));
       onOpenChange(false);
     });
