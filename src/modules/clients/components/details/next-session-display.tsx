@@ -105,7 +105,7 @@ export function NextSessionDisplay({
               {canMarkAttended && (
                 <Button
                   variant="ghost"
-                  className="p-0! h-6! hover:text-blue-500 dark:hover:text-blue-300 hover:bg-transparent"
+                  className="p-0! h-6! hover:text-blue-600 dark:hover:text-green-300 hover:bg-transparent"
                   onClick={() =>
                     onUpdateStatus(activePackage.nextSessionId!, "Asistida")
                   }
