@@ -208,6 +208,7 @@ export const formatToLocalInputTime = (date: Date | string | null) => {
  * Logic based on ABSOLUTE TIMESTAMPS.
  * If 22:00 UTC > 21:59 UTC, it is overdue, regardless of where the server is.
  */
+// DEPRECATED: Use isPastDate instead.
 export const isSessionOverdue = (sessionDate: Date) => {
   return sessionDate.getTime() < Date.now();
 };
@@ -217,4 +218,22 @@ export const isSessionOverdue = (sessionDate: Date) => {
  */
 export const isPastDate = (date: Date) => {
   return date.getTime() < Date.now();
+};
+
+/**
+ * Checks if a date is "Today" or in the past, based on the USER'S LOCAL BROWSER time.
+ * This is used for Client Component UI logic (e.g., enabling "Attendance" buttons).
+ *
+ * @param date The date to check
+ */
+export const isBrowserLocalTodayOrPast = (date: Date) => {
+  const now = new Date();
+  // Check if date is strictly in the past (before now)
+  if (date < now) return true;
+  // Check if it's the same day (for future times today) based on Browser Local Time
+  return (
+    date.getDate() === now.getDate() &&
+    date.getMonth() === now.getMonth() &&
+    date.getFullYear() === now.getFullYear()
+  );
 };

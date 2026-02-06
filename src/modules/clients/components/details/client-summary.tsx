@@ -16,13 +16,10 @@ import { Label } from "@/core/ui/label";
 import { CreatePackageDialog } from "@/modules/packages/components/create-package-dialog";
 import { CreatePaymentDialog } from "@/modules/payments/components/create-payment-dialog";
 import { CreateSessionDialog } from "@/modules/sessions/components/create-session-dialog";
-import { packageNames } from "@/shared/constants/packages";
-import { isPastDate } from "@/shared/utils/date-helpers";
-import {
-  formatCurrency,
-  formatSessionDateFull,
-  formatSessionTime12h,
-} from "@/shared/utils/format";
+import { useSessionStatus } from "@/modules/sessions/hooks/use-session-status";
+import { formatCurrency } from "@/shared/utils/format";
+
+import { NextSessionDisplay } from "./next-session-display";
 
 interface ClientSummaryProps {
   client: {
@@ -34,6 +31,7 @@ interface ClientSummaryProps {
       sessionsTotal: number;
       currentDebt: number;
       nextSessionDate: Date | null;
+      nextSessionId?: string | null;
     } | null;
   };
 }
@@ -42,6 +40,7 @@ export function ClientSummary({ client }: ClientSummaryProps) {
   const [openAddPackage, setOpenAddPackage] = useState(false);
   const [openAddPayment, setOpenAddPayment] = useState(false);
   const [openAddSession, setOpenAddSession] = useState(false);
+  const { isPending, updateStatus } = useSessionStatus();
 
   return (
     <div>
@@ -69,54 +68,13 @@ export function ClientSummary({ client }: ClientSummaryProps) {
                   </p>
                 )}
               </div>
-              <div>
-                {/* if completadas show "No hay próxima sesión" */}
-                <Label className="text-muted-foreground text-sm">
-                  Próxima sesión
-                </Label>
-                <p className="font-semibold mt-1">
-                  {client.activePackage.sessionsRemaining === 0 ? (
-                    <span className="text-blue-500 dark:text-blue-300">
-                      No quedan restantes
-                    </span>
-                  ) : client.activePackage.nextSessionDate ? (
-                    (() => {
-                      const sessionDate = new Date(
-                        client.activePackage.nextSessionDate,
-                      );
-                      const isOverdue = isPastDate(sessionDate);
 
-                      return (
-                        <span
-                          className={`capitalize ${isOverdue ? "text-destructive" : "text-blue-500 dark:text-blue-300"}`}
-                        >
-                          {formatSessionDateFull(sessionDate)}
-                          <span className="font-normal text-muted-foreground ml-1 text-[15px]">
-                            ({formatSessionTime12h(sessionDate)})
-                          </span>
-                          {/* {isOverdue && (
-                            <span className="block font-medium mt-1">
-                              No asistida
-                            </span>
-                          )} */}
-                        </span>
-                      );
-                    })()
-                  ) : (
-                    <span className="text-destructive font-semibold">
-                      Sin programar
-                    </span>
-                  )}
-                </p>
-              </div>
-              {/* <div>
-                <Label className="text-muted-foreground text-sm">Sesiones restantes</Label>
-                {client.activePackage.sessionsRemaining === 0 ? (
-                  <p className="font-semibold text-lg mt-1">Completadas</p>
-                ) : (
-                  <p className="font-semibold text-lg mt-1">{client.activePackage.sessionsRemaining}</p>
-                )}
-              </div> */}
+              <NextSessionDisplay
+                activePackage={client.activePackage}
+                isPending={isPending}
+                onUpdateStatus={updateStatus}
+              />
+
               <div>
                 <Label className="text-muted-foreground text-sm">
                   Adeudo actual

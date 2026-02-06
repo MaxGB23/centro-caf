@@ -95,8 +95,8 @@ export const formatSessionTime = (date: Date | string | null) => {
 export const formatSessionTime12h = (date: Date | string | null) => {
   if (!date) return "—";
   return new Date(date).toLocaleTimeString("es-MX", {
-    hour: "2-digit",
-    minute: "2-digit",
+    hour: "numeric",
+    minute: "numeric",
     hour12: true,
     timeZone: TIMEZONE_CDMX,
   });
@@ -118,6 +118,29 @@ export const formatSessionDateFull = (date: Date | string | null) => {
 
   const month = d.toLocaleDateString("es-MX", {
     month: "long",
+    timeZone: TIMEZONE_CDMX,
+  });
+
+  return `${weekday} ${day} ${month}`;
+};
+
+export const formatSessionDateShort = (date: Date | string | null) => {
+  if (!date) return "—";
+
+  const d = new Date(date);
+
+  const weekday = d.toLocaleDateString("es-MX", {
+    weekday: "short",
+    timeZone: TIMEZONE_CDMX,
+  });
+
+  const day = d.toLocaleDateString("es-MX", {
+    day: "numeric",
+    timeZone: TIMEZONE_CDMX,
+  });
+
+  const month = d.toLocaleDateString("es-MX", {
+    month: "short",
     timeZone: TIMEZONE_CDMX,
   });
 

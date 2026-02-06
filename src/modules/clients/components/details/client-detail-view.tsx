@@ -92,7 +92,7 @@ export function ClientDetailView({
   return (
     <div className="flex flex-col">
       <div className="p-4 pt-4">
-        <div className="px-2 space-y-3 lg:px-8">
+        <div className="px-2 space-y-3 lg:px-6">
           <div className="flex items-center">
             <Button
               variant="ghost"
