@@ -13,8 +13,6 @@ import type { ActionResult } from "@/types";
 import { createPaymentFormSchema, type CreatePaymentActionInput } from "../schemas";
 
 export async function createPayment(data: CreatePaymentActionInput): Promise<ActionResult<Payment>> {
-  await validateEditorOrAdmin();
-
   const result = createPaymentFormSchema.safeParse(data);
 
   if (!result.success) {
@@ -26,6 +24,8 @@ export async function createPayment(data: CreatePaymentActionInput): Promise<Act
   }
 
   try {
+    await validateEditorOrAdmin();
+
     const { packageId, amount, paymentDate, method, notes } = result.data;
 
     const parentPackage = await prisma.clientPackage.findUnique({

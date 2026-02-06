@@ -12,8 +12,6 @@ import type { ActionResult } from "@/types";
 import { createClientFormSchema, type CreateClientActionInput } from "../schemas";
 
 export async function createClient(data: CreateClientActionInput): Promise<ActionResult<Client>> {
-  await validateEditorOrAdmin();
-
   const result = createClientFormSchema.safeParse(data);
 
   if (!result.success) {
@@ -25,6 +23,8 @@ export async function createClient(data: CreateClientActionInput): Promise<Actio
   }
 
   try {
+    await validateEditorOrAdmin();
+
     const { name, age, pathology, email, phone, notes } = result.data;
 
     const client = await prisma.client.create({

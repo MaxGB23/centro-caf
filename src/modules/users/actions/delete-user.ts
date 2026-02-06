@@ -16,8 +16,6 @@ const deleteUserSchema = z.object({
 export async function deleteUser(
   data: z.infer<typeof deleteUserSchema>,
 ): Promise<ActionResult<void>> {
-  await validateAdmin();
-
   const result = deleteUserSchema.safeParse(data);
 
   if (!result.success) {
@@ -29,6 +27,8 @@ export async function deleteUser(
   }
 
   try {
+    await validateAdmin();
+
     const { id } = result.data;
 
     await UserManagementService.deleteUserAsAdmin(id);

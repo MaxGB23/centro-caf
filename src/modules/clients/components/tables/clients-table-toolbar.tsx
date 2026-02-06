@@ -2,12 +2,12 @@
 
 import type { Table } from "@tanstack/react-table";
 import { ColumnVisibilityDropdown } from "@/shared/components/data-table/components/column-visibility-dropdown";
-import type { Client } from "../../schemas";
+import type { ClientTableRow } from "../../schemas";
 import { CreateClientDialog } from "../dialogs/create-client-dialog";
 import { ClientsSearchFilter } from "./clients-search-filter";
 
 interface ClientsTableToolbarProps {
-  table: Table<Client>;
+  table: Table<ClientTableRow>;
   isCreateClientOpen: boolean;
   setIsCreateClientOpen: (open: boolean) => void;
 }

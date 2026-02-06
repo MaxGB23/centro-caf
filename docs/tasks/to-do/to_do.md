@@ -27,7 +27,33 @@ Implementación técnica del nuevo contrato de errores (Result Pattern estricto)
 - [x] **3. Refactor Clients Actions:** Actualizar `create/update/delete` para usar `handleActionError`.
 - [x] **4. Refactor Clients UI:** Verificar que `create-client-dialog` y otros componentes manejen bien el nuevo objeto.
 
-### 📋 Fase 1: Core de Negocio (Prioridad Alta)
+### �️ Security & Guards Consistency
+> **Objetivo:** Asegurar que todos los Guards (`validate*`) se ejecuten DENTRO del bloque `try/catch` para evitar crashes (Error Boundary) y permitir feedback visual sutil ("Showcase Mode").
+> **Contexto:** `docs/architecture/HANDLING_PERMISSIONS_AND_ERRORS.md`
+
+#### Patrón a Implementar:
+```ts
+// ❌ Antes (Crash)
+await validateAdmin();
+try { ... }
+
+// ✅ Ahora (Safe + Toast)
+try {
+  await validateAdmin();
+  ...
+} catch (e) { return handleActionError(e); }
+```
+
+**Módulos por revisar:**
+- [x] **Clients:** `create`, `update`, `delete`.
+- [x] **Users:** `create`, `update`, `delete` (Confirmar implementación).
+- [x] **Packages:** `create`, `update`, `delete`.
+- [x] **Payments:** `create`, `update`, `delete`.
+- [x] **Sessions:** `create`, `update`, `delete`.
+
+---
+
+### �📋 Fase 1: Core de Negocio (Prioridad Alta)
 Refactorizar estos módulos primero para validar la arquitectura en flujos de alto uso.
 
 **Checklist por módulo:**
@@ -212,20 +238,36 @@ Aprovechando el cambio de lógica de **Adeudos**, se realizará un refactor de n
 - [x] **Strict Schemas:** Separar `ActionSchema` vs `FormSchema`.
 - [x] **Type Safety:** Unificar Enums de `PackageType` y `Status`.
 
-#### 3.3 Payments (Satélite) 💳
-**Objetivo:** Aplicar patrón completo de Users a Payments.
+#### 3.3 Payments (Satélite) 💳 ✅ COMPLETADO
+**Objetivo:** Centralizar valores por defecto y verificar validaciones.
 
-- [ ] **Utils Pattern:** Crear `src/modules/payments/utils.ts` y migrar `getPaymentDefaults` desde `create-payment-dialog.tsx`
-- [ ] **Strict Schemas:** Verificar separación `FormSchema` vs `ActionSchema` (actualmente implementado correctamente)
-- [ ] **Type Safety:** Verificar que `paymentMethodEnum` esté bien usado (actualmente OK)
-- [ ] **Mensajes Explícitos:** Mejorar schema de `amount` con `invalid_type_error` y `required_error`
+- [x] **Utils Pattern:**
+  - [x] Crear `src/modules/payments/utils.ts`
+  - [x] Migrar `getPaymentDefaults` de `create-payment-dialog.tsx`
+  - [x] Migrar `getEditPaymentDefaults` de `edit-payment-dialog.tsx`
+  
+- [x] **Strict Schemas:**
+  - [x] Verificar separación `FormSchema` (UI) vs `ActionSchema` (Server)
+  
+- [x] **Type Safety:**
+  - [x] Verificar uso de Enum para `method` ("Efectivo", "Otro")
 
-#### 3.4 Sessions (Satélite) 📅
+- [x] **Mensajes Explícitos:**
+  - [x] Mejorar schema `amount` (ya cubierto en 3.5.1)
+
+#### 3.4 Sessions (Satélite) 📅 ✅ COMPLETADO
 **Objetivo:** Aplicar patrón completo de Users a Sessions.
 
-- [ ] **Utils Pattern:** Crear `src/modules/sessions/utils.ts` y migrar `getSessionDefaults` desde `create-session-dialog.tsx`
-- [ ] **Strict Schemas:** Verificar separación `FormSchema` vs `ActionSchema` (actualmente implementado correctamente)
-- [ ] **Type Safety:** Verificar que `sessionStatusEnum` esté bien usado (actualmente OK)
+- [x] **Utils Pattern:**
+  - [x] Crear `src/modules/sessions/utils.ts`
+  - [x] Migrar `getSessionDefaults` de `create-session-dialog.tsx`
+  - [x] Migrar `getEditSessionDefaults` de `edit-session-dialog.tsx`
+
+- [x] **Strict Schemas:**
+  - [x] Verificar separación `FormSchema` (UI) vs `ActionSchema` (Server) (hecho en 3.5.1)
+
+- [x] **Type Safety:**
+  - [x] Verificar uso de Enum para `status` ("Pendiente", "Asistida", "Cancelada")
 
 ---
 
@@ -260,51 +302,30 @@ Aprovechando el cambio de lógica de **Adeudos**, se realizará un refactor de n
   - [x] **Packages:** Exportar `CreatePackageActionInput` y `UpdatePackageActionInput` desde `schemas.ts`
   - [x] **Payments:** Exportar `CreatePaymentActionInput` y `UpdatePaymentActionInput` desde `schemas.ts`
 
-##### 3.5.2 Domain Types Unification (Arquitectura - Prioridad Media)
+##### 3.5.2 Domain Types Unification (Arquitectura - Prioridad Media) ✅ COMPLETADO
 **Objetivo:** Eliminar shadowing Zod vs Prisma. Usar Prisma como fuente de verdad para entidades.
 
-**Análisis Previo:**
-- [ ] **Análisis de Impacto:** Revisar uso de `type Client = z.infer<...>` en tablas/columnas y estimar riesgo
+- [x] **Users:** (Modelo de Oro) - Verificar UserData type (es Readonly<{...}>).
+- [x] **Clients:**
+  - [x] Eliminar `clientSchema` de Zod que ocultaba `Prisma.Client`
+  - [x] Crear `ClientTableRow` como `Readonly<{...}>` puro
+  - [x] Migrar componentes de tabla a `ClientTableRow`
 
-**Migración por módulo:**
-
-- [ ] **Clients:**
-  - [ ] Eliminar `export type Client = z.infer<typeof clientSchema>` de `schemas.ts`
-  - [ ] Importar `import type { Client } from "@prisma/client"` en `clients-columns.tsx`
-  - [ ] Importar `import type { Client } from "@prisma/client"` en `clients-search-filter.tsx`
-  - [ ] Aplicar `Readonly<Client>` en tipos de props de componentes
-  - [ ] Verificar que no haya errores de tipo en tablas/listas
-
-- [ ] **Packages:**
-  - [ ] Verificar si existe shadowing (revisar `schemas.ts`)
-  - [ ] Si existe, migrar a Prisma siguiendo patrón de Clients
-  - [ ] Aplicar `Readonly<Package>` si aplica
-
-- [ ] **Payments:**
-  - [ ] Verificar si existe shadowing (revisar `schemas.ts`)
-  - [ ] Si existe, migrar a Prisma siguiendo patrón de Clients
-  - [ ] Aplicar `Readonly<Payment>` si aplica
-
-- [ ] **Sessions:**
-  - [ ] Verificar si existe shadowing (revisar `schemas.ts`)
-  - [ ] Si existe, migrar a Prisma siguiendo patrón de Clients
-  - [ ] Aplicar `Readonly<Session>` si aplica
+- [x] **Packages:** (Verificado: No había shadowing)
+- [x] **Payments:** (Verificado: No había shadowing)
+- [x] **Sessions:** (Verificado: No había shadowing)
 
 **Documentación:**
-- [ ] Actualizar `.agent/rules/schemas.md` con la estrategia final (Prisma para entidades, Zod para inputs)
-- [ ] Documentar patrón de `Readonly<>` en rules
+- [x] Actualizar `docs\rules-legacy\rules/schemas.md` para validacion del usuario, con la estrategia final.
+- [x] Documentar patrón de `Readonly<>` en rules una vez aprobado en rules-legacy.
 
-##### 3.5.3 Mejora de Schemas (Opcional - Backlog)
+##### 3.5.3 Mejora de Schemas (Opcional - Backlog) ✅ COMPLETADO
 **Objetivo:** Aplicar mejoras menores de calidad en schemas.
 
-- [ ] **Payments:** Considerar añadir más métodos de pago al enum (Transferencia, Tarjeta, etc.)
-- [ ] **Sessions:** Evaluar si el regex de `sessionTime` cubre todos los casos edge
-- [ ] **Global:** Estandarizar mensajes de error en español consistente
+- [x] **Sessions:** Regex de `sessionTime` evaluado y validado como correcto (`^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$`).
+- [x] **Global:** Estandarizados mensajes de error ("obligatorio" vs "requerido") en `clients/schemas.ts`.
 
 ## 🔧 Deuda Técnica & Optimizaciones (Completado)
 - [x] **Users Module:** Verificar comportamiento de Better-Auth ("stale data"). *Resultado: OK (Database sessions).*
 - [x] **Data Integrity:** Evaluar el uso de `Readonly<Type>` para DTOs del dominio y `as const`. *Implementado.*
 - [x] **UX Improvements:** Implementar validación previa de unicidad de Email en el Service. *Implementado.*
-
-
-

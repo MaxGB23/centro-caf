@@ -11,8 +11,6 @@ import type { ActionResult } from "@/types";
 import { deleteClientActionSchema, type DeleteClientActionValues } from "../schemas";
 
 export async function deleteClient(data: DeleteClientActionValues): Promise<ActionResult<void>> {
-  await validateEditorOrAdmin();
-
   const result = deleteClientActionSchema.safeParse(data);
 
   if (!result.success) {
@@ -24,6 +22,8 @@ export async function deleteClient(data: DeleteClientActionValues): Promise<Acti
   }
 
   try {
+    await validateEditorOrAdmin();
+
     const { clientId } = result.data;
 
     const existingClient = await prisma.client.findUnique({

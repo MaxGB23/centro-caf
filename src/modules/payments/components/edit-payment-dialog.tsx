@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { z } from "zod";
 
 import { Button } from "@/core/ui/button";
 import {
@@ -28,10 +27,7 @@ import {
 import { Textarea } from "@/core/ui/textarea";
 import { updatePayment } from "@/modules/payments/actions/update-payment";
 import { LoadingButton } from "@/shared/components/ui/loading-button";
-import {
-  formatToUTCInputDate,
-  getBrowserLocalInputValue,
-} from "@/shared/utils/date-helpers";
+import { getUpdatePaymentDefaults } from "../utils";
 import {
   type UpdatePaymentFormValues,
   updatePaymentFormSchema,
@@ -57,7 +53,7 @@ export function EditPaymentDialog({
   const [isPending, startTransition] = useTransition();
 
   // payment is guaranteed to be present when dialog is open
-  const defaultValues = getEditPaymentDefaults(payment);
+  const defaultValues = getUpdatePaymentDefaults(payment);
 
   const form = useForm<UpdatePaymentFormValues>({
     resolver: zodResolver(updatePaymentFormSchema),
@@ -66,7 +62,7 @@ export function EditPaymentDialog({
 
   useEffect(() => {
     if (open) {
-      form.reset(getEditPaymentDefaults(payment));
+      form.reset(getUpdatePaymentDefaults(payment));
     }
   }, [payment, open, form]);
 
@@ -209,13 +205,4 @@ export function EditPaymentDialog({
   );
 }
 
-function getEditPaymentDefaults(
-  payment: EditPaymentDialogProps["payment"],
-): UpdatePaymentFormValues {
-  return {
-    amount: payment.amount,
-    paymentDate: formatToUTCInputDate(payment.date),
-    method: payment.method as "Efectivo" | "Otro",
-    notes: payment.notes || "",
-  };
-}
+

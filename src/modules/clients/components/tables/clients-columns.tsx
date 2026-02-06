@@ -7,13 +7,13 @@ import { Badge } from "@/core/ui/badge";
 import { Checkbox } from "@/core/ui/checkbox";
 import { DragHandle } from "@/shared/components/data-table/components/drag-handle";
 import { packageNames } from "@/shared/constants/packages";
-import type { Client } from "../../schemas";
+import type { ClientTableRow } from "../../schemas";
 import { ClientActions } from "./clients-actions";
 import { cn } from "@/core/utils";
 import { formatCurrencyCompact } from "@/shared/utils/format";
 
 
-export const columns: ColumnDef<Client>[] = [
+export const columns: ColumnDef<ClientTableRow>[] = [
   {
     id: "drag",
     header: () => null,

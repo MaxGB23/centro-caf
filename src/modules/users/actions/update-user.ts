@@ -19,8 +19,6 @@ type UpdateUserResult =
 export async function updateUser(
   input: UpdateUserActionInput,
 ): Promise<UpdateUserResult> {
-  await validateAdmin();
-
   const result = updateUserActionSchema.safeParse(input);
 
   if (!result.success) {
@@ -32,6 +30,8 @@ export async function updateUser(
   }
 
   try {
+    await validateAdmin();
+
     const { id, data } = result.data;
     const { name, email, password, role, position, confirmPassword } = data;
 

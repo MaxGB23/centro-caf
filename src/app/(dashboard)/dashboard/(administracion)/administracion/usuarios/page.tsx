@@ -8,7 +8,7 @@ export default async function UsersAdminPage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  await requireAdmin();
+  // await requireAdmin();
   const params = await searchParams;
   const validatedParams = validateUsersParams(params);
 

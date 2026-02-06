@@ -12,8 +12,6 @@ import { UserManagementService } from "../services/user-management.service";
 export async function createUser(
   data: CreateUserActionInput,
 ): Promise<ActionResult<{ userId: string }>> {
-  await validateAdmin();
-
   const result = createUserFormSchema.safeParse(data);
 
   if (!result.success) {
@@ -25,6 +23,8 @@ export async function createUser(
   }
 
   try {
+    await validateAdmin();
+
     const { name, email, password, role, position } = result.data;
 
     const user = await UserManagementService.createUserAsAdmin({

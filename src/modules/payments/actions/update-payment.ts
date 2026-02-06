@@ -13,8 +13,6 @@ import type { ActionResult } from "@/types";
 import { updatePaymentActionSchema, type UpdatePaymentActionInput } from "../schemas";
 
 export async function updatePayment(data: UpdatePaymentActionInput): Promise<ActionResult<Payment>> {
-  await validateEditorOrAdmin();
-
   const result = updatePaymentActionSchema.safeParse(data);
 
   if (!result.success) {
@@ -26,6 +24,8 @@ export async function updatePayment(data: UpdatePaymentActionInput): Promise<Act
   }
 
   try {
+    await validateEditorOrAdmin();
+
     const { paymentId, amount, paymentDate, method, notes } = result.data;
 
     const existingPayment = await prisma.payment.findUnique({

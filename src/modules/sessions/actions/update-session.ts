@@ -13,8 +13,6 @@ import type { ActionResult } from "@/types";
 import { updateSessionActionSchema, type UpdateSessionActionInput } from "../schemas";
 
 export async function updateSession(data: UpdateSessionActionInput): Promise<ActionResult<SessionRecord>> {
-  await validateEditorOrAdmin();
-
   const result = updateSessionActionSchema.safeParse(data);
 
   if (!result.success) {
@@ -26,6 +24,8 @@ export async function updateSession(data: UpdateSessionActionInput): Promise<Act
   }
 
   try {
+    await validateEditorOrAdmin();
+
     const { sessionId, sessionDate, sessionTime, status } = result.data;
 
     // Obtener clientId de la DB (source of truth) antes de actualizar

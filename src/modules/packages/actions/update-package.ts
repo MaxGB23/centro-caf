@@ -13,7 +13,6 @@ import type { ActionResult } from "@/types";
 import { updatePackageActionSchema, type UpdatePackageActionInput } from "../schemas";
 
 export async function updatePackage(data: UpdatePackageActionInput): Promise<ActionResult<ClientPackage>> {
-  await validateEditorOrAdmin();
   const result = updatePackageActionSchema.safeParse(data);
 
   if (!result.success) {
@@ -25,6 +24,7 @@ export async function updatePackage(data: UpdatePackageActionInput): Promise<Act
   }
 
   try {
+    await validateEditorOrAdmin();
     const { packageId, packageType, totalPrice, status } = result.data;
 
     // 1. Obtener el paquete actual para conocer su dueño (clientId)

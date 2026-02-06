@@ -12,8 +12,6 @@ import type { ActionResult } from "@/types";
 import { deletePackageActionSchema, type DeletePackageActionValues } from "../schemas";
 
 export async function deletePackage(data: DeletePackageActionValues): Promise<ActionResult<void>> {
-  await validateEditorOrAdmin();
-
   const result = deletePackageActionSchema.safeParse(data);
 
   if (!result.success) {
@@ -25,6 +23,8 @@ export async function deletePackage(data: DeletePackageActionValues): Promise<Ac
   }
 
   try {
+    await validateEditorOrAdmin();
+
     const { packageId } = result.data;
 
     // 1. Obtener el 'clientId' real ANTES de borrar

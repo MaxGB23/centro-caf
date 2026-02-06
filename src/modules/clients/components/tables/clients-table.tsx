@@ -27,7 +27,7 @@ import { Tabs, TabsContent } from "@/core/ui/tabs";
 import { DataTable } from "@/shared/components/data-table/data-table";
 import { useColumnVisibilityPersistence } from "@/shared/components/data-table/hooks/use-table-persistence";
 import { dashboardSearchParams } from "@/shared/lib/searchparams";
-import type { Client } from "../../schemas";
+import type { ClientTableRow } from "../../schemas";
 import { columns } from "./clients-columns";
 import { ClientsTableToolbar } from "./clients-table-toolbar";
 
@@ -36,7 +36,7 @@ export function ClientsTable({
   pageCount,
   totalCount,
 }: {
-  data: Client[];
+  data: ClientTableRow[];
   pageCount: number;
   totalCount: number;
 }) {
