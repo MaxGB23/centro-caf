@@ -1,6 +1,6 @@
 "use client";
 
-import { Edit, MoreHorizontal, Trash2 } from "lucide-react";
+import { CheckCircle, Edit, MoreHorizontal, Trash2, XCircle } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/core/ui/button";
@@ -9,9 +9,11 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/core/ui/dropdown-menu";
 
+import { useSessionStatus } from "../../hooks/use-session-status";
 import { DeleteSessionDialog } from "../delete-session-dialog";
 import { EditSessionDialog } from "../edit-session-dialog";
 import { SessionRow } from "./types";
@@ -24,18 +26,39 @@ interface SessionActionsProps {
 export function SessionActions({ session }: SessionActionsProps) {
   const [openEditSession, setOpenEditSession] = useState(false);
   const [openDeleteSession, setOpenDeleteSession] = useState(false);
+  const { isPending, updateStatus } = useSessionStatus();
 
   return (
     <div className="text-center">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="h-8 w-8 p-0">
+          <Button variant="ghost" className="h-8 w-8 p-0" disabled={isPending}>
             <span className="sr-only">Abrir menú</span>
             <MoreHorizontal className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+
+          {session.status === "Pendiente" && (
+            <>
+              <DropdownMenuItem
+                onClick={() => updateStatus(session.id, "Asistida")}
+              >
+                <CheckCircle className="mr-2 h-4 w-4 text-green-500" />
+                Marcar Asistida
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className="text-destructive focus:text-destructive"
+                onClick={() => updateStatus(session.id, "Cancelada")}
+              >
+                <XCircle className="mr-2 h-4 w-4" />
+                Marcar Cancelada
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+            </>
+          )}
+
           <DropdownMenuItem onClick={() => setOpenEditSession(true)}>
             <Edit className="mr-2 h-4 w-4" />
             Editar sesión

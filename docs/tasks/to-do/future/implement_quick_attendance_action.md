@@ -37,18 +37,35 @@ El usuario reportó inquietud sobre si las sesiones canceladas afectan la numera
 - **Ejemplo**: Si un paquete de 10 sesiones tiene la sesión #5 cancelada, la siguiente sesión creada será la #6. Esto es correcto para auditoría y control de créditos.
 - **Aclaración UI**: Si el usuario cancela porque quiere *reagendar* (sin penalización), no debería usar "Marcar Cancelada". Debería usar la opción "Editar" > Cambiar Fecha, o "Eliminar" si fue error. La opción "Cancelada" es para **finalizar** esa sesión como no asistida pero consumida.
 
-## 📝 Plan de Implementación
+## � Mejoras Futuras Relacionadas
+
+Para una gestión más robusta de sesiones, consulta [`session_management_strategy.md`](./session_management_strategy.md) que documenta:
+
+1. **Regla "Solo una Sesión Pendiente"**: Implementar validación soft (con confirmación) para evitar múltiples sesiones pendientes simultáneas.
+   
+2. **Distinción de Contexto en Conteo de Sesiones** (⚠️ CRÍTICO):
+   - **Backend/Gestión**: Cuenta `Asistidas + Pendientes` para validar cupo (evitar overbooking).
+   - **Frontend/Visualización**: Muestra solo `Asistidas` para progreso del cliente.
+   - **Implicación**: `create-session.ts` usa lógica Backend, `client-summary.tsx` usa lógica Frontend.
+
+3. **Redefinir "Cancelada" vs "Reagendar"**: 
+   - Actualmente "Cancelada" consume crédito (No Show/Penalización).
+   - Futuro: Hacer que "Cancelada" no cuente como crédito, sin la opcion de reagendar.
+
+Estas mejoras no bloquean la implementación actual de acciones rápidas, pero son importantes para la evolución del sistema.
+
+## �📝 Plan de Implementación
 
 ### Fase 1: Backend
-- [ ] Crear action `updateSessionStatus(sessionId, status)`.
+- [x] Crear action `updateSessionStatus(sessionId, status)`.
   - Debe validar permisos (Editor/Admin).
   - Debe validar que el status sea válido.
 
 ### Fase 2: Componentes UI
-- [ ] **Acción en Dropdown (`sessions-list.tsx`)**:
+- [x] **Acción en Dropdown (`sessions-list.tsx`)**:
   - Añadir items al menú: "Marcar Asistida" y "Marcar Cancelada".
   - Iconos sugeridos: `CheckCircle` (Asistida), `XCircle` (Cancelada).
-- [ ] **Botones en Summary (`client-summary.tsx`)**:
+- [x] **Botones en Summary (`client-summary.tsx`)**:
   - Implementar lógica para mostrar acciones rápidas si `nextSession` es eligible.
   - Usar `useTransition` para feedback optimista.
 
