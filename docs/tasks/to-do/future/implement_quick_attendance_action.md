@@ -1,42 +1,56 @@
-# ⚡ Tarea: Implementar Acción Rápida "Marcar Asistencia"
+# ⚡ Tarea: Implementar Acción Rápida "Marcar Asistencia/Cancelación"
 
-**Objetivo:** Agilizar el flujo de trabajo diario permitiendo marcar sesiones como "Asistidas" con un solo clic, sin formularios intermedios.
+**Objetivo:** Agilizar el flujo de trabajo diario permitiendo marcar sesiones como "Asistidas" o "Canceladas" con un solo clic, sin formularios intermedios.
 
 ## 🚩 Problema Actual
 - Para marcar asistencia hoy, el usuario debe abrir "Editar Sesión", cambiar el dropdown a "Asistida" y guardar. Es lento.
 - En el "Resumen del Cliente" (`client-summary.tsx`), no hay una forma obvia de confirmar la asistencia de la sesión actual hoy.
+- **Falta de opción de Cancelación Rápida**: A veces el paciente avisa que no vendrá y se debe marcar como cancelada rápidamente.
 
 ## 🎯 Solución Propuesta
 
-### 1. Nueva Server Action Especializada
-Crear `mark-session-attendance.ts` en `modules/sessions/actions`.
-- **Input**: `sessionId` (string), `attendedAt` (Date, opcional, default `now`).
+### 1. Nueva Server Action Unificada
+Crear `mark-session-status.ts` (o `update-session-status.ts`) en `modules/sessions/actions`.
+- **Input**: `sessionId` (string), `status` ("Asistida" | "Cancelada"), `date` (Date, opcional, default `now`).
 - **Qué hace**:
-  - Actualiza `status` a "Asistida".
+  - Actualiza `status` al valor enviado.
   - Fija la hora (si es que no tenía o para confirmar la hora real).
   - Revalida el path.
-- **Ventaja**: Atómico, seguro y rápido.
+- **Ventaja**: Atómico, seguro y reutilizable para ambos casos.
 
-### 2. UI: Client Summary (Botón Principal)
+### 2. UI: Client Summary (Botones Principales)
 En `client-summary.tsx`, si la **próxima sesión** es hoy (o pasada) y está pendiente:
-- Reemplazar (o complementar) el texto informativo con un botón llamativo: **"Marcar asistencia hoy"**.
+- Mostrar botones de acción rápida:
+  - ✅ **"Asistida"** (Primary/Green)
+  - 🚫 **"Cancelada"** (Ghost/Destructive variant, quizás más pequeño o secundario)
 
 ### 3. UI: Historial de Sesiones (Lista)
 En `sessions-list.tsx` (Dropdown de acciones):
-- Añadir opción **"Marcar asistencia"** solo si el estatus es "Pendiente".
-- Icono sugerido: `CheckCircle` o `UserCheck`.
+- Añadir opciones **"Marcar Asistida"** y **"Marcar Cancelada"** solo si el estatus es "Pendiente".
+
+## 📝 Nota sobre `sessionNumber` y Cancelaciones
+El usuario reportó inquietud sobre si las sesiones canceladas afectan la numeración (`sessionNumber` autoincremental).
+
+**Comportamiento Definido:**
+- El sistema cuenta **todas** las sesiones creadas (Asistidas + Canceladas + Pendientes) para calcular el `sessionNumber` y el límite del paquete.
+- **¿Por qué?**: Una sesión "Cancelada" (en este contexto de acción rápida) implica que el espacio se reservó y se "quemó" (No Show o cancelación tardía). Por tanto, consume un crédito del paquete.
+- **Ejemplo**: Si un paquete de 10 sesiones tiene la sesión #5 cancelada, la siguiente sesión creada será la #6. Esto es correcto para auditoría y control de créditos.
+- **Aclaración UI**: Si el usuario cancela porque quiere *reagendar* (sin penalización), no debería usar "Marcar Cancelada". Debería usar la opción "Editar" > Cambiar Fecha, o "Eliminar" si fue error. La opción "Cancelada" es para **finalizar** esa sesión como no asistida pero consumida.
 
 ## 📝 Plan de Implementación
 
 ### Fase 1: Backend
-- [ ] Crear action `markSessionAttendance(sessionId)`.
+- [ ] Crear action `updateSessionStatus(sessionId, status)`.
+  - Debe validar permisos (Editor/Admin).
+  - Debe validar que el status sea válido.
 
 ### Fase 2: Componentes UI
 - [ ] **Acción en Dropdown (`sessions-list.tsx`)**:
-  - Añadir el item al menú.
-  - Conectar con la server action (usar `useTransition` para feedback visual o un toast simple).
-- [ ] **Botón Prominente (`client-summary.tsx`)**:
-  - Lógica condicional: Mostrar botón si `nextSessionDate` es <= Hoy & Estatus != Asistida. (Nota: Revisar si tenemos el dato del estatus de la *próxima* sesión en activePackage, puede que necesitemos exponerlo).
+  - Añadir items al menú: "Marcar Asistida" y "Marcar Cancelada".
+  - Iconos sugeridos: `CheckCircle` (Asistida), `XCircle` (Cancelada).
+- [ ] **Botones en Summary (`client-summary.tsx`)**:
+  - Implementar lógica para mostrar acciones rápidas si `nextSession` es eligible.
+  - Usar `useTransition` para feedback optimista.
 
 ### 🔍 Nota Técnica sobre Datos
 Actualmente `client.activePackage` tiene `nextSessionDate` pero no parece exponer explícitamente el `nextSessionId` o `nextSessionStatus`.
@@ -45,6 +59,6 @@ Actualmente `client.activePackage` tiene `nextSessionDate` pero no parece expone
 - *Alternativa*: Empezar solo con la lista de sesiones (`sessions-list.tsx`) donde SI tenemos el ID.
 
 ## ✅ Definition of Done
-- Admin puede marcar asistencia desde el listado con 2 clicks.
-- Feedback inmediato (Toast "Asistencia registrada").
-- No requiere abrir modal.
+- Admin puede marcar asistencia o cancelación desde el listado con 2 clicks.
+- Los números de sesión se mantienen consistentes (incrementales).
+- Feedback inmediato (Toast "Sesión marcada como X").
