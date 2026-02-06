@@ -54,3 +54,11 @@ export const deleteSessionActionSchema = z.object({
 });
 
 export type DeleteSessionActionValues = z.infer<typeof deleteSessionActionSchema>;
+
+export const updateSessionStatusSchema = z.object({
+  sessionId: z.string().uuid(),
+  status: z.enum(["Asistida", "Cancelada"]),
+  date: z.date().optional(),
+});
+
+export type UpdateSessionStatusInput = z.infer<typeof updateSessionStatusSchema>;
