@@ -92,7 +92,7 @@ export function ClientDetailView({
   return (
     <div className="flex flex-col">
       <div className="p-4 pt-4">
-        <div className="px-2 space-y-3 lg:px-6">
+        <div className="px-2 space-y-3 lg:px-8">
           <div className="flex items-center">
             <Button
               variant="ghost"
@@ -148,8 +148,8 @@ export function ClientDetailView({
 
             {/* TAB 1: Información - Data already loaded */}
             <TabsContent value="info" className="space-y-6">
-              <div className="grid gap-6 md:grid-cols-3 ">
-                <div className="md:col-span-2">
+              <div className="grid gap-6 lg:grid-cols-3 ">
+                <div className="lg:col-span-2">
                   <ClientInfo client={client} />
                 </div>
                 <ClientSummary client={client} />
