@@ -14,20 +14,22 @@ export type PackageType = z.infer<typeof packageTypeEnum>;
 /**
  * Client Domain Schema (for tables/lists)
  */
-export const clientSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  age: z.number(),
-  pathology: z.string(),
-  activePackage: packageTypeEnum.nullable(),
-  sessionsDisplay: z.string(),
-  clientStatus: clientStatusEnum,
-  packageStatus: packageStatusEnum.nullable(),
-  totalDebt: z.number(),
-  nextSession: z.date().nullable(),
-});
-
-export type Client = z.infer<typeof clientSchema>;
+/**
+ * Client Domain Type (Readonly DTO for Data Table)
+ * Represents the calculated view of a client in the dashboard
+ */
+export type ClientTableRow = Readonly<{
+  id: string;
+  name: string;
+  age: number;
+  pathology: string;
+  activePackage: PackageType | null;
+  sessionsDisplay: string;
+  clientStatus: ClientStatus;
+  packageStatus: PackageStatus | null;
+  totalDebt: number;
+  nextSession: Date | null;
+}>;
 
 /**
  * Create Client Schemas

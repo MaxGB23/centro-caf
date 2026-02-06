@@ -14,8 +14,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, } from "
 import { Textarea } from "@/core/ui/textarea";
 import { createPayment } from "@/modules/payments/actions/create-payment";
 import { LoadingButton } from "@/shared/components/ui/loading-button";
-import { getBrowserLocalInputValue } from "@/shared/utils/date-helpers";
-import { type CreatePaymentFormValues, createPaymentFormSchema, } from "../schemas";
+import { CreatePaymentFormValues, createPaymentFormSchema } from "../schemas";
+import { getCreatePaymentDefaults } from "../utils";
 
 interface CreatePaymentDialogProps {
   packageId: string;
@@ -30,7 +30,7 @@ export function CreatePaymentDialog({
 }: CreatePaymentDialogProps) {
   const [isPending, startTransition] = useTransition();
 
-  const defaultValues = getPaymentDefaults(packageId);
+  const defaultValues = getCreatePaymentDefaults(packageId);
 
   const form = useForm<CreatePaymentFormValues>({
     resolver: zodResolver(createPaymentFormSchema),
@@ -39,7 +39,7 @@ export function CreatePaymentDialog({
 
   useEffect(() => {
     if (open) {
-      form.reset(getPaymentDefaults(packageId));
+      form.reset(getCreatePaymentDefaults(packageId));
     }
   }, [packageId, open, form]);
 
@@ -61,7 +61,7 @@ export function CreatePaymentDialog({
       }
 
       toast.success("Pago registrado correctamente");
-      form.reset(getPaymentDefaults(packageId));
+      form.reset(getCreatePaymentDefaults(packageId));
       onOpenChange(false);
     });
   }
@@ -184,12 +184,4 @@ export function CreatePaymentDialog({
   );
 }
 
-function getPaymentDefaults(packageId: string): CreatePaymentFormValues {
-  return {
-    packageId,
-    amount: "" as unknown as number,
-    paymentDate: getBrowserLocalInputValue(),
-    method: "Efectivo",
-    notes: "",
-  };
-}
+

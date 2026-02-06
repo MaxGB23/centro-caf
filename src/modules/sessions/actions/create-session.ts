@@ -17,8 +17,6 @@ import type { ActionResult } from "@/types";
 import { createSessionFormSchema, type CreateSessionActionInput } from "../schemas";
 
 export async function createSession(data: CreateSessionActionInput): Promise<ActionResult<SessionRecord>> {
-  await validateEditorOrAdmin();
-
   const result = createSessionFormSchema.safeParse(data);
 
   if (!result.success) {
@@ -30,6 +28,8 @@ export async function createSession(data: CreateSessionActionInput): Promise<Act
   }
 
   try {
+    await validateEditorOrAdmin();
+
     const { packageId, sessionDate, sessionTime, status } = result.data; // Now strings
 
     // Obtener el paquete para verificar el tipo y las sesiones existentes

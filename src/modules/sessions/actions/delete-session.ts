@@ -12,8 +12,6 @@ import type { ActionResult } from "@/types";
 import { deleteSessionActionSchema, type DeleteSessionActionValues } from "../schemas";
 
 export async function deleteSession(data: DeleteSessionActionValues): Promise<ActionResult<void>> {
-  await validateEditorOrAdmin();
-
   const result = deleteSessionActionSchema.safeParse(data);
 
   if (!result.success) {
@@ -25,6 +23,8 @@ export async function deleteSession(data: DeleteSessionActionValues): Promise<Ac
   }
 
   try {
+    await validateEditorOrAdmin();
+
     const { sessionId } = result.data;
 
     // Obtener clientId de la DB (source of truth) antes de eliminar

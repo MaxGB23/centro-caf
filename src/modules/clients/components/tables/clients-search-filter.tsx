@@ -14,10 +14,10 @@ import {
   SelectValue,
 } from "@/core/ui/select";
 import { dashboardSearchParams } from "@/shared/lib/searchparams";
-import type { Client } from "../../schemas";
+import type { ClientTableRow } from "../../schemas";
 
 interface ClientsSearchFilterProps {
-  table: Table<Client>;
+  table: Table<ClientTableRow>;
 }
 
 export function ClientsSearchFilter({ table }: ClientsSearchFilterProps) {

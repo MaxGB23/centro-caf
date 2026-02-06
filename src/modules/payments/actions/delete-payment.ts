@@ -12,8 +12,6 @@ import type { ActionResult } from "@/types";
 import { deletePaymentActionSchema, type DeletePaymentActionValues } from "../schemas";
 
 export async function deletePayment(data: DeletePaymentActionValues): Promise<ActionResult<void>> {
-  await validateEditorOrAdmin();
-
   const result = deletePaymentActionSchema.safeParse(data);
 
   if (!result.success) {
@@ -25,6 +23,8 @@ export async function deletePayment(data: DeletePaymentActionValues): Promise<Ac
   }
 
   try {
+    await validateEditorOrAdmin();
+
     const existingPayment = await prisma.payment.findUnique({
       where: { id: result.data.paymentId },
       select: {

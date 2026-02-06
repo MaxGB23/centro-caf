@@ -1,4 +1,5 @@
 import { auth } from "@/core/auth/auth";
+import { validateAdmin } from "@/core/auth/guards";
 import { secureHash } from "@/core/auth/crypto-utils";
 import prisma from "@/core/db/prisma";
 import { APP_ERROR_CODES } from "@/core/errors/error-codes";
@@ -106,15 +107,9 @@ export const UserManagementService = {
   },
 
   async deleteUserAsAdmin(id: string) {
-    const session = await auth.api.getSession({
-      headers: await import("next/headers").then((mod) => mod.headers()),
-    });
+    const { user } = await validateAdmin();
 
-    if (!session?.user) {
-      throw new Error(APP_ERROR_CODES.UNAUTHORIZED);
-    }
-
-    if (session.user.id === id) {
+    if (user.id === id) {
       throw new Error(APP_ERROR_CODES.CANNOT_DELETE_SELF);
     }
 

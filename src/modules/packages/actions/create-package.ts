@@ -14,8 +14,6 @@ import { createPackageActionSchema } from "../schemas";
 import type { CreatePackageActionInput } from "../schemas";
 
 export async function createPackage(data: CreatePackageActionInput): Promise<ActionResult<ClientPackage>> {
-  await validateEditorOrAdmin();
-
   const result = createPackageActionSchema.safeParse(data);
 
   if (!result.success) {
@@ -27,6 +25,8 @@ export async function createPackage(data: CreatePackageActionInput): Promise<Act
   }
 
   try {
+    await validateEditorOrAdmin();
+
     const { clientId, packageType, totalPrice, startDate } = result.data;
 
     const parentClient = await prisma.client.findUnique({

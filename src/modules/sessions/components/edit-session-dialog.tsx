@@ -26,11 +26,7 @@ import {
 } from "@/core/ui/select";
 import { updateSession } from "@/modules/sessions/actions/update-session";
 import { LoadingButton } from "@/shared/components/ui/loading-button";
-import {
-  formatToLocalInputDate,
-  formatToLocalInputTime,
-  getBrowserLocalInputValue,
-} from "@/shared/utils/date-helpers";
+import { getUpdateSessionDefaults } from "../utils";
 import {
   type UpdateSessionFormValues,
   updateSessionFormSchema,
@@ -53,7 +49,7 @@ export function EditSessionDialog({
 }: EditSessionDialogProps) {
   const [isPending, startTransition] = useTransition();
 
-  const defaultValues = getEditSessionDefaults(session);
+  const defaultValues = getUpdateSessionDefaults(session);
 
   const form = useForm<UpdateSessionFormValues>({
     resolver: zodResolver(updateSessionFormSchema),
@@ -62,7 +58,7 @@ export function EditSessionDialog({
 
   useEffect(() => {
     if (open) {
-      form.reset(getEditSessionDefaults(session));
+      form.reset(getUpdateSessionDefaults(session));
     }
   }, [session, open, form]);
 
@@ -191,13 +187,4 @@ export function EditSessionDialog({
   );
 }
 
-function getEditSessionDefaults(
-  session: EditSessionDialogProps["session"],
-): UpdateSessionFormValues {
-  const dateObj = new Date(session.date || new Date());
-  return {
-    sessionDate: formatToLocalInputDate(dateObj),
-    sessionTime: formatToLocalInputTime(dateObj),
-    status: session.status as "Pendiente" | "Asistida" | "Cancelada",
-  };
-}
+

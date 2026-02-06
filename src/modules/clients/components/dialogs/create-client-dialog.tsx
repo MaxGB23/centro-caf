@@ -44,6 +44,7 @@ export function CreateClientDialog({
 
   function onSubmit(data: CreateClientFormValues) {
     startTransition(async () => {
+
       const { name, age, pathology, email, phone, notes } = data;
 
       const result = await createClient({

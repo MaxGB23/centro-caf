@@ -1,5 +1,5 @@
 import { ForbiddenError, UnauthorizedError } from "./custom-errors";
-import { PRISMA_ERROR_CODES } from "./error-codes";
+import { APP_ERROR_CODES, PRISMA_ERROR_CODES } from "./error-codes";
 import { APP_ERRORS_ES } from "./error-messages";
 
 export interface AppError {
@@ -27,14 +27,14 @@ export function mapToAppError(error: unknown): AppError | null {
     // Custom Guard Errors
     if (error instanceof UnauthorizedError) {
       return {
-        code: "UNAUTHORIZED",
+        code: APP_ERROR_CODES.UNAUTHORIZED,
         message: error.message,
       };
     }
 
     if (error instanceof ForbiddenError) {
       return {
-        code: "FORBIDDEN",
+        code: APP_ERROR_CODES.FORBIDDEN,
         message: error.message,
       };
     }

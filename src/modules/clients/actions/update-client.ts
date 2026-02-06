@@ -11,8 +11,6 @@ import type { ActionResult } from "@/types";
 import { type PatchClientActionInput, patchClientActionSchema } from "../schemas";
 
 export async function updateClient(data: PatchClientActionInput): Promise<ActionResult<Client>> {
-  await validateEditorOrAdmin();
-
   const result = patchClientActionSchema.safeParse(data);
 
   if (!result.success) {
@@ -24,6 +22,8 @@ export async function updateClient(data: PatchClientActionInput): Promise<Action
   }
 
   try {
+    await validateEditorOrAdmin();
+
     const { clientId, ...dataToUpdate } = result.data;
 
     const existingClient = await prisma.client.findUnique({

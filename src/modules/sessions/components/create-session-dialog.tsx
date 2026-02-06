@@ -25,10 +25,7 @@ import {
 } from "@/core/ui/select";
 import { createSession } from "@/modules/sessions/actions/create-session";
 import { LoadingButton } from "@/shared/components/ui/loading-button";
-import {
-  formatToLocalInputTime,
-  getBrowserLocalInputValue,
-} from "@/shared/utils/date-helpers";
+import { getCreateSessionDefaults } from "../utils";
 import {
   type CreateSessionFormValues,
   createSessionFormSchema,
@@ -47,7 +44,7 @@ export function CreateSessionDialog({
 }: CreateSessionDialogProps) {
   const [isPending, startTransition] = useTransition();
 
-  const defaultValues = getSessionDefaults(packageId);
+  const defaultValues = getCreateSessionDefaults(packageId);
 
   const form = useForm<CreateSessionFormValues>({
     resolver: zodResolver(createSessionFormSchema),
@@ -57,7 +54,7 @@ export function CreateSessionDialog({
   // Reset form when opening or changing package
   useEffect(() => {
     if (open) {
-      form.reset(getSessionDefaults(packageId));
+      form.reset(getCreateSessionDefaults(packageId));
     }
   }, [packageId, open, form]);
 
@@ -78,7 +75,7 @@ export function CreateSessionDialog({
       }
 
       toast.success("Sesión registrada correctamente");
-      form.reset(getSessionDefaults(packageId));
+      form.reset(getCreateSessionDefaults(packageId));
       onOpenChange(false);
     });
   }
@@ -183,11 +180,4 @@ export function CreateSessionDialog({
   );
 }
 
-function getSessionDefaults(packageId: string): CreateSessionFormValues {
-  return {
-    packageId,
-    sessionDate: getBrowserLocalInputValue(),
-    sessionTime: formatToLocalInputTime(new Date()),
-    status: "Pendiente",
-  };
-}
+
