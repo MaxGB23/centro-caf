@@ -56,12 +56,63 @@ export function calculateClientTotalDebt(
 
 
 /**
- * Count the number of completed sessions
+ * Count the number of completed sessions (Status: "Asistida")
+ * Used for frontend progress display (e.g. "3/10 Completed")
  */
 export function calculateSessionsCompleted(
   sessions: { status: string }[],
 ): number {
   return sessions.filter((s) => s.status === "Asistida").length;
+}
+
+/**
+ * Count the number of slots used (Asistida + Pendiente)
+ * Used for backend validation (Quota)
+ */
+export function calculateUsedSlots(
+  sessions: { status: string }[],
+): number {
+  return sessions.filter((s) => s.status === "Asistida" || s.status === "Pendiente").length;
+}
+
+/**
+ * Calculate available slots for new sessions
+ * Formula: Total - (Asistida + Pendiente)
+ * Cancelled sessions do NOT consume slots.
+ */
+export function calculateAvailableSlots(
+  packageType: string,
+  sessions: { status: string }[],
+): number {
+  const total = getPackageSessionsTotal(packageType);
+  const used = calculateUsedSlots(sessions);
+  return Math.max(0, total - used);
+}
+
+/**
+ * Get full session counts for a package
+ * Useful for detailed summary and analytics
+ */
+export function getPackageSessionCounts(
+  packageType: string,
+  sessions: { status: string }[],
+) {
+  const total = getPackageSessionsTotal(packageType);
+  const completed = sessions.filter((s) => s.status === "Asistida").length;
+  const pending = sessions.filter((s) => s.status === "Pendiente").length;
+  const cancelled = sessions.filter((s) => s.status === "Cancelada").length;
+
+  const used = completed + pending;
+  const available = Math.max(0, total - used);
+
+  return {
+    total,
+    completed, // Asistida
+    pending,   // Pendiente
+    cancelled, // Cancelada
+    used,      // Asistida + Pendiente
+    available, // Total - Used
+  };
 }
 
 /**
@@ -138,4 +189,22 @@ export function formatSessionsString(
   const total = getPackageSessionsTotal(packageType);
   const completed = calculateSessionsCompleted(sessions);
   return `${completed} / ${total}`;
+}
+
+/**
+ * Get the next pending session for a package
+ * Returns the earliest scheduled session with status "Pendiente"
+ */
+export function getNextPendingSession<T extends { status: string; sessionDate: Date | null }>(
+  sessions: T[]
+): T | undefined {
+  if (!sessions || sessions.length === 0) return undefined;
+
+  return sessions
+    .filter((s) => s.status === "Pendiente" && s.sessionDate)
+    .sort((a, b) => {
+      const dateA = new Date(a.sessionDate!).getTime();
+      const dateB = new Date(b.sessionDate!).getTime();
+      return dateA - dateB;
+    })[0];
 }

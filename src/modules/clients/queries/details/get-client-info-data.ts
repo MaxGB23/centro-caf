@@ -16,26 +16,12 @@ import { validateSession } from "@/core/auth/guards";
 import prisma from "@/core/db/prisma";
 import {
   calculatePackageDebt,
-  calculateSessionsCompleted,
-  calculateTotalPaid,
+  getPackageSessionCounts,
   getPackageSessionsTotal,
   selectActivePackage,
+  getNextPendingSession,
 } from "@/shared/utils/package-utils";
 
-/**
- * Fetch client data with active package summary for the "info" tab.
- * This query respects fetching boundaries by only bringing data visible in the info tab.
- *
- * Fetches:
- * - Client base data (name, age, email, phone, pathology, notes, status)
- * - Active package with sessions and payments (for summary card)
- * - Total debt across all packages (for header badge)
- *
- * Does NOT fetch:
- * - Historical packages (only active)
- * - Complete sessions list (only what's needed for active package summary)
- * - Complete payments list (only what's needed for debt calculation)
- */
 export const getClientInfoData = async (clientId: string) => {
   await validateSession();
 
@@ -98,19 +84,16 @@ export const getClientInfoData = async (clientId: string) => {
     ? getPackageSessionsTotal(activePackage.packageType)
     : 0;
 
-  const completedSessions = activePackage
-    ? calculateSessionsCompleted(activePackage.sessions)
-    : 0;
+  // Use centralized counter
+  const sessionCounts = activePackage
+    ? getPackageSessionCounts(activePackage.packageType, activePackage.sessions)
+    : { completed: 0, available: 0, total: 0 };
 
-  // Next session: earliest pending session (matches DataTable logic)
-  // We don't filter by date here - the UI will show if it's overdue
+
+  // Next session: earliest pending session
+  // Next session: earliest pending session
   const nextSession = activePackage
-    ? activePackage.sessions
-      .filter((s) => s.status === "Pendiente" && s.sessionDate)
-      .sort(
-        (a, b) =>
-          (a.sessionDate?.getTime() ?? 0) - (b.sessionDate?.getTime() ?? 0),
-      )[0]
+    ? getNextPendingSession(activePackage.sessions)
     : null;
 
   // Debt for active/current package
@@ -134,11 +117,19 @@ export const getClientInfoData = async (clientId: string) => {
       ? {
         id: activePackage.id,
         type: activePackage.packageType,
-        sessionsRemaining: totalSessions - completedSessions,
+
         sessionsTotal: totalSessions,
         currentDebt: activePackageDebt,
         nextSessionDate: nextSession?.sessionDate || null,
-        nextSessionId: nextSession?.id || null,
+        nextSessionId: nextSession?.id || null, // Ensure string | null via optional chaining
+
+        // ✅ New fields for clearer logic
+        completedSessions: sessionCounts.completed, // Only Asistida
+        availableSlots: sessionCounts.available,    // Total - (Asistida + Pendiente)
+
+        // Legacy support (Deprecated)
+        // Keeps "Total - Remaining = Asistida" logic for old components if any
+        sessionsRemaining: totalSessions - sessionCounts.completed,
       }
       : null,
   };

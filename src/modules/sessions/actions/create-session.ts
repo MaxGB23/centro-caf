@@ -15,6 +15,7 @@ import { packageSessionLimits } from "@/shared/constants/packages";
 import { parseCDMXToUTC } from "@/shared/utils/date-helpers";
 import type { ActionResult } from "@/types";
 import { createSessionFormSchema, type CreateSessionActionInput } from "../schemas";
+import { calculateUsedSlots, getPackageSessionsTotal } from "@/shared/utils/package-utils";
 
 export async function createSession(data: CreateSessionActionInput): Promise<ActionResult<SessionRecord>> {
   const result = createSessionFormSchema.safeParse(data);
@@ -50,11 +51,13 @@ export async function createSession(data: CreateSessionActionInput): Promise<Act
 
     const realClientId = clientPackage.clientId;
 
-    const maxSessions = packageSessionLimits[clientPackage.packageType];
-    const currentSessionsCount = clientPackage.sessions.length;
+    const maxSessions = getPackageSessionsTotal(clientPackage.packageType);
+
+    // ✅ CHANGED: Only count Asistida + Pendiente (Exclude Cancelada)
+    const currentUsedSlots = calculateUsedSlots(clientPackage.sessions);
 
     // Validar que no se exceda el límite de sesiones
-    if (currentSessionsCount >= maxSessions) {
+    if (currentUsedSlots >= maxSessions) {
       return {
         success: false,
         code: APP_ERROR_CODES.MAX_SESSIONS_REACHED,
@@ -65,7 +68,7 @@ export async function createSession(data: CreateSessionActionInput): Promise<Act
     const session = await prisma.sessionRecord.create({
       data: {
         clientPackageId: packageId,
-        sessionNumber: currentSessionsCount + 1,
+        sessionNumber: currentUsedSlots + 1,
         sessionDate: parseCDMXToUTC(sessionDate, sessionTime), // ✅ Safe helper usage
         status,
       },

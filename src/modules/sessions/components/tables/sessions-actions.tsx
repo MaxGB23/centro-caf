@@ -45,22 +45,22 @@ export function SessionActions({ session }: SessionActionsProps) {
               <DropdownMenuItem
                 onClick={() => updateStatus(session.id, "Asistida")}
               >
-                <CheckCircle className="mr-2 h-4 w-4 text-green-500" />
+                <CheckCircle className="mr-2 h-4 w-4 text-blue-500 dark:text-green-300" />
                 Marcar Asistida
               </DropdownMenuItem>
               <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
+                className=""
                 onClick={() => updateStatus(session.id, "Cancelada")}
               >
-                <XCircle className="mr-2 h-4 w-4" />
-                Marcar Cancelada
+                <XCircle className="mr-2 h-4 w-4 text-destructive" />
+                Cancelar (libera cupo)
               </DropdownMenuItem>
               <DropdownMenuSeparator />
             </>
           )}
 
           <DropdownMenuItem onClick={() => setOpenEditSession(true)}>
-            <Edit className="mr-2 h-4 w-4" />
+            <Edit className="mr-2 h-4 w-4 text-blue-500 dark:text-blue-300" />
             Editar sesión
           </DropdownMenuItem>
           <DropdownMenuItem

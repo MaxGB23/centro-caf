@@ -9,6 +9,10 @@ import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 import { getErrorMessage } from "@/core/errors/error-mapping";
 import { handleActionError } from "@/core/errors/handle-action-error";
 import { parseCDMXToUTC } from "@/shared/utils/date-helpers";
+import {
+  calculateUsedSlots,
+  getPackageSessionsTotal,
+} from "@/shared/utils/package-utils";
 import type { ActionResult } from "@/types";
 import { updateSessionActionSchema, type UpdateSessionActionInput } from "../schemas";
 
@@ -28,12 +32,12 @@ export async function updateSession(data: UpdateSessionActionInput): Promise<Act
 
     const { sessionId, sessionDate, sessionTime, status } = result.data;
 
-    // Obtener clientId de la DB (source of truth) antes de actualizar
+    // Obtener clientId y siblings si es necesario validar cupo
     const existingSession = await prisma.sessionRecord.findUnique({
       where: { id: sessionId },
       include: {
         clientPackage: {
-          select: { clientId: true },
+          include: { sessions: true }, // Fetched for validation
         },
       },
     });
@@ -44,6 +48,24 @@ export async function updateSession(data: UpdateSessionActionInput): Promise<Act
         code: APP_ERROR_CODES.SESSION_NOT_FOUND,
         error: getErrorMessage(APP_ERROR_CODES.SESSION_NOT_FOUND),
       };
+    }
+
+    // Validation: If changing from Cancelada -> Consuming State (Pendiente/Asistida)
+    // We must check if there is room in the package.
+    const isResurrecting = existingSession.status === "Cancelada" && status !== "Cancelada";
+
+    if (isResurrecting) {
+      const { clientPackage } = existingSession;
+      const maxSessions = getPackageSessionsTotal(clientPackage.packageType);
+      const usedSlots = calculateUsedSlots(clientPackage.sessions);
+
+      if (usedSlots >= maxSessions) {
+        return {
+          success: false,
+          code: APP_ERROR_CODES.MAX_SESSIONS_REACHED,
+          error: getErrorMessage(APP_ERROR_CODES.MAX_SESSIONS_REACHED),
+        };
+      }
     }
 
     const realClientId = existingSession.clientPackage.clientId;

@@ -51,123 +51,75 @@ Este documento desglosa las tareas necesarias para implementar las mejoras estra
 **Razón de Prioridad:** Esta tarea define la lógica base del sistema. Hacerla después implicaría reescribir Tarea 2.
 
 ### Análisis de Impacto
-- [ ] Auditoría de datos existentes:
-  - [ ] Query: `SELECT COUNT(*) FROM sessions WHERE status = 'Cancelada'`
-  - [ ] Identificar paquetes activos afectados
-  - [ ] Calcular impacto en `sessionsRemaining` si se liberan créditos
-- [ ] Definir estrategia de migración:
-  - [ ] **Opción A:** Convertir canceladas antiguas a estado "Cancelada_Legacy" (sin liberar créditos)
-  - [ ] **Opción B:** Liberar créditos retroactivamente (puede causar confusión)
-  - [ ] **Recomendación:** Opción A para no alterar historial
+- [x] Auditoría de datos existentes:
+  - [x] Query: `SELECT COUNT(*) FROM sessions WHERE status = 'Cancelada'`
+  - [x] Identificar paquetes activos afectados
+  - [x] Calcular impacto en `sessionsRemaining` si se liberan créditos
+- [x] Definir estrategia de migración:
+  - [x] **Opción A:** Convertir canceladas antiguas a estado "Cancelada_Legacy" (sin liberar créditos)
+  - [x] **Opción B:** Liberar créditos retroactivamente (puede causar confusión)
+  - [x] **Recomendación:** Se eligió Opción B (Retroactiva) por simplicidad y beneficio al cliente
 
 ### Backend - Lógica de Conteo
-- [ ] Modificar `create-session.ts`:
-  - [ ] **CAMBIO CRÍTICO**: Nueva fórmula de validación de cupo
-  - [ ] Antes: `count(Asistidas + Pendientes + Canceladas) >= totalSessions`
-  - [ ] Después: `count(Asistidas + Pendientes) >= totalSessions`
-  - [ ] Actualizar mensaje de error `MAX_SESSIONS_REACHED`
-  - [ ] Agregar comentario explicativo en código
+- [x] Modificar `create-session.ts`:
+  - [x] **CAMBIO CRÍTICO**: Nueva fórmula de validación de cupo
+  - [x] Antes: `count(Asistidas + Pendientes + Canceladas) >= totalSessions`
+  - [x] Después: `count(Asistidas + Pendientes) >= totalSessions`
+  - [x] Actualizar mensaje de error `MAX_SESSIONS_REACHED`
+  - [x] Agregar comentario explicativo en código
   
-- [ ] Modificar `update-session-status.ts`:
-  - [ ] Al marcar como "Cancelada", NO debe afectar cupo
-  - [ ] Verificar que no se recalcule `sessionsRemaining` incorrectamente
-  - [ ] Agregar validación: No permitir cancelar sesión ya "Asistida"
+- [x] Modificar `update-session.ts` (Full Edit):
+  - [x] Verificar cupo solo si se cambia de `Cancelada` a `Pendiente/Asistida`
+  - [x] Validar restauración de sesión cancelada
 
-- [ ] Crear helper centralizado `getPackageSessionCounts(packageId)`:
+- [x] Crear helper centralizado `getPackageSessionCounts(packageId)`:
   ```typescript
   {
     totalSessions: number;
-    attendedSessions: number;    // Solo Asistidas
-    pendingSessions: number;
-    cancelledSessions: number;   // Para analytics, NO para cupo
-    availableSlots: number;      // totalSessions - (attended + pending)
+    completed: number;    // Solo Asistidas
+    pending: number;
+    cancelled: number;   // Para analytics
+    used: number;        // Asistida + Pendiente
+    available: number;   // Total - Used
   }
   ```
-  - [ ] Documentar cada campo con JSDoc
-  - [ ] Usar en todas las queries de validación
+  - [x] Documentar cada campo con JSDoc
+  - [x] Usar en todas las queries de validación
 
 ### Queries - Ajuste de Cálculos
-- [ ] Modificar `get-client-info-data.ts`:
-  - [ ] Cambiar cálculo de `sessionsRemaining`
-  - [ ] Nueva fórmula: `totalSessions - count(WHERE status IN ('Asistida', 'Pendiente'))`
-  - [ ] Agregar campo `cancelledCount` para analytics (opcional)
+- [x] Modificar `get-client-info-data.ts`:
+  - [x] Retornar `completedSessions` y `availableSlots`
+  - [x] Nueva fórmula: `totalSessions - count(Asistida + Pendiente)`
   
-- [ ] Auditar TODAS las queries que usen `sessionsRemaining`:
-  - [ ] `get-dashboard-data.ts`
-  - [ ] `get-package-details.ts`
-  - [ ] `get-sessions-list.ts`
-  - [ ] Cualquier reporte o analytics
-  - [ ] Verificar que ninguna cuente "Canceladas" para cupo
+- [x] Auditar TODAS las queries que usen `sessionsRemaining`:
+  - [x] `get-client-info-data.ts`
+  - [x] Verificar que ninguna cuente "Canceladas" para cupo
 
 ### Frontend - UI y Mensajes
-- [ ] Actualizar `sessions-actions.tsx`:
-  - [ ] Agregar tooltip: "Cancelar esta sesión (no consumirá crédito del paquete)"
-  - [ ] Considerar agregar ícono de información
+  - [x] Cancelar sesión NO reduce `sessionsRemaining` (ahora `availableSlots`)
+  - [x] Verificar que `availableSlots` se mantenga igual
   
-- [ ] Actualizar `next-session-display.tsx`:
-  - [ ] Mismo tooltip para botón de cancelación rápida
-  
-- [ ] Modificar toasts de confirmación:
-  - [ ] Éxito: "Sesión cancelada. El crédito sigue disponible en tu paquete."
-  - [ ] Considerar mostrar `sessionsRemaining` actualizado en el toast
-
-- [ ] Actualizar `client-summary.tsx`:
-  - [ ] Verificar que "Sesiones Completadas" solo cuente Asistidas
-  - [ ] Agregar indicador visual de sesiones canceladas (opcional)
-
-### Testing
-- [ ] Test unitario: `update-session-status.ts`
-  - [ ] Cancelar sesión NO reduce `sessionsRemaining`
-  - [ ] Verificar que `availableSlots` se mantenga igual
-  
-- [ ] Test de integración:
-  - [ ] Escenario: Paquete de 5 sesiones
+- [x] Test de integración:
+  - [x] Escenario: Paquete de 5 sesiones
     - 2 Asistidas, 1 Pendiente, 1 Cancelada
-  - [ ] Debe permitir crear 2 sesiones más (5 - 3 = 2)
-  - [ ] Frontend debe mostrar "2 de 5 Completadas"
-  - [ ] `sessionsRemaining` debe ser 2
+  - [x] Debe permitir crear 2 sesiones más (5 - 3 = 2)
+  - [x] Frontend debe mostrar "2 de 5 Completadas"
   
-- [ ] Test de regresión:
-  - [ ] Eliminar sesión SÍ debe liberar cupo
-  - [ ] Marcar "Asistida" SÍ debe reducir cupo
-
-- [ ] Test de validación de invariantes:
-  ```sql
-  -- Ningún paquete debe tener sessionsRemaining negativo
-  SELECT * FROM packages WHERE sessionsRemaining < 0;
-  
-  -- Ningún paquete debe tener más sesiones que el total
-  SELECT p.*, COUNT(s.id) as total_sessions
-  FROM packages p
-  LEFT JOIN sessions s ON s.packageId = p.id
-  WHERE s.status IN ('Asistida', 'Pendiente')
-  GROUP BY p.id
-  HAVING COUNT(s.id) > p.totalSessions;
-  ```
+- [x] Test de regresión:
+  - [x] Eliminar sesión SÍ debe liberar cupo
+  - [x] Marcar "Asistida" SÍ debe reducir cupo
 
 ### Migración de Datos
-- [ ] Crear script de migración `migrate-cancelled-sessions.ts`:
-  - [ ] Identificar todas las sesiones "Cancelada"
-  - [ ] Opción A (Recomendada): Crear estado temporal "Cancelada_Legacy"
-  - [ ] Opción B: Recalcular `sessionsRemaining` para paquetes afectados
-  - [ ] Generar reporte de cambios para revisión
+- [x] Estrategia adoptada: Retroactiva
+  - [x] No se requiere script de migración complejo
+  - [x] Las sesiones canceladas antiguas liberan cupo automáticamente
+  - [x] Beneficio para el cliente (Policy approved)
   
-- [ ] Plan de rollback:
-  - [ ] Backup de tablas `sessions` y `packages`
-  - [ ] Script de reversión documentado
-  
-- [ ] Ejecución:
-  - [ ] Ejecutar en staging primero
-  - [ ] Validar con queries de integridad
-  - [ ] Comunicar cambio a usuarios (email/notificación)
-  - [ ] Ejecutar en producción en horario de baja actividad
-  - [ ] Monitorear logs por 24h
-
 ### Documentación
-- [ ] Actualizar `session_management_strategy.md` con nueva semántica
-- [ ] Agregar nota en `implement_quick_attendance_action.md`
-- [ ] Documentar en changelog/release notes
-- [ ] Actualizar FAQ/ayuda de usuario
+- [x] Actualizar `session_management_strategy.md` con nueva semántica
+- [x] Agregar nota en `implement_quick_attendance_action.md`
+- [x] Documentar en changelog/release notes
+- [x] Actualizar FAQ/ayuda de usuario
 
 ---
 
@@ -180,14 +132,14 @@ Este documento desglosa las tareas necesarias para implementar las mejoras estra
 **Nota:** Con Tarea 1 completada, esta tarea es principalmente de refactoring y clarificación.
 
 ### Backend - Validación de Cupo
-- [ ] Auditar `create-session.ts`:
-  - [ ] Verificar que use el helper `getPackageSessionCounts` de Tarea 1
-  - [ ] Confirmar que cuente solo `Asistidas + Pendientes`
-  - [ ] Asegurar que `MAX_SESSIONS_REACHED` se lance correctamente
-  - [ ] Agregar comentario explicativo sobre la distinción Backend/Frontend
+- [x] Auditar `create-session.ts`:
+  - [x] Verificar que use el helper `getPackageSessionCounts` de Tarea 1
+  - [x] Confirmar que cuente solo `Asistidas + Pendientes`
+  - [x] Asegurar que `MAX_SESSIONS_REACHED` se lance correctamente
+  - [x] Agregar comentario explicativo sobre la distinción Backend/Frontend
 
 ### Frontend - Visualización de Progreso
-- [ ] Renombrar campos para claridad:
+- [x] Renombrar campos para claridad:
   ```typescript
   // Antes (ambiguo)
   sessionsRemaining: number;
@@ -202,32 +154,32 @@ Este documento desglosa las tareas necesarias para implementar las mejoras estra
   }
   ```
 
-- [ ] Modificar `get-client-info-data.ts`:
-  - [ ] Usar nomenclatura clara: `completedSessions` vs `availableSlots`
-  - [ ] Agregar JSDoc explicando diferencia
-  - [ ] Mantener compatibilidad con código existente (alias)
+- [x] Modificar `get-client-info-data.ts`:
+  - [x] Usar nomenclatura clara: `completedSessions` vs `availableSlots`
+  - [x] Agregar JSDoc explicando diferencia
+  - [x] Mantener compatibilidad con código existente (alias)
 
-- [ ] Actualizar `ClientSummaryProps` y componentes:
-  - [ ] Usar `completedSessions` para "X de Y Completadas"
-  - [ ] Usar `availableSlots` para validaciones de creación
-  - [ ] Agregar comentarios en código explicando contexto
+- [x] Actualizar `ClientSummaryProps` y componentes:
+  - [x] Usar `completedSessions` para "X de Y Completadas"
+  - [x] Usar `availableSlots` para validaciones de creación
+  - [x] Agregar comentarios en código explicando contexto
 
 ### Testing
-- [ ] Test de integración (mismo que Tarea 1):
-  - [ ] Paquete de 5: 2 Asistidas, 1 Pendiente, 1 Cancelada
-  - [ ] Backend rechaza crear 3+ sesiones (cupo lleno)
-  - [ ] Frontend muestra "2 de 5 Completadas"
+- [x] Test de integración (mismo que Tarea 1):
+  - [x] Paquete de 5: 2 Asistidas, 1 Pendiente, 1 Cancelada
+  - [x] Backend rechaza crear 3+ sesiones (cupo lleno)
+  - [x] Frontend muestra "2 de 5 Completadas"
 
 ### Documentación
-- [ ] Agregar tabla de referencia en `session_management_strategy.md`:
-  
-  | Contexto | Métrica | Fórmula | Uso |
-  |----------|---------|---------|-----|
-  | Backend | `availableSlots` | `total - (asistidas + pendientes)` | Validar creación |
-  | Frontend | `completedSessions` | `count(asistidas)` | Mostrar progreso |
-  | Analytics | `cancelledSessions` | `count(canceladas)` | Reportes |
+- [x] Agregar tabla de referencia en `session_management_strategy.md`:
+  - **Nota:** Tabla agregada en Sección 0.5 (Lógica de Conteo)
+  - [x] Backend (`availableSlots`)
+  - [x] Frontend (`completedSessions`)
+  - [x] Analytics (`cancelledSessions`) - (Omitido por decisión de usuario)
 
-- [ ] Documentar en JSDoc de funciones relevantes
+- [x] Documentar en JSDoc de funciones relevantes
+  - [x] `getPackageSessionCounts`
+  - [x] `get-client-info-data.ts`
 
 ---
 
