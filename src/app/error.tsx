@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Home, RefreshCw } from "lucide-react";
+import { AlertTriangle, Home, LogIn, RefreshCw } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Button } from "@/core/ui/button";
@@ -19,6 +19,43 @@ export default function Error({
 
   const router = useRouter();
   const pathname = usePathname();
+
+  // Detectar si es un error de autenticación/sesión
+  const isAuthError =
+    error.message.includes("Debes iniciar sesión") ||
+    error.name === "UnauthorizedError" ||
+    error.message.includes("Unauthorized");
+
+  if (isAuthError) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
+        <div className="w-full max-w-md space-y-8 text-center animate-in fade-in zoom-in-95 duration-500">
+          <div className="space-y-4">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-muted">
+              <LogIn className="h-8 w-8 text-foreground/60" />
+            </div>
+            <div className="space-y-2">
+              <h1 className="text-2xl font-bold tracking-tight">
+                Sesión Expirada
+              </h1>
+              <p className="text-muted-foreground">
+                Tu sesión ha terminado. Por favor, inicia sesión nuevamente para
+                continuar.
+              </p>
+            </div>
+          </div>
+
+          <Button
+            onClick={() => (window.location.href = "/login")}
+            className="w-full gap-2"
+          >
+            <LogIn className="h-4 w-4" />
+            Ir al Login
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   const goHomeOrReset = () => {
     if (pathname === "/dashboard") {

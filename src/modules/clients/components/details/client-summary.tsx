@@ -27,11 +27,17 @@ interface ClientSummaryProps {
     activePackage: {
       id: string;
       type: string;
+
+      // Legacy but kept for compatibility if needed elsewhere, though we switch here
       sessionsRemaining: number;
       sessionsTotal: number;
       currentDebt: number;
       nextSessionDate: Date | null;
       nextSessionId?: string | null;
+
+      // ✅ New fields
+      completedSessions: number;
+      availableSlots: number;
     } | null;
   };
 }
@@ -56,15 +62,30 @@ export function ClientSummary({ client }: ClientSummaryProps) {
                 <Label className="text-muted-foreground text-sm">
                   Sesiones
                 </Label>
-                {client.activePackage.sessionsRemaining === 0 ? (
+                {/* 
+                  Usage of completedSessions (Only Asistida) for Progress 
+                  If all slots are used (availableSlots === 0) but not all attended, it shouldn't say "Completadas" maybe?
+                  Wait, "Completadas" implies "finished".
+                  If 10/10 slots are used but only 5 attended...
+                  The text "Completadas" only appears if `sessionsRemaining === 0`.
+                  Legacy logic: sessionsRemaining = Total - Asistida.
+                  So if Asistida == Total, verify "Completadas".
+                  
+                  If we use `availableSlots === 0`, it means "Cupo Lleno".
+                  So we should show "X / Y".
+
+                  Let's stick to showing explicitly: "X / Y".
+                  If X == Y, show "Completadas".
+                  X = completedSessions.
+                  Y = sessionsTotal.
+                 */}
+                {client.activePackage.completedSessions === client.activePackage.sessionsTotal ? (
                   <p className="font-semibold mt-1 text-blue-500 dark:text-blue-300">
                     Completadas
                   </p>
                 ) : (
                   <p className="font-semibold mt-1">
-                    {client.activePackage.sessionsTotal -
-                      client.activePackage.sessionsRemaining}{" "}
-                    / {client.activePackage.sessionsTotal}
+                    {client.activePackage.completedSessions} / {client.activePackage.sessionsTotal}
                   </p>
                 )}
               </div>
@@ -107,11 +128,12 @@ export function ClientSummary({ client }: ClientSummaryProps) {
                   variant="outline"
                   className="w-full"
                   onClick={() => setOpenAddSession(true)}
-                  disabled={client.activePackage.sessionsRemaining === 0}
+                  // ✅ Disable only if NO available slots (Full with Asistida + Pendiente)
+                  disabled={client.activePackage.availableSlots <= 0}
                 >
                   <CalendarCheck className="h-4 w-4 mr-2" />
-                  {client.activePackage.sessionsRemaining <= 0 ? (
-                    <span className="hidden lg:block">Completadas</span>
+                  {client.activePackage.availableSlots <= 0 ? (
+                    <span className="hidden lg:block">Sin cupo</span>
                   ) : (
                     <span className="hidden lg:block">Sesión</span>
                   )}

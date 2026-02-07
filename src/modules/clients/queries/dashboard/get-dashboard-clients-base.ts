@@ -6,6 +6,7 @@ import {
   getPackageSessionsTotal,
   selectActivePackage,
   calculateClientTotalDebt,
+  getNextPendingSession,
 } from "@/shared/utils/package-utils";
 
 /**
@@ -76,9 +77,9 @@ export const getDashboardClientsBase = async (
     // Calculate total debt across ALL packages using centralized utility
     const totalDebt = calculateClientTotalDebt(client.packages);
 
-    const nextSession = activePackage?.sessions.find(
-      (s) => s.status === "Pendiente",
-    );
+    const nextSession = activePackage
+      ? getNextPendingSession(activePackage.sessions)
+      : undefined;
 
     // Calculate UI status based on business logic
     let estatusPaqueteUI: "Activo" | "Terminado" | null = null;

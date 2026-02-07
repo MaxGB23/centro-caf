@@ -36,6 +36,9 @@ interface ClientDetailViewProps {
       sessionsTotal: number;
       currentDebt: number;
       nextSessionDate: Date | null;
+      // ✅ New fields matching getClientInfoData return type
+      completedSessions: number;
+      availableSlots: number;
     } | null;
   };
 

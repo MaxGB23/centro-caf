@@ -48,7 +48,7 @@ export function PackageActions({ pkg }: PackageActionsProps) {
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Acciones</DropdownMenuLabel>
           <DropdownMenuItem onClick={() => setOpenAddPayment(true)}>
-            <DollarSign className="mr-2 h-4 w-4" />
+            <DollarSign className="mr-2 h-4 w-4 text-green-600 dark:text-green-300" />
             Agregar pago
           </DropdownMenuItem>
           <DropdownMenuItem
@@ -58,7 +58,7 @@ export function PackageActions({ pkg }: PackageActionsProps) {
               setOpenAddSession(true);
             }}
           >
-            <CalendarCheck className="mr-2 h-4 w-4" />
+            <CalendarCheck className="mr-2 h-4 w-4 text-blue-500 dark:text-blue-300" />
             Agregar asistencia
             {pkg.sessionsCompleted >= pkg.sessionsTotal && (
               <span className="ml-2 text-xs text-muted-foreground">
@@ -67,7 +67,7 @@ export function PackageActions({ pkg }: PackageActionsProps) {
             )}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setOpenEditPackage(true)}>
-            <Edit className="mr-2 h-4 w-4" />
+            <Edit className="mr-2 h-4 w-4 text-blue-500 dark:text-blue-300" />
             Editar paquete
           </DropdownMenuItem>
           <DropdownMenuSeparator />

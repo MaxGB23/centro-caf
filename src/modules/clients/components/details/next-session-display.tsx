@@ -4,6 +4,11 @@ import { CheckCircle, XCircle } from "lucide-react";
 
 import { Button } from "@/core/ui/button";
 import { Label } from "@/core/ui/label";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/core/ui/tooltip";
 
 import { isBrowserLocalTodayOrPast, isPastDate } from "@/shared/utils/date-helpers";
 import {
@@ -103,28 +108,40 @@ export function NextSessionDisplay({
           {(canMarkAttended || canCancel) && (
             <div className="flex gap-2 ">
               {canMarkAttended && (
-                <Button
-                  variant="ghost"
-                  className="p-0! h-6! hover:text-blue-600 dark:hover:text-green-300 hover:bg-transparent"
-                  onClick={() =>
-                    onUpdateStatus(activePackage.nextSessionId!, "Asistida")
-                  }
-                  disabled={isPending}
-                >
-                  <CheckCircle className="size-4" />
-                </Button>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      className="p-0! h-6!  hover:text-blue-600 dark:hover:text-green-300 hover:bg-transparent dark:hover:bg-transparent"
+                      onClick={() =>
+                        onUpdateStatus(activePackage.nextSessionId!, "Asistida")
+                      }
+                      disabled={isPending}
+                    >
+                      <CheckCircle className="size-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>Marcar como asistida</TooltipContent>
+                </Tooltip>
               )}
               {canCancel && (
-                <Button
-                  variant="ghost"
-                  className="p-0! h-6! hover:text-destructive hover:bg-transparent"
-                  onClick={() =>
-                    onUpdateStatus(activePackage.nextSessionId!, "Cancelada")
-                  }
-                  disabled={isPending}
-                >
-                  <XCircle className="size-4" />
-                </Button>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      className="p-0! h-6! hover:text-destructive hover:bg-transparent dark:hover:bg-transparent"
+                      onClick={() =>
+                        onUpdateStatus(activePackage.nextSessionId!, "Cancelada")
+                      }
+                      disabled={isPending}
+                    >
+                      <XCircle className="size-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    Cancelar sesión (Libera cupo)
+                  </TooltipContent>
+                </Tooltip>
               )}
             </div>
           )}

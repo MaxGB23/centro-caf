@@ -36,7 +36,7 @@ export function PaymentActions({ payment }: PaymentActionsProps) {
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Acciones</DropdownMenuLabel>
           <DropdownMenuItem onClick={() => setIsEditDialogOpen(true)}>
-            <Edit className="mr-2 h-4 w-4" />
+            <Edit className="mr-2 h-4 w-4 text-blue-500 dark:text-blue-300" />
             Editar pago
           </DropdownMenuItem>
           <DropdownMenuItem
