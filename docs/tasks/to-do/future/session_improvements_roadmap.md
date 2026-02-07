@@ -11,7 +11,7 @@ Este documento desglosa las tareas necesarias para implementar las mejoras estra
 **Objetivo**: Establecer la semántica clara de cada estado antes de implementar lógica de negocio.
 
 ### Definición de Estados
-- [ ] Documentar formalmente cada estado en `session_management_strategy.md`:
+- [x] Documentar formalmente cada estado en `session_management_strategy.md`:
   ```typescript
   enum SessionStatus {
     Pendiente,    // Agendada, no ha ocurrido aún pero si cuenta para el total de sesiones max del paquete
@@ -20,19 +20,25 @@ Este documento desglosa las tareas necesarias para implementar las mejoras estra
     // Futuro: NoShow? (No vino, consume crédito con penalización)
   }
   ```
-- [ ] Definir **invariantes del sistema**:
+- [x] Definir **invariantes del sistema**:
   ```typescript
   // Invariante 1: totalSessions >= (asistidas + pendientes)
   // Invariante 2: sessionsRemaining = totalSessions - (asistidas + pendientes)
   // Invariante 3: canceladas NO cuentan para cupo
   ```
-- [ ] Crear diagrama de transiciones de estado válidas
-- [ ] Documentar diferencia entre "Cancelada" vs "Eliminar sesión"
+- [x] Crear diagrama de transiciones de estado válidas
+- [x] Documentar diferencia entre "Cancelada" vs "Eliminar sesión"
 
 ### Validación con Cliente
-- [ ] Confirmar con cliente que "Cancelada" NO consume crédito
-- [ ] Confirmar que no se necesita estado "NoShow" (por ahora)
-- [ ] Aprobar plan de migración de datos históricos
+- [x] Confirmar con cliente que "Cancelada" NO consume crédito
+  - **Documento:** `task0_client_validation.md`
+  - **Estado:** ✅ APROBADO por MAXGB (2026-02-06)
+- [x] Confirmar que no se necesita estado "NoShow" (por ahora)
+  - **Decisión:** No se implementará por ahora
+- [x] Aprobar plan de migración de datos históricos
+  - **Decisión:** Proceder con Opción A (Cancelada_Legacy)
+  
+**📝 Nota:** Analytics/Reportes de canceladas NO se implementarán en esta fase ya que existe una sección dedicada de reportes.
 
 ---
 
