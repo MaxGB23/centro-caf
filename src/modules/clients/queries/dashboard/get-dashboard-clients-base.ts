@@ -1,8 +1,6 @@
 import { validateSession } from "@/core/auth/guards";
 import prisma from "@/core/db/prisma";
 import {
-  calculateTotalPaid,
-  formatSessionsString,
   getPackageSessionsTotal,
   selectActivePackage,
   calculateClientTotalDebt,

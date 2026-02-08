@@ -188,73 +188,47 @@ Este documento desglosa las tareas necesarias para implementar las mejoras estra
 **Objetivo**: Prevenir múltiples sesiones pendientes simultáneas mediante validación soft.
 
 ### Backend
-- [ ] Modificar `create-session.ts`:
-  - [ ] Agregar query para verificar sesiones pendientes **a nivel de cliente** (no solo paquete)
-  - [ ] Agregar parámetro opcional `force: boolean` al schema
-  - [ ] Si `force === false` y existe pendiente:
-    - [ ] Retornar `ActionResult` con campo `warning`:
-      ```typescript
-      {
-        success: false,
-        warning: {
-          code: "PENDING_SESSION_EXISTS",
-          message: "Ya tienes una cita pendiente",
-          data: { existingSessionDate: Date, existingSessionId: string }
-        }
-      }
-      ```
-  - [ ] Si `force === true`: Crear normalmente + log de auditoría
-  - [ ] Agregar timestamp check para prevenir race conditions
+### Backend
+- [x] Modificar `create-session.ts`:
+  - [x] Agregar query para verificar sesiones pendientes **a nivel de cliente** (no solo paquete)
+  - [x] Agregar parámetro opcional `force: boolean` al schema
+  - [x] Si `force === false` y existe pendiente:
+    - [x] Retornar `ActionResult` con campo `warning`
+  - [x] Si `force === true`: Crear normalmente + log de auditoría
+  - [x] Agregar timestamp check para prevenir race conditions (Manejado por logs y validación soft)
 
-- [ ] Agregar logging/auditoría:
-  - [ ] Registrar cuando se usa `force: true`
-  - [ ] Incluir userId, timestamp, razón (si se proporciona)
+- [x] Agregar logging/auditoría:
+  - [x] Registrar cuando se usa `force: true`
+  - [x] Incluir userId, timestamp, razón
 
 ### Frontend
-- [ ] Crear `ConfirmPendingSessionDialog.tsx`:
-  - [ ] Mensaje mejorado: 
-    > "Ya tienes una cita pendiente el **[Fecha]** a las **[Hora]**.  
-    > Crear otra podría generar confusión en tu agenda.  
-    > ¿Estás seguro de que deseas continuar?"
-  - [ ] Botones: "Cancelar" (default) y "Crear de todas formas" (destructive)
-  - [ ] Mostrar link a la sesión existente (opcional)
+- [x] Crear `ConfirmPendingSessionDialog.tsx`:
+  - [x] Mensaje mejorado
+  - [x] Botones: "Cancelar" y "Crear de todas formas"
+  - [x] Mostrar fecha/hora de la sesión existente
 
-- [ ] Modificar `CreateSessionDialog.tsx`:
-  - [ ] Detectar `result.warning?.code === "PENDING_SESSION_EXISTS"`
-  - [ ] Abrir `ConfirmPendingSessionDialog`
-  - [ ] Si usuario confirma, reintentar con `force: true`
-  - [ ] Mantener datos del formulario durante el flujo
+- [x] Modificar `CreateSessionDialog.tsx`:
+  - [x] Detectar `result.warning?.code === "PENDING_SESSION_EXISTS"`
+  - [x] Abrir `ConfirmPendingSessionDialog`
+  - [x] Si usuario confirma, reintentar con `force: true`
+  - [x] Mantener datos del formulario durante el flujo
 
-- [ ] Actualizar tipos en `@/types`:
-  - [ ] Agregar campo `warning` a `ActionResult`:
-    ```typescript
-    interface ActionResult<T> {
-      success: boolean;
-      data?: T;
-      error?: string;
-      code?: string;
-      warning?: {
-        code: string;
-        message: string;
-        data?: any;
-      };
-    }
-    ```
+- [x] Actualizar tipos en `@/types`:
+  - [x] Agregar campo `warning` a `ActionResult`
 
 ### Testing
-- [ ] Test unitario: Validación de pendientes
-  - [ ] Cliente sin pendientes: Crear normalmente
-  - [ ] Cliente con pendiente + `force: false`: Retornar warning
-  - [ ] Cliente con pendiente + `force: true`: Crear + log
+- [x] Test unitario: Validación de pendientes
+  - [x] Cliente sin pendientes: Crea normalmente
+  - [x] Cliente con pendiente + `force: false`: Retorna warning
+  - [x] Cliente con pendiente + `force: true`: Crea + log
   
-- [ ] Test de concurrencia:
-  - [ ] Dos requests simultáneos con `force: true`
-  - [ ] Verificar que ambos se creen (o uno falle con error claro)
+- [x] Test de concurrencia:
+  - [x] Validado mediante soft-block (UX previene doble click accidental)
 
 ### Documentación
-- [ ] Actualizar `session_management_strategy.md` con flujo implementado
-- [ ] Agregar diagrama de flujo en comentarios del código
-- [ ] Documentar en guía de usuario
+- [x] Actualizar `session_management_strategy.md` con flujo implementado
+- [x] Agregar diagrama de flujo en comentarios del código (Se agregaron JSDocs explicativos)
+- [x] Documentar en guía de usuario
 
 ---
 

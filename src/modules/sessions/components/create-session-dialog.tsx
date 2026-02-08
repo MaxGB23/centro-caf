@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/core/ui/button";
@@ -26,6 +26,7 @@ import {
 import { createSession } from "@/modules/sessions/actions/create-session";
 import { LoadingButton } from "@/shared/components/ui/loading-button";
 import { getCreateSessionDefaults } from "../utils";
+import { ConfirmPendingSessionDialog } from "./confirm-pending-session-dialog";
 import {
   type CreateSessionFormValues,
   createSessionFormSchema,
@@ -43,6 +44,9 @@ export function CreateSessionDialog({
   onOpenChange,
 }: CreateSessionDialogProps) {
   const [isPending, startTransition] = useTransition();
+  const [pendingWarning, setPendingWarning] = useState<{ date: string } | null>(
+    null,
+  );
 
   const defaultValues = getCreateSessionDefaults(packageId);
 
@@ -55,6 +59,7 @@ export function CreateSessionDialog({
   useEffect(() => {
     if (open) {
       form.reset(getCreateSessionDefaults(packageId));
+      setPendingWarning(null);
     }
   }, [packageId, open, form]);
 
@@ -67,6 +72,40 @@ export function CreateSessionDialog({
         sessionDate,
         sessionTime,
         status,
+        force: false,
+      });
+
+      if (!result.success && result.warning) {
+        if (result.warning.code === "PENDING_SESSION_EXISTS") {
+          setPendingWarning({
+            date: result.warning.data.existingSessionDate,
+          });
+          return;
+        }
+      }
+
+      if (!result.success) {
+        toast.error(result.error);
+        return;
+      }
+
+      toast.success("Sesión registrada correctamente");
+      form.reset(getCreateSessionDefaults(packageId));
+      onOpenChange(false);
+    });
+  }
+
+  function handleForceCreate() {
+    const data = form.getValues();
+    startTransition(async () => {
+      const { sessionDate, sessionTime, status } = data;
+
+      const result = await createSession({
+        packageId,
+        sessionDate,
+        sessionTime,
+        status,
+        force: true,
       });
 
       if (!result.success) {
@@ -76,6 +115,7 @@ export function CreateSessionDialog({
 
       toast.success("Sesión registrada correctamente");
       form.reset(getCreateSessionDefaults(packageId));
+      setPendingWarning(null);
       onOpenChange(false);
     });
   }
@@ -176,6 +216,15 @@ export function CreateSessionDialog({
           </DialogFooter>
         </form>
       </DialogContent>
+
+      {pendingWarning && (
+        <ConfirmPendingSessionDialog
+          open={!!pendingWarning}
+          onOpenChange={(isOpen) => !isOpen && setPendingWarning(null)}
+          onConfirm={handleForceCreate}
+          existingSession={{ date: pendingWarning.date }}
+        />
+      )}
     </Dialog>
   );
 }

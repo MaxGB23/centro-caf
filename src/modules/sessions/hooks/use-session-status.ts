@@ -27,7 +27,7 @@ export function useSessionStatus() {
       toast.success(
         status === "Asistida"
           ? "Sesión marcada como asistida"
-          : "Sesión cancelada. Espacio liberado para nueva sesión."
+          : "Sesión cancelada. Espacio liberado para nueva sesión"
       );
     });
   };

@@ -15,6 +15,7 @@ export const createSessionFormSchema = z.object({
     .regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Hora inválida"),
   status: sessionStatusEnum,
   notes: z.string().optional(),
+  force: z.boolean().optional().default(false),
 });
 
 export type CreateSessionFormValues = z.input<typeof createSessionFormSchema>;

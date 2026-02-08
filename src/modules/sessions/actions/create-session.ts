@@ -31,7 +31,7 @@ export async function createSession(data: CreateSessionActionInput): Promise<Act
   try {
     await validateEditorOrAdmin();
 
-    const { packageId, sessionDate, sessionTime, status } = result.data; // Now strings
+    const { packageId, sessionDate, sessionTime, status, force } = result.data;
 
     // Obtener el paquete para verificar el tipo y las sesiones existentes
     const clientPackage = await prisma.clientPackage.findUnique({
@@ -50,6 +50,38 @@ export async function createSession(data: CreateSessionActionInput): Promise<Act
     }
 
     const realClientId = clientPackage.clientId;
+
+    // ✅ Tarea 3: Validar "Solo una sesión pendiente"
+    // Buscamos si el cliente tiene OTRA sesión pendiente en CUALQUIER paquete
+    // Ordenamos por fecha ASC para mostrar la sesión más cercana (consistente con getNextPendingSession)
+    if (!force && status === "Pendiente") {
+      const pendingSession = await prisma.sessionRecord.findFirst({
+        where: {
+          clientPackage: { clientId: realClientId },
+          status: "Pendiente",
+        },
+        select: { sessionDate: true, id: true },
+        orderBy: { sessionDate: "asc" }, // ✅ Mostrar la sesión más cercana en el tiempo
+      });
+
+      if (pendingSession) {
+        return {
+          success: false,
+          warning: {
+            code: APP_ERROR_CODES.PENDING_SESSION_EXISTS,
+            message: getErrorMessage(APP_ERROR_CODES.PENDING_SESSION_EXISTS),
+            data: {
+              existingSessionDate: pendingSession.sessionDate,
+              existingSessionId: pendingSession.id,
+            },
+          },
+        };
+      }
+    } else if (force) {
+      console.info(
+        `[AUDIT] Session forced creation. Package: ${packageId}, Date: ${sessionDate}`,
+      );
+    }
 
     const maxSessions = getPackageSessionsTotal(clientPackage.packageType);
 
