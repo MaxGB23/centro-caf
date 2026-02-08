@@ -5,20 +5,16 @@ import { validateAdmin } from "@/core/auth/guards";
 import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 import { getErrorMessage } from "@/core/errors/error-mapping";
 import { handleActionError } from "@/core/errors/handle-action-error";
+import type { ActionResult } from "@/types";
 import {
   type UpdateUserActionInput,
   updateUserActionSchema,
 } from "../schemas";
 import { UserManagementService } from "../services/user-management.service";
 
-type UpdateUserResult =
-  | { success: true; data: void }
-  | { success: true; data: void; warning: string }
-  | { success: false; code: string; error: string };
-
 export async function updateUser(
   input: UpdateUserActionInput,
-): Promise<UpdateUserResult> {
+): Promise<ActionResult<void>> {
   const result = updateUserActionSchema.safeParse(input);
 
   if (!result.success) {
@@ -46,8 +42,13 @@ export async function updateUser(
 
     revalidatePath("/dashboard/administracion/usuarios");
 
+    // Si el servicio retorna un warning (ej: usuario actualizado pero contraseña falló)
+    // lo propagamos al cliente
     if (serviceResult?.warning) {
-      return { success: true, data: undefined, warning: serviceResult.warning };
+      return {
+        success: false,
+        warning: serviceResult.warning,
+      };
     }
 
     return { success: true, data: undefined };

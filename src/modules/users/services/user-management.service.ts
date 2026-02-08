@@ -4,6 +4,7 @@ import { secureHash } from "@/core/auth/crypto-utils";
 import prisma from "@/core/db/prisma";
 import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 import type { CreateUserFormValues, UpdateUserFormValues } from "../schemas";
+import { getErrorMessage } from "@/core/errors/error-mapping";
 
 export const UserManagementService = {
   /**
@@ -83,6 +84,9 @@ export const UserManagementService = {
 
     if (password) {
       try {
+        // 🧪 TESTING: Para probar el warning en la UI, descomenta la siguiente línea:
+        // throw new Error("Simulated password update failure");
+
         const hashedPassword = await secureHash(password);
         await prisma.account.updateMany({
           where: {
@@ -93,12 +97,17 @@ export const UserManagementService = {
             password: hashedPassword,
           },
         });
+
       } catch (error) {
         console.error("Error al actualizar la contraseña:", error);
-        // Retornar éxito parcial con advertencia
+        // Usuario actualizado exitosamente, pero contraseña falló
+        // Retornamos éxito con advertencia específica
         return {
           success: true,
-          warning: APP_ERROR_CODES.AUTH_FAILED_TO_UPDATE_PASSWORD,
+          warning: {
+            code: APP_ERROR_CODES.FAILED_TO_UPDATE_PASSWORD_PARTIAL,
+            message: getErrorMessage(APP_ERROR_CODES.FAILED_TO_UPDATE_PASSWORD_PARTIAL),
+          },
         };
       }
     }
