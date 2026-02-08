@@ -160,11 +160,11 @@ Como se definió previamente, esta acción es **atómica y exclusiva** para camb
 ## 2. Regla de Negocio: "Solo una Sesión Pendiente"
 Para evitar un calendario caos, se recomienda tener solo una cita futura a la vez, pero se permite flexibilidad si el usuario lo confirma explícitamente.
 
-- **Propuesta**: Detectar si ya existe una sesión `Pendiente` y advertir al usuario, pero permitir la creación si se desea.
-- **Implementación (Soft Block)**:
-  1.  **Server Action**: Recibe un flag opcional `force: boolean`.
-  2.  **Validación**:
-      - Si `force` es `false` y ya existe una pendiente: Retorna `result.warning` con el mensaje *"Ya existe una sesión pendiente el [Fecha]. ¿Deseas crear otra?"*.
+- **Objetivo**: Detectar si ya existe una sesión `Pendiente` y advertir al usuario, pero permitir la creación si se desea.
+- **Lógica Implementada**:
+  - **Server Action**: Recibe un flag opcional `force: boolean`.
+  - **Validación**:
+      - Si `force` es `false` y ya existe una pendiente: Retorna `result.warning`.
       - Si `force` es `true`: Omite la comprobación y crea la sesión.
 - **UI (Dialog)**:
   - Al recibir `warning`, muestra un `ConfirmDialog` al usuario.

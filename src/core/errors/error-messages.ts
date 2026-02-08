@@ -24,7 +24,9 @@ export const APP_ERRORS_ES = {
   MAX_SESSIONS_REACHED:
     "Se ha alcanzado el límite de sesiones para este paquete",
   SESSION_DATE_REQUIRED:
-    "La sesión no tiene fecha agendada. Edita la sesión para asignar una fecha antes de marcar asistencia.",
+    "La sesión no tiene fecha agendada. Edita la sesión para asignar una fecha antes de marcar asistencia",
+  PENDING_SESSION_EXISTS:
+    "Ya tienes una cita pendiente",
 
   // Auth
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
