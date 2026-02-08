@@ -3,6 +3,7 @@ import prisma from "@/core/db/prisma";
 import {
   calculateSessionsCompleted,
   calculateTotalPaid,
+  calculateUsedSlots,
   getPackageSessionsTotal,
 } from "@/shared/utils/package-utils";
 
@@ -27,6 +28,7 @@ export const getClientPackages = async (clientId: string) => {
   return packages.map((pkg) => {
     const paid = calculateTotalPaid(pkg.payments);
     const completed = calculateSessionsCompleted(pkg.sessions);
+    const used = calculateUsedSlots(pkg.sessions);
     const totalSessions = getPackageSessionsTotal(pkg.packageType);
 
     return {
@@ -36,6 +38,7 @@ export const getClientPackages = async (clientId: string) => {
       paid,
       debt: pkg.totalPrice - paid,
       sessionsCompleted: completed,
+      sessionsUsed: used,
       sessionsTotal: totalSessions,
       startDate: pkg.startDate,
       status: pkg.status,
