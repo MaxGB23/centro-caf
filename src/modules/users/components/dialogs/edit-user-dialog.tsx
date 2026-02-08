@@ -66,21 +66,20 @@ export function EditUserDialog({
         data: values,
       });
 
+      if (!result.success && result.warning) {
+        // Warning: datos actualizados pero con advertencia
+        toast.warning(result.warning.message);
+        setOpen(false);
+        return;
+      }
+
       if (!result.success) {
         toast.error(result.error);
         return;
       }
 
-      if ("warning" in result && result.warning) {
-        // Éxito parcial: datos actualizados pero contraseña falló
-        const warningMessage = getErrorMessage(result.warning);
-        toast.warning(
-          `Usuario actualizado, pero ${warningMessage.toLowerCase()}`,
-        );
-      } else {
-        // Éxito total
-        toast.success("Usuario actualizado");
-      }
+      // Éxito total
+      toast.success("Usuario actualizado");
       setOpen(false);
     });
   }

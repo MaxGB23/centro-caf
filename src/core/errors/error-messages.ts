@@ -8,6 +8,7 @@ export const APP_ERRORS_ES = {
   USER_ALREADY_EXISTS: "El usuario ya existe",
   USER_NOT_FOUND: "Usuario no encontrado",
   CANNOT_DELETE_SELF: "No puedes eliminar tu propia cuenta",
+  USER_UPDATE_WARNING: "Hubo un problema al actualizar algunos datos",
 
   // Package
   PACKAGE_CODE_ALREADY_EXISTS: "Este código de paquete ya existe",
@@ -40,7 +41,10 @@ export const APP_ERRORS_ES = {
   FAILED_TO_GET_SESSION: "No se pudo obtener la sesión, intenta de nuevo",
   FAILED_TO_GET_USER_INFO:
     "No se pudo obtener la información del usuario, intenta de nuevo",
+  AUTH_FAILED_TO_UPDATE_PASSWORD: "No se pudo actualizar la contraseña",
   FAILED_TO_UPDATE_PASSWORD: "No se pudo actualizar la contraseña",
+  // Exito parcial 
+  FAILED_TO_UPDATE_PASSWORD_PARTIAL: "Datos actualizados, pero no se pudo actualizar la contraseña",
   ACCOUNT_NOT_FOUND: "Cuenta no encontrada",
   INVALID_TOKEN: "Token inválido",
   PASSWORD_TOO_SHORT: "La contraseña es demasiado corta",
