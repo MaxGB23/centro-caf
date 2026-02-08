@@ -48,19 +48,19 @@ export function PackageActions({ pkg }: PackageActionsProps) {
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Acciones</DropdownMenuLabel>
           <DropdownMenuItem onClick={() => setOpenAddPayment(true)}>
-            <DollarSign className="mr-2 h-4 w-4 text-green-600 dark:text-green-300" />
+            <DollarSign className="mr-2 h-4 w-4" />
             Agregar pago
           </DropdownMenuItem>
           <DropdownMenuItem
-            disabled={pkg.sessionsCompleted >= pkg.sessionsTotal}
+            disabled={pkg.sessionsUsed >= pkg.sessionsTotal}
             onClick={() => {
-              if (pkg.sessionsCompleted >= pkg.sessionsTotal) return;
+              if (pkg.sessionsUsed >= pkg.sessionsTotal) return;
               setOpenAddSession(true);
             }}
           >
-            <CalendarCheck className="mr-2 h-4 w-4 text-blue-500 dark:text-blue-300" />
+            <CalendarCheck className="mr-2 h-4 w-4" />
             Agregar asistencia
-            {pkg.sessionsCompleted >= pkg.sessionsTotal && (
+            {pkg.sessionsUsed >= pkg.sessionsTotal && (
               <span className="ml-2 text-xs text-muted-foreground">
                 (Límite alcanzado)
               </span>

@@ -7,6 +7,7 @@ export type PackageRow = {
   paid: number;
   debt: number;
   sessionsCompleted: number;
+  sessionsUsed: number;
   sessionsTotal: number;
   startDate: Date;
   status: PackageStatus;
