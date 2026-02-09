@@ -79,7 +79,7 @@ export function EditUserDialog({
       }
 
       // Éxito total
-      toast.success("Usuario actualizado");
+      toast.success("Usuario actualizado correctamente");
       setOpen(false);
     });
   }
