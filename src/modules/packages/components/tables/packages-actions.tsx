@@ -2,6 +2,7 @@
 
 import {
   CalendarCheck,
+  CheckCircle2,
   DollarSign,
   Edit,
   MoreHorizontal,
@@ -21,6 +22,7 @@ import {
 
 import { DeletePackageDialog } from "@/modules/packages/components/delete-package-dialog";
 import { EditPackageDialog } from "@/modules/packages/components/edit-package-dialog";
+import { TerminatePackageDialog } from "@/modules/packages/components/terminate-package-dialog";
 import { CreatePaymentDialog } from "@/modules/payments/components/create-payment-dialog";
 import { CreateSessionDialog } from "@/modules/sessions/components/create-session-dialog";
 
@@ -39,7 +41,10 @@ export function PackageActions({
   const [openAddPayment, setOpenAddPayment] = useState(false);
   const [openAddSession, setOpenAddSession] = useState(false);
   const [openEditPackage, setOpenEditPackage] = useState(false);
+  const [openTerminatePackage, setOpenTerminatePackage] = useState(false);
   const [openDeletePackage, setOpenDeletePackage] = useState(false);
+
+  const isTerminated = pkg.status === "Terminado";
 
   return (
     <div className="text-center">
@@ -57,9 +62,9 @@ export function PackageActions({
             Agregar pago
           </DropdownMenuItem>
           <DropdownMenuItem
-            disabled={pkg.sessionsUsed >= pkg.sessionsTotal}
+            disabled={pkg.sessionsUsed >= pkg.sessionsTotal || isTerminated}
             onClick={() => {
-              if (pkg.sessionsUsed >= pkg.sessionsTotal) return;
+              if (pkg.sessionsUsed >= pkg.sessionsTotal || isTerminated) return;
               setOpenAddSession(true);
             }}
           >
@@ -75,6 +80,17 @@ export function PackageActions({
             <Edit className="mr-2 h-4 w-4 text-blue-500 dark:text-blue-300" />
             Editar paquete
           </DropdownMenuItem>
+
+          {!isTerminated && (
+            <DropdownMenuItem
+              onClick={() => setOpenTerminatePackage(true)}
+              className="text-amber-600 focus:text-amber-600 dark:text-amber-500 dark:focus:text-amber-500"
+            >
+              <CheckCircle2 className="mr-2 h-4 w-4" />
+              Terminar paquete
+            </DropdownMenuItem>
+          )}
+
           <DropdownMenuSeparator />
           <DropdownMenuItem
             className="text-destructive focus:text-destructive"
@@ -103,6 +119,12 @@ export function PackageActions({
         open={openEditPackage}
         onOpenChange={setOpenEditPackage}
         availablePackages={packageDefinitions}
+      />
+
+      <TerminatePackageDialog
+        packageId={pkg.id}
+        open={openTerminatePackage}
+        onOpenChange={setOpenTerminatePackage}
       />
 
       <DeletePackageDialog

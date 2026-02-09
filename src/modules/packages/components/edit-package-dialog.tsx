@@ -26,7 +26,7 @@ import {
 } from "@/core/ui/select";
 import { updatePackage } from "@/modules/packages/actions/update-package";
 import { LoadingButton } from "@/shared/components/ui/loading-button";
-import { packageCosts } from "@/shared/constants/packages";
+
 import type { PackageDefinition } from "@/core/db/generated/prisma/client";
 import {
   type PackageStatus,
@@ -42,6 +42,7 @@ interface EditPackageDialogProps {
     type: PackageType;
     cost: number;
     status: PackageStatus;
+    startDate: Date;
   };
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -71,13 +72,14 @@ export function EditPackageDialog({
 
   function onSubmit(data: UpdatePackageFormValues) {
     startTransition(async () => {
-      const { packageType, totalPrice, status } = data;
+      const { packageType, totalPrice, status, startDate } = data;
 
       const result = await updatePackage({
         packageId: pkg.id,
         packageType,
         totalPrice,
         status,
+        startDate,
       });
 
       if (!result.success) {
@@ -135,9 +137,7 @@ export function EditPackageDialog({
                             );
                             if (p) form.setValue("totalPrice", p.price);
                           } else {
-                            // Fallback
-                            const newCost = packageCosts[value as any];
-                            if (newCost) form.setValue("totalPrice", newCost);
+                            // Fallback removed
                           }
                         }}
                         value={field.value}
@@ -193,6 +193,26 @@ export function EditPackageDialog({
 
                 <Controller
                   control={form.control}
+                  name="startDate"
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel htmlFor="edit-package-date">
+                        Fecha de inicio
+                      </FieldLabel>
+                      <Input
+                        {...field}
+                        id="edit-package-date"
+                        type="date"
+                      />
+                      {fieldState.error && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </Field>
+                  )}
+                />
+
+                <Controller
+                  control={form.control}
                   name="status"
                   render={({ field }) => (
                     <div className="grid gap-2">
@@ -235,6 +255,6 @@ export function EditPackageDialog({
           </DialogFooter>
         </form>
       </DialogContent>
-    </Dialog>
+    </Dialog >
   );
 }

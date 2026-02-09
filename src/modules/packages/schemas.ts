@@ -39,6 +39,9 @@ export const updatePackageFormSchema = z.object({
   packageType: packageTypeEnum,
   totalPrice: z.coerce.number().min(0, "El precio debe ser mayor o igual a 0"),
   status: packageStatusEnum,
+  startDate: z.string().refine((date) => !isNaN(Date.parse(date)), {
+    message: "Fecha inválida",
+  }),
 });
 
 export type UpdatePackageFormValues = z.input<typeof updatePackageFormSchema>;
@@ -63,3 +66,13 @@ export const deletePackageActionSchema = z.object({
 });
 
 export type DeletePackageActionValues = z.infer<typeof deletePackageActionSchema>;
+
+/**
+ *  Terminate Package Schema
+ *  @description Schema for terminating a package (setting status to "Terminado")
+ */
+export const terminatePackageActionSchema = z.object({
+  packageId: z.string().uuid(),
+});
+
+export type TerminatePackageActionValues = z.infer<typeof terminatePackageActionSchema>;

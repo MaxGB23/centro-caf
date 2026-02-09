@@ -4,7 +4,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { Calendar } from "lucide-react";
 
 import { type PackageType } from "@/modules/packages/schemas";
-import { packageNames } from "@/shared/constants/packages";
+
 import { formatCurrency, formatPaymentDate } from "@/shared/utils/format";
 
 import { PaymentActions } from "./payments-actions";
@@ -39,7 +39,7 @@ export const columns: ColumnDef<PaymentRow>[] = [
     header: "Paquete",
     cell: ({ row }) => {
       const type = row.getValue("packageType") as PackageType;
-      return <div>{packageNames[type] || "No especificado"}</div>;
+      return <div>{type || "No especificado"}</div>;
     },
   },
   {

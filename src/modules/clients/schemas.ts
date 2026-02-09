@@ -5,7 +5,7 @@ import { z } from "zod";
  */
 export const clientStatusEnum = z.enum(["Activo", "Inactivo"]);
 export const packageStatusEnum = z.enum(["Activo", "Terminado"]);
-export const packageTypeEnum = z.enum(["S1", "S5", "S10", "S15", "S20"]);
+export const packageTypeEnum = z.string();
 
 export type ClientStatus = z.infer<typeof clientStatusEnum>;
 export type PackageStatus = z.infer<typeof packageStatusEnum>;

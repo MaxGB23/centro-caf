@@ -17,7 +17,7 @@ import { PaymentsList } from "@/modules/payments/components/tables/payments-list
 import { SessionsList } from "@/modules/sessions/components/tables/sessions-list";
 import { PaymentRow } from "@/modules/payments/components/tables/types";
 import { SessionRow } from "@/modules/sessions/components/tables/types";
-import { packageNames } from "@/shared/constants/packages";
+
 import { formatPackageDate } from "@/shared/utils/format";
 import { HistorySummary } from "./history-summary";
 
@@ -137,7 +137,7 @@ export function ClientHistory({
                 <SelectItem value="all">Todos los paquetes</SelectItem>
                 {packages.map((pkg) => (
                   <SelectItem key={pkg.id} value={pkg.id}>
-                    {packageNames[pkg.type] || pkg.type} -{" "}
+                    {pkg.type} -{" "}
                     {formatPackageDate(pkg.startDate)}
                   </SelectItem>
                 ))}
