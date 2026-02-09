@@ -179,7 +179,7 @@ export default function ProfileInfoPage({ user }: ProfileInfoPageProps) {
                     <AvatarFallback className="text-3xl font-semibold bg-primary text-primary-foreground">
                       {profileData.name
                         .split(" ")
-                        .map((n) => n[0])
+                        .map((n) => Array.from(n)[0])
                         .join("")}
                     </AvatarFallback>
                   </Avatar>
@@ -218,7 +218,7 @@ export default function ProfileInfoPage({ user }: ProfileInfoPageProps) {
                   </h1>
                   <Badge variant="outline" className="px-2.5 py-1.5 mt-2">
                     <profileData.RoleIcon className={cn("size-3.5!", roleStyles[profileData.roleKey] || "text-gray-500")} />
-                    <span className="text-sm">{profileData.roleEn}</span>
+                    <span className="text-sm">{profileData.role}</span>
                   </Badge>
                 </div>
                 <p className="text-lg text-muted-foreground">
@@ -311,7 +311,7 @@ export default function ProfileInfoPage({ user }: ProfileInfoPageProps) {
                           className="bg-muted"
                         />
                         <p className="text-xs text-muted-foreground">
-                          El email no puede ser modificado
+                          Solicita el cambio de correo al administrador
                         </p>
                       </div>
 

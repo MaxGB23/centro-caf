@@ -200,12 +200,12 @@ export function SignupForm({
         )}
         {/* BOTONES */}
         <Field className="grid grid-cols-2 gap-2">
-          <Link href="/dashboard" prefetch={false}>
-            <Button variant="outline" className="w-full">
+          <Button variant="outline" className="w-full" asChild>
+            <Link href="/dashboard" prefetch={false}>
               <HomeIcon />
               Regresar
-            </Button>
-          </Link>
+            </Link>
+          </Button>
           <LoadingButton type="submit" loading={isLoading}>
             <UserPlusIcon />
             Crear cuenta
