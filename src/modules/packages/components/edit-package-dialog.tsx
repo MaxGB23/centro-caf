@@ -66,22 +66,9 @@ export function EditPackageDialog({
     }
   }, [pkg, open, form]);
 
-  // Watch package type to update price in edit form
-  const watchedEditPackageType = form.watch("packageType");
-  useEffect(() => {
-    if (
-      open &&
-      watchedEditPackageType &&
-      packageCosts[watchedEditPackageType]
-    ) {
-      // Only update price if it's not the initial load to preserve custom prices if any
-      // For now, let's just update it to standard cost when type changes
-      form.setValue("totalPrice", packageCosts[watchedEditPackageType]);
-    }
-  }, [watchedEditPackageType, open, form]);
+  // Watch package type removed to prevent overwriting custom prices on load
 
   function onSubmit(data: UpdatePackageFormValues) {
-
     startTransition(async () => {
       const { packageType, totalPrice, status } = data;
 
@@ -131,7 +118,14 @@ export function EditPackageDialog({
                     <div className="grid gap-2">
                       <Label htmlFor="edit-package-type">Tipo de paquete</Label>
                       <Select
-                        onValueChange={field.onChange}
+                        onValueChange={(value) => {
+                          field.onChange(value);
+                          // Only update price when user manually changes the type
+                          const newCost = packageCosts[value as PackageType];
+                          if (newCost) {
+                            form.setValue("totalPrice", newCost);
+                          }
+                        }}
                         value={field.value}
                         disabled={isPending}
                       >
