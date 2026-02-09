@@ -2,8 +2,8 @@ import { validateSession } from "@/core/auth/guards";
 import prisma from "@/core/db/prisma";
 import {
   calculateSessionsCompleted,
-  getPackageSessionsTotal,
 } from "@/shared/utils/package-utils";
+import { getCachedPackageDefinitions } from "@/modules/package-definitions/queries/get-cached-package-definitions";
 
 /**
  * Fetch session summary for a package.
@@ -11,17 +11,21 @@ import {
  */
 export async function getPackageSessionsSummary(packageId: string) {
   await validateSession();
-  const packageData = await prisma.clientPackage.findUnique({
-    where: { id: packageId },
-    select: {
-      packageType: true,
-      sessions: {
-        select: {
-          status: true,
+
+  const [packageData, packageDefinitions] = await Promise.all([
+    prisma.clientPackage.findUnique({
+      where: { id: packageId },
+      select: {
+        packageType: true,
+        sessions: {
+          select: {
+            status: true,
+          },
         },
       },
-    },
-  });
+    }),
+    getCachedPackageDefinitions(),
+  ]);
 
   if (!packageData) {
     return {
@@ -30,8 +34,11 @@ export async function getPackageSessionsSummary(packageId: string) {
     };
   }
 
+  const def = packageDefinitions.find(d => d.id === packageData.packageType);
+  const totalCount = def ? def.sessions : 0;
+
   return {
     completedCount: calculateSessionsCompleted(packageData.sessions),
-    totalCount: getPackageSessionsTotal(packageData.packageType),
+    totalCount,
   };
 }

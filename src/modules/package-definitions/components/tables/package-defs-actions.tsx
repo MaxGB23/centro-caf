@@ -1,7 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
-import { toast } from "sonner";
+import { useState } from "react";
 import { MoreHorizontal, Pencil, Power, PowerOff } from "lucide-react";
 
 import { Button } from "@/core/ui/button";
@@ -13,32 +12,20 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/core/ui/dropdown-menu";
-import { togglePackageStatus } from "../../actions/toggle-package-status";
 import type { PackageDef } from "../../schemas";
+import { EditPackageDefDialog } from "../dialogs/edit-package-def-dialog";
+import { ArchiveConfirmDialog } from "../dialogs/archive-confirm-dialog";
 
 interface PackageDefActionsProps {
   pkg: PackageDef;
 }
 
 export function PackageDefActions({ pkg }: PackageDefActionsProps) {
-  const [isPending, startTransition] = useTransition();
-
-  const handleToggleStatus = () => {
-    startTransition(async () => {
-      const result = await togglePackageStatus({ id: pkg.id });
-
-      if (result.success) {
-        toast.success(
-          `Paquete ${pkg.status === "Activo" ? "desactivado" : "activado"} correctamente`
-        );
-      } else {
-        toast.error(result.error);
-      }
-    });
-  };
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [showArchiveDialog, setShowArchiveDialog] = useState(false);
 
   return (
-    <>
+    <div className="text-center">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="h-8 w-8 p-0">
@@ -48,19 +35,13 @@ export function PackageDefActions({ pkg }: PackageDefActionsProps) {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Acciones</DropdownMenuLabel>
-          <DropdownMenuItem
-            onClick={() => {
-              // TODO: Open edit dialog
-              toast.info("Próximamente: Editar paquete");
-            }}
-          >
+          <DropdownMenuItem onClick={() => setShowEditDialog(true)}>
             <Pencil className="mr-2 h-4 w-4" />
             Editar
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            onClick={handleToggleStatus}
-            disabled={isPending}
+            onClick={() => setShowArchiveDialog(true)}
             className={pkg.status === "Activo" ? "text-destructive" : "text-green-600"}
           >
             {pkg.status === "Activo" ? (
@@ -77,6 +58,18 @@ export function PackageDefActions({ pkg }: PackageDefActionsProps) {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-    </>
+
+      <EditPackageDefDialog
+        open={showEditDialog}
+        onOpenChange={setShowEditDialog}
+        pkg={pkg}
+      />
+
+      <ArchiveConfirmDialog
+        open={showArchiveDialog}
+        onOpenChange={setShowArchiveDialog}
+        pkg={pkg}
+      />
+    </div>
   );
 }

@@ -5,14 +5,12 @@ import {
   getCDMXMonthRange,
 } from "@/shared/utils/date-helpers";
 import {
-  calculateSessionsCompleted,
-  calculateTotalPaid,
-  formatSessionsString,
-  getPackageSessionsTotal,
   selectActivePackage,
   calculateClientTotalDebt,
   getNextPendingSession,
+  calculateSessionsCompleted,
 } from "@/shared/utils/package-utils";
+import { getCachedPackageDefinitions } from "@/modules/package-definitions/queries/get-cached-package-definitions";
 
 /**
  * Fetch all clients with their packages for the dashboard.
@@ -24,32 +22,30 @@ import {
 export async function getDashboardClients() {
   await validateSession();
 
-  const clients = await prisma.client.findMany({
-    include: {
-      packages: {
-        include: {
-          sessions: {
-            orderBy: { sessionDate: "asc" },
+  const [clients, packageDefinitions] = await Promise.all([
+    prisma.client.findMany({
+      include: {
+        packages: {
+          include: {
+            sessions: {
+              orderBy: { sessionDate: "asc" },
+            },
+            payments: true,
           },
-          payments: true,
+          orderBy: { startDate: "desc" },
         },
-        orderBy: { startDate: "desc" },
       },
-    },
-    orderBy: { createdAt: "desc" },
-  });
+      orderBy: { createdAt: "desc" },
+    }),
+    getCachedPackageDefinitions(),
+  ]);
+
+  // Create lookup map for packages
+  const packageMap = new Map(packageDefinitions.map((def) => [def.id, def]));
 
   return clients.map((client) => {
     // Select active package using shared utility
     const activePackage = selectActivePackage(client.packages);
-
-    // const sessionsUsed = activePackage
-    //   ? calculateSessionsCompleted(activePackage.sessions)
-    //   : 0;
-
-    // const totalSessions = activePackage
-    //   ? getPackageSessionsTotal(activePackage.packageType)
-    //   : 0;
 
     // Calculate total debt across ALL packages using centralized utility
     const totalDebt = calculateClientTotalDebt(client.packages);
@@ -70,16 +66,24 @@ export async function getDashboardClients() {
       }
     }
 
+    // Dynamic sessions calculation
+    let totalSessions = 0;
+    let sessionsDisplay = "0 / 0";
+
+    if (activePackage) {
+      const def = packageMap.get(activePackage.packageType);
+      totalSessions = def ? def.sessions : 0;
+      const completed = calculateSessionsCompleted(activePackage.sessions);
+      sessionsDisplay = `${completed} / ${totalSessions}`;
+    }
+
     return {
       id: client.id,
       name: client.name,
       age: client.age,
       pathology: client.pathology,
       activePackage: activePackage?.packageType ?? null,
-      sessionsDisplay: formatSessionsString(
-        activePackage?.packageType ?? "",
-        activePackage?.sessions ?? [],
-      ),
+      sessionsDisplay,
       clientStatus: client.status,
       packageStatus: estatusPaqueteUI,
       totalDebt,

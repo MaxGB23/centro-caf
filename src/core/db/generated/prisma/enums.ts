@@ -19,9 +19,15 @@ export type Role = (typeof Role)[keyof typeof Role]
 
 
 export const Position = {
+  Propietario: 'Propietario',
   Fisioterapeuta: 'Fisioterapeuta',
+  Asistente: 'Asistente',
   Secretaria: 'Secretaria',
   Secretario: 'Secretario',
+  Doctor: 'Doctor',
+  Doctora: 'Doctora',
+  Desarrollador: 'Desarrollador',
+  Invitado: 'Invitado',
   Otro: 'Otro'
 } as const
 
@@ -38,8 +44,6 @@ export type ClientStatus = (typeof ClientStatus)[keyof typeof ClientStatus]
 
 export const PackageStatus = {
   Activo: 'Activo',
-  Adeudo: 'Adeudo',
-  Pagado: 'Pagado',
   Terminado: 'Terminado'
 } as const
 
@@ -57,6 +61,7 @@ export type SessionStatus = (typeof SessionStatus)[keyof typeof SessionStatus]
 
 export const PaymentType = {
   Efectivo: 'Efectivo',
+  Transferencia: 'Transferencia',
   Otro: 'Otro'
 } as const
 

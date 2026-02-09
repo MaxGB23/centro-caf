@@ -11,10 +11,10 @@ import { handleActionError } from "@/core/errors/handle-action-error";
 import { parseCDMXToUTC } from "@/shared/utils/date-helpers";
 import {
   calculateUsedSlots,
-  getPackageSessionsTotal,
 } from "@/shared/utils/package-utils";
 import type { ActionResult } from "@/types";
 import { updateSessionActionSchema, type UpdateSessionActionInput } from "../schemas";
+import { getCachedPackageDefinitions } from "@/modules/package-definitions/queries/get-cached-package-definitions";
 
 export async function updateSession(data: UpdateSessionActionInput): Promise<ActionResult<SessionRecord>> {
   const result = updateSessionActionSchema.safeParse(data);
@@ -56,7 +56,11 @@ export async function updateSession(data: UpdateSessionActionInput): Promise<Act
 
     if (isResurrecting) {
       const { clientPackage } = existingSession;
-      const maxSessions = getPackageSessionsTotal(clientPackage.packageType);
+
+      const definitions = await getCachedPackageDefinitions();
+      const def = definitions.find(d => d.id === clientPackage.packageType);
+      const maxSessions = def ? def.sessions : 0;
+
       const usedSlots = calculateUsedSlots(clientPackage.sessions);
 
       if (usedSlots >= maxSessions) {

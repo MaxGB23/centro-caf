@@ -1,6 +1,11 @@
 "use client";
 
-import { Button } from "@/core/ui/button";
+import { useTransition, useEffect } from "react";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
+
 import {
   Dialog,
   DialogContent,
@@ -9,9 +14,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/core/ui/dialog";
-import { Field, FieldGroup, FieldLabel } from "@/core/ui/field";
 import { Input } from "@/core/ui/input";
-import { LoadingButton } from "@/shared/components/ui/loading-button";
+import { Textarea } from "@/core/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -19,101 +23,233 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/core/ui/select";
-import type { PackageDef } from "../../schemas";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/core/ui/field";
+import { LoadingButton } from "@/shared/components/ui/loading-button";
+import { Button } from "@/core/ui/button";
 
-interface UpdatePackageDefDialogProps {
+import { updatePackageDef } from "../../actions/update-package-def";
+import { updatePackageDefSchema, type UpdatePackageDefInput, type PackageDef } from "../../schemas";
+
+interface EditPackageDefDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  packageDef: PackageDef | null;
+  pkg: PackageDef;
 }
 
-export function UpdatePackageDefDialog({
+export function EditPackageDefDialog({
   open,
   onOpenChange,
-  packageDef,
-}: UpdatePackageDefDialogProps) {
-  if (!packageDef) return null;
+  pkg,
+}: EditPackageDefDialogProps) {
+  const [isPending, startTransition] = useTransition();
+
+  const form = useForm({
+    resolver: zodResolver(updatePackageDefSchema),
+    defaultValues: {
+      id: pkg.id,
+      name: pkg.name,
+      price: pkg.price,
+      status: pkg.status as "Activo" | "Inactivo",
+      description: pkg.description || "",
+    },
+  });
+
+  // Reset form when package changes or dialog opens
+  useEffect(() => {
+    if (open) {
+      form.reset({
+        id: pkg.id,
+        name: pkg.name,
+        price: pkg.price,
+        status: pkg.status as "Activo" | "Inactivo",
+        description: pkg.description || "",
+      });
+    }
+  }, [open, pkg, form]);
+
+  const onSubmit = (data: any) => {
+    startTransition(async () => {
+      const result = await updatePackageDef(data);
+
+      if (result.success) {
+        toast.success("Paquete actualizado correctamente");
+        onOpenChange(false);
+      } else {
+        toast.error(result.error);
+      }
+    });
+  };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(newOpen) => {
+        if (!newOpen && isPending) return;
+        onOpenChange(newOpen);
+      }}
+    >
       <DialogContent scrollable>
-        <form className="flex flex-col h-full overflow-hidden">
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="flex flex-col h-full overflow-hidden"
+        >
           <DialogHeader className="p-6 pb-2">
             <DialogTitle>Editar Paquete</DialogTitle>
             <DialogDescription>
-              Modifica los detalles del paquete {packageDef.id}.
+              Modifica los detalles del paquete
             </DialogDescription>
           </DialogHeader>
-          <div className="grid p-6 py-2 flex-1 overflow-y-auto">
-            <fieldset>
+
+          <div className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
+            <fieldset disabled={isPending}>
               <FieldGroup>
+
+                {/* ID (Read-only) */}
                 <Field>
-                  <FieldLabel className="gap-0.5" htmlFor="id-edit">
-                    Código <span className="text-destructive">*</span>
+                  <FieldLabel htmlFor="edit-id" className="gap-0.5">
+                    Código (ID)
                   </FieldLabel>
                   <Input
-                    id="id-edit"
-                    defaultValue={packageDef.id}
+                    id="edit-id"
+                    value={pkg.id}
                     disabled
                     className="bg-muted"
                   />
+                  <p className="text-[0.8rem] text-muted-foreground">
+                    El identificador no se puede modificar una vez creado.
+                  </p>
                 </Field>
-                <Field>
-                  <FieldLabel className="gap-0.5" htmlFor="name-edit">
-                    Nombre <span className="text-destructive">*</span>
-                  </FieldLabel>
-                  <Input
-                    id="name-edit"
-                    defaultValue={packageDef.name}
-                    placeholder="Ej: 5 Sesiones"
+
+                {/* Name */}
+                <Controller
+                  control={form.control}
+                  name="name"
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel className="gap-0.5" htmlFor="edit-name">
+                        Nombre Visible<span className="text-red-500">*</span>
+                      </FieldLabel>
+                      <Input
+                        {...field}
+                        id="edit-name"
+                        value={(field.value as string) ?? ""}
+                      />
+                      {fieldState.error && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </Field>
+                  )}
+                />
+
+                <div className="grid grid-cols-2 gap-4">
+                  {/* Sessions (Read-only) */}
+                  <Field>
+                    <FieldLabel htmlFor="edit-sessions" className="gap-0.5">
+                      Sesiones
+                    </FieldLabel>
+                    <Input
+                      id="edit-sessions"
+                      value={pkg.sessions}
+                      disabled
+                      className="bg-muted"
+                    />
+                  </Field>
+
+                  {/* Price */}
+                  <Controller
+                    control={form.control}
+                    name="price"
+                    render={({ field, fieldState }) => (
+                      <Field data-invalid={fieldState.invalid}>
+                        <FieldLabel className="gap-0.5" htmlFor="edit-price">
+                          Precio ($)<span className="text-red-500">*</span>
+                        </FieldLabel>
+                        <Input
+                          {...field}
+                          id="edit-price"
+                          type="number"
+                          value={(field.value as number | string) ?? 0}
+                          onChange={(e) => field.onChange(e.target.value)}
+                        />
+                        {fieldState.error && (
+                          <FieldError errors={[fieldState.error]} />
+                        )}
+                      </Field>
+                    )}
                   />
-                </Field>
-                <Field>
-                  <FieldLabel className="gap-0.5" htmlFor="sessions-edit">
-                    Sesiones <span className="text-destructive">*</span>
-                  </FieldLabel>
-                  <Input
-                    id="sessions-edit"
-                    type="number"
-                    defaultValue={packageDef.sessions}
-                  />
-                </Field>
-                <Field>
-                  <FieldLabel className="gap-0.5" htmlFor="price-edit">
-                    Precio <span className="text-destructive">*</span>
-                  </FieldLabel>
-                  <Input
-                    id="price-edit"
-                    type="number"
-                    defaultValue={packageDef.price}
-                  />
-                </Field>
-                <Field className="w-1/2">
-                  <FieldLabel className="gap-0.5" htmlFor="status-edit">
-                    Estatus <span className="text-destructive">*</span>
-                  </FieldLabel>
-                  <Select defaultValue={packageDef.status}>
-                    <SelectTrigger id="status-edit">
-                      <SelectValue placeholder="Selecciona un estatus" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Activo">Activo</SelectItem>
-                      <SelectItem value="Inactivo">Inactivo</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </Field>
+                </div>
+
+                {/* Description */}
+                <Controller
+                  control={form.control}
+                  name="description"
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel className="gap-0.5" htmlFor="edit-description">
+                        Descripción (Opcional)
+                      </FieldLabel>
+                      <Textarea
+                        {...field}
+                        id="edit-description"
+                        rows={3}
+                        value={(field.value as string) ?? ""}
+                      />
+                      {fieldState.error && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </Field>
+                  )}
+                />
+
+                {/* Status */}
+                <Controller
+                  control={form.control}
+                  name="status"
+                  render={({ field }) => (
+                    <div className="grid gap-2">
+                      {/* Using standard Label instead of FieldLabel for custom structure if needed, but Field pattern prefers FieldLabel */}
+                      <FieldLabel htmlFor="edit-status">Estado</FieldLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        disabled={isPending}
+                      >
+                        <SelectTrigger id="edit-status">
+                          <SelectValue placeholder="Selecciona el estatus" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Activo">Activo</SelectItem>
+                          <SelectItem value="Inactivo">Inactivo</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                />
+
               </FieldGroup>
             </fieldset>
           </div>
+
           <DialogFooter className="p-6 pt-2">
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              variant="outline"
+              type="button"
+              onClick={() => onOpenChange(false)}
+              disabled={isPending}
+            >
               Cancelar
             </Button>
             <LoadingButton
-              loading={false}
-              onClick={() => console.log("Update package placeholder")}
+              type="submit"
+              loading={isPending}
+              loadingText="Guardando..."
             >
-              Guardar Cambios
+              Guardar cambios
             </LoadingButton>
           </DialogFooter>
         </form>

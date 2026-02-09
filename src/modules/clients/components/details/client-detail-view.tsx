@@ -12,6 +12,7 @@ import { CreatePackageDialog } from "@/modules/packages/components/create-packag
 import { PackagesList } from "@/modules/packages/components/tables/packages-list";
 import { clientDetailSearchParams } from "@/shared/lib/searchparams";
 import { formatCurrency } from "@/shared/utils/format";
+import type { PackageDefinition } from "@/core/db/generated/prisma/client";
 import { ClientHistory } from "./client-history";
 import { ClientInfo } from "./client-info";
 import { ClientSummary } from "./client-summary";
@@ -55,6 +56,8 @@ interface ClientDetailViewProps {
       totalPackages: number;
     };
   } | null;
+
+  packageDefinitions: PackageDefinition[];
 }
 
 import { packageNames } from "@/shared/constants/packages";
@@ -70,6 +73,7 @@ export function ClientDetailView({
   client,
   initialPackages,
   initialHistory,
+  packageDefinitions,
 }: ClientDetailViewProps) {
   // NUQS State - Using shared robust parsers for navigation
   const [{ tab: activeTab }, setQueryParams] = useQueryStates(
@@ -91,6 +95,12 @@ export function ClientDetailView({
   const setActiveTab = (newTab: string) =>
     setQueryParams({ tab: newTab as any });
   const [openAddPackage, setOpenAddPackage] = useState(false);
+
+  // Helper to get package name from definitions or fallback to constants or ID
+  const getPackageName = (type: string) => {
+    const def = packageDefinitions.find(d => d.id === type);
+    return def ? def.name : (packageNames[type] || type);
+  };
 
   return (
     <div className="flex flex-col">
@@ -131,8 +141,7 @@ export function ClientDetailView({
               {client.activePackage && (
                 <Badge className="px-4 py-2" variant="default">
                   Paquete de{" "}
-                  {packageNames[client.activePackage.type] ||
-                    client.activePackage.type}
+                  {getPackageName(client.activePackage.type)}
                 </Badge>
               )}
             </div>
@@ -155,7 +164,10 @@ export function ClientDetailView({
                 <div className="lg:col-span-2">
                   <ClientInfo client={client} />
                 </div>
-                <ClientSummary client={client} />
+                <ClientSummary
+                  client={client}
+                  packageDefinitions={packageDefinitions}
+                />
               </div>
             </TabsContent>
 
@@ -186,6 +198,7 @@ export function ClientDetailView({
                 clientId={client.id}
                 open={openAddPackage}
                 onOpenChange={setOpenAddPackage}
+                availablePackages={packageDefinitions}
               />
             </TabsContent>
 

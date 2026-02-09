@@ -1,10 +1,10 @@
 "use client";
 
 import { useTransition } from "react";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
 
-import { Button } from "@/core/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -14,8 +14,18 @@ import {
   DialogTitle,
 } from "@/core/ui/dialog";
 import { Input } from "@/core/ui/input";
-import { Label } from "@/core/ui/label";
+import { Textarea } from "@/core/ui/textarea";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/core/ui/field";
+import { LoadingButton } from "@/shared/components/ui/loading-button";
+import { Button } from "@/core/ui/button";
+
 import { createPackageDef } from "../../actions/create-package-def";
+import { createPackageDefSchema, type CreatePackageDefInput } from "../../schemas";
 
 interface CreatePackageDefDialogProps {
   open: boolean;
@@ -28,26 +38,25 @@ export function CreatePackageDefDialog({
 }: CreatePackageDefDialogProps) {
   const [isPending, startTransition] = useTransition();
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const formData = new FormData(e.currentTarget);
+  const form = useForm({
+    resolver: zodResolver(createPackageDefSchema),
+    defaultValues: {
+      id: "",
+      name: "",
+      sessions: 1,
+      price: 0,
+      description: "",
+    },
+  });
 
-    const data = {
-      id: formData.get("id") as string,
-      name: formData.get("name") as string,
-      sessions: formData.get("sessions") as string,
-      price: formData.get("price") as string,
-      description: formData.get("description") as string,
-    };
-
+  const onSubmit = (data: any) => {
     startTransition(async () => {
-      // Zod schema will handle coercion from string to number
-      const result = await createPackageDef(data as any);
+      const result = await createPackageDef(data);
 
       if (result.success) {
         toast.success("Tipo de paquete creado correctamente");
         onOpenChange(false);
-        e.currentTarget.reset();
+        form.reset();
       } else {
         toast.error(result.error);
       }
@@ -55,80 +64,158 @@ export function CreatePackageDefDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>Crear Nuevo Tipo de Paquete</DialogTitle>
-          <DialogDescription>
-            Define un nuevo paquete base para ofrecer a los clientes.
-          </DialogDescription>
-        </DialogHeader>
+    <Dialog
+      open={open}
+      onOpenChange={(newOpen) => {
+        if (!newOpen && isPending) return;
+        onOpenChange(newOpen);
+      }}
+    >
+      <DialogContent scrollable>
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="flex flex-col h-full overflow-hidden"
+        >
+          <DialogHeader className="p-6 pb-2">
+            <DialogTitle>Crear Nuevo Tipo de Paquete</DialogTitle>
+            <DialogDescription>
+              Define un nuevo paquete base para ofrecer a los clientes.
+            </DialogDescription>
+          </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="id">Código (ID)</Label>
-            <Input
-              id="id"
-              name="id"
-              placeholder="Ej: S12, P-VERANO"
-              required
-            />
-            <p className="text-sm text-muted-foreground">
-              Identificador único interno. Solo letras, números y guiones.
-            </p>
+          <div className="grid gap-4 p-6 py-2 flex-1 overflow-y-auto">
+            <fieldset disabled={isPending}>
+              <FieldGroup>
+                <Controller
+                  control={form.control}
+                  name="id"
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel className="gap-0.5" htmlFor="create-id">
+                        Código (ID)<span className="text-red-500">*</span>
+                      </FieldLabel>
+                      <Input
+                        {...field}
+                        id="create-id"
+                        placeholder="Ej: S12, P-VERANO"
+                      />
+                      <p className="text-[0.8rem] text-muted-foreground">
+                        Identificador único interno. Solo letras, números y guiones.
+                      </p>
+                      {fieldState.error && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </Field>
+                  )}
+                />
+
+                <Controller
+                  control={form.control}
+                  name="name"
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel className="gap-0.5" htmlFor="create-name">
+                        Nombre Visible<span className="text-red-500">*</span>
+                      </FieldLabel>
+                      <Input
+                        {...field}
+                        id="create-name"
+                        placeholder="Ej: 12 Sesiones Oferta"
+                      />
+                      {fieldState.error && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </Field>
+                  )}
+                />
+
+                <div className="grid grid-cols-2 gap-4">
+                  <Controller
+                    control={form.control}
+                    name="sessions"
+                    render={({ field, fieldState }) => (
+                      <Field data-invalid={fieldState.invalid}>
+                        <FieldLabel className="gap-0.5" htmlFor="create-sessions">
+                          Nº Sesiones<span className="text-red-500">*</span>
+                        </FieldLabel>
+                        <Input
+                          {...field}
+                          id="create-sessions"
+                          type="number"
+                          value={(field.value as number | string) ?? ""} // Defensive check
+                          onChange={(e) => field.onChange(e.target.value)} // Let coercion handle it if needed
+                        />
+                        {fieldState.error && (
+                          <FieldError errors={[fieldState.error]} />
+                        )}
+                      </Field>
+                    )}
+                  />
+
+                  <Controller
+                    control={form.control}
+                    name="price"
+                    render={({ field, fieldState }) => (
+                      <Field data-invalid={fieldState.invalid}>
+                        <FieldLabel className="gap-0.5" htmlFor="create-price">
+                          Precio Base ($)<span className="text-red-500">*</span>
+                        </FieldLabel>
+                        <Input
+                          {...field}
+                          id="create-price"
+                          type="number"
+                          value={(field.value as number | string) ?? ""} // Defensive check
+                          onChange={(e) => field.onChange(e.target.value)} // Let coercion handle it if needed
+                        />
+                        {fieldState.error && (
+                          <FieldError errors={[fieldState.error]} />
+                        )}
+                      </Field>
+                    )}
+                  />
+                </div>
+
+                <Controller
+                  control={form.control}
+                  name="description"
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel className="gap-0.5" htmlFor="create-description">
+                        Descripción (Opcional)
+                      </FieldLabel>
+                      <Textarea
+                        {...field}
+                        id="create-description"
+                        rows={3}
+                        placeholder="Detalles extra..."
+                      />
+                      {fieldState.error && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </Field>
+                  )}
+                />
+
+              </FieldGroup>
+            </fieldset>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="name">Nombre Visible</Label>
-            <Input
-              id="name"
-              name="name"
-              placeholder="Ej: 12 Sesiones Oferta"
-              required
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="sessions">Nº Sesiones</Label>
-              <Input
-                id="sessions"
-                name="sessions"
-                type="number"
-                defaultValue="1"
-                min="1"
-                required
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="price">Precio Base ($)</Label>
-              <Input
-                id="price"
-                name="price"
-                type="number"
-                defaultValue="0"
-                min="0"
-                step="0.01"
-                required
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="description">Descripción (Opcional)</Label>
-            <Input
-              id="description"
-              name="description"
-              placeholder="Detalles extra..."
-            />
-          </div>
-
-          <DialogFooter>
-            <Button type="submit" disabled={isPending}>
-              {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Crear Paquete
+          <DialogFooter className="p-6 pt-2">
+            <Button
+              variant="outline"
+              type="button"
+              onClick={() => onOpenChange(false)}
+              disabled={isPending}
+            >
+              Cancelar
             </Button>
+            <LoadingButton
+              type="submit"
+              loading={isPending}
+              loadingText="Creando..."
+            >
+              Crear Paquete
+            </LoadingButton>
           </DialogFooter>
         </form>
       </DialogContent>

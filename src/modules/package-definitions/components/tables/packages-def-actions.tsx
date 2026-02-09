@@ -13,7 +13,7 @@ import {
 } from "@/core/ui/dropdown-menu";
 
 import { DeletePackageDefDialog } from "../dialogs/delete-package-def-dialog";
-import { UpdatePackageDefDialog } from "../dialogs/edit-package-def-dialog";
+import { EditPackageDefDialog } from "../dialogs/edit-package-def-dialog";
 import { PackageDef } from "../../schemas";
 
 interface PackageDefActionsProps {
@@ -49,7 +49,7 @@ export function PackageDefActions({ packageDef }: PackageDefActionsProps) {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <UpdatePackageDefDialog
+      <EditPackageDefDialog
         packageDef={packageDef}
         open={isEditDialogOpen}
         onOpenChange={setIsEditDialogOpen}

@@ -15,17 +15,21 @@ export default async function PackageDefinitionsPage() {
   const definitions = await getCachedPackageDefinitions();
 
   return (
-    <div className="flex flex-col gap-6 p-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Tipos de Paquetes</h1>
+    <div className="flex flex-1 flex-col gap-4 py-4 md:gap-6 md:py-6">
+      <div className="flex flex-col gap-2 px-6">
+        <h1 className="text-3xl font-bold tracking-tight">
+          Listado de Paquetes Actuales
+        </h1>
         <p className="text-muted-foreground">
-          Gestiona los tipos de paquetes disponibles en el sistema.
+          Define los tipos de paquetes disponibles
         </p>
       </div>
 
-      <Suspense fallback={<Skeleton className="h-[400px] w-full" />}>
-        <PackageDefsTable data={definitions} />
-      </Suspense>
+      <div className="px-6">
+        <Suspense fallback={<Skeleton className="h-[400px] w-full" />}>
+          <PackageDefsTable data={definitions} />
+        </Suspense>
+      </div>
     </div>
   );
 }

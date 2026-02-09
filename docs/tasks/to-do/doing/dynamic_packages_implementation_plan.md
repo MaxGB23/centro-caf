@@ -40,8 +40,8 @@ Migrar de una configuración "hardcoded" a un sistema dinámico (DB) sin interru
 - [x] **Components:**
     - [x] `PackageDefinitionsTable`: Tabla con badges de estado y menú de acciones.
     - [x] `CreatePackageDefDialog`: Input de ID manual (ej: "S12"). Input numérico para sesiones.
-    - [ ] `EditPackageDefDialog`: Inputs de ID y Sesiones **deshabilitados (read-only)**.
-    - [ ] `ArchiveConfirmDialog`: Confirmar cambio de estado (explicar que no borra historial).
+    - [x] `EditPackageDefDialog`: Inputs de ID y Sesiones **deshabilitados (read-only)**.
+    - [x] `ArchiveConfirmDialog`: Confirmar cambio de estado (explicar que no borra historial).
 
 ---
 
@@ -50,20 +50,20 @@ Migrar de una configuración "hardcoded" a un sistema dinámico (DB) sin interru
 *Objetivo: Reemplazar el uso de constantes estáticas por los nuevos datos dinámicos.*
 
 ### 3.1 Auditoría y Reemplazo de Lecturas
-- [ ] **Búsqueda Global:** Identificar TODOS los usos de `getPackageSessionsTotal` y `PACKAGE_CONFIG`.
+- [x] **Búsqueda Global:** Identificar TODOS los usos de `getPackageSessionsTotal` y `PACKAGE_CONFIG`.
     - *Afectados probables:* `get-client-packages.ts`, `get-dashboard-data.ts`, `get-package-sessions-summary.ts`, `update-session.ts`, `create-session.ts`.
-- [ ] **Refactorización de Queries:**
+- [x] **Refactorización de Queries:**
     - Modificar queries para hacer `Promise.all([dataQuery, getCachedPackageDefinitions()])`.
     - Crear mapas de búsqueda (`const limitsMap = new Map(...)`).
     - Inyectar el límite (`sessionsTotal`) en los resultados, reemplazando la importación estática.
 
 ### 3.2 Actualización de Componentes de Escritura (Actions)
-- [ ] **Create/Update Client Package:**
+- [x] **Create/Update Client Package:**
     - En `create-package.ts` y `update-package.ts`: Validar que el `packageId` exista en la DB (o caché) en lugar de en `PACKAGE_CONFIG`.
     - Permitir seleccionar paquetes con status `Inactivo` SOLAMENTE si es una edición de un paquete existente (para no romper referencias viejas).
 
 ### 3.3 Selectores en UI
-- [ ] **Dynamic Selects:** Actualizar `CreatePackageDialog` y `EditPackageDialog`.
+- [x] **Dynamic Selects:** Actualizar `CreatePackageDialog` y `EditPackageDialog`.
     - Usar `getCachedPackageDefinitions`.
     - **Filtrado Inteligente:**
         - Al Crear: Mostrar solo `Activos`.

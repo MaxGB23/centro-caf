@@ -27,6 +27,7 @@ import {
 import { updatePackage } from "@/modules/packages/actions/update-package";
 import { LoadingButton } from "@/shared/components/ui/loading-button";
 import { packageCosts } from "@/shared/constants/packages";
+import type { PackageDefinition } from "@/core/db/generated/prisma/client";
 import {
   type PackageStatus,
   type PackageType,
@@ -44,12 +45,14 @@ interface EditPackageDialogProps {
   };
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  availablePackages?: PackageDefinition[];
 }
 
 export function EditPackageDialog({
   package: pkg,
   open,
   onOpenChange,
+  availablePackages,
 }: EditPackageDialogProps) {
   const [isPending, startTransition] = useTransition();
 
@@ -65,8 +68,6 @@ export function EditPackageDialog({
       form.reset(getUpdatePackageDefaults(pkg));
     }
   }, [pkg, open, form]);
-
-  // Watch package type removed to prevent overwriting custom prices on load
 
   function onSubmit(data: UpdatePackageFormValues) {
     startTransition(async () => {
@@ -88,6 +89,13 @@ export function EditPackageDialog({
       onOpenChange(false);
     });
   }
+
+  // Filter packages: Active ones OR the current one (even if inactive)
+  const displayedPackages = availablePackages
+    ? availablePackages.filter(
+      (p) => p.status === "Activo" || p.id === pkg.type
+    )
+    : null;
 
   return (
     <Dialog
@@ -121,9 +129,15 @@ export function EditPackageDialog({
                         onValueChange={(value) => {
                           field.onChange(value);
                           // Only update price when user manually changes the type
-                          const newCost = packageCosts[value as PackageType];
-                          if (newCost) {
-                            form.setValue("totalPrice", newCost);
+                          if (availablePackages) {
+                            const p = availablePackages.find(
+                              (def) => def.id === value
+                            );
+                            if (p) form.setValue("totalPrice", p.price);
+                          } else {
+                            // Fallback
+                            const newCost = packageCosts[value as any];
+                            if (newCost) form.setValue("totalPrice", newCost);
                           }
                         }}
                         value={field.value}
@@ -133,11 +147,22 @@ export function EditPackageDialog({
                           <SelectValue placeholder="Selecciona el tipo" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="S1">1 sesión</SelectItem>
-                          <SelectItem value="S5">5 sesiones</SelectItem>
-                          <SelectItem value="S10">10 sesiones</SelectItem>
-                          <SelectItem value="S15">15 sesiones</SelectItem>
-                          <SelectItem value="S20">20 sesiones</SelectItem>
+                          {displayedPackages ? (
+                            displayedPackages.map((p) => (
+                              <SelectItem key={p.id} value={p.id}>
+                                {p.name}
+                              </SelectItem>
+                            ))
+                          ) : (
+                            // Legacy Fallback
+                            <>
+                              <SelectItem value="S1">1 sesión</SelectItem>
+                              <SelectItem value="S5">5 sesiones</SelectItem>
+                              <SelectItem value="S10">10 sesiones</SelectItem>
+                              <SelectItem value="S15">15 sesiones</SelectItem>
+                              <SelectItem value="S20">20 sesiones</SelectItem>
+                            </>
+                          )}
                         </SelectContent>
                       </Select>
                     </div>

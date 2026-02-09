@@ -4,6 +4,7 @@ import { getClientInfoData, getClientTotals } from "@/modules/clients/queries";
 import { getClientPackages } from "@/modules/packages/queries/get-client-packages";
 import { getClientPayments } from "@/modules/payments/queries/get-client-payments";
 import { getClientSessions } from "@/modules/sessions/queries/get-client-sessions";
+import { getCachedPackageDefinitions } from "@/modules/package-definitions/queries/get-cached-package-definitions";
 
 import { validateClientDetailParams } from "@/shared/lib/searchparams";
 
@@ -19,8 +20,11 @@ export default async function ClientDetailPage({
   // Prevents invalid tab values from triggering unnecessary fetches
   const { tab } = validateClientDetailParams(await searchParams);
 
-  // Fetch client base data (always needed for the header)
-  const client = await getClientInfoData(id);
+  // Fetch client base data (always needed for the header) and package definitions
+  const [client, packageDefinitions] = await Promise.all([
+    getClientInfoData(id),
+    getCachedPackageDefinitions(),
+  ]);
 
   if (!client) {
     notFound();
@@ -59,6 +63,7 @@ export default async function ClientDetailPage({
       client={client}
       initialPackages={packages}
       initialHistory={historyData}
+      packageDefinitions={packageDefinitions}
     />
   );
 }
