@@ -232,7 +232,7 @@ export const columns: ColumnDef<ClientTableRow>[] = [
           <span
             suppressHydrationWarning
             className={cn("text-xs font-medium",
-              isOverdue ? "text-destructive/90 dark:text-destructive dark:brightness-110" : "text-blue-500 dark:text-blue-300"
+              isOverdue ? "text-destructive/90 dark:text-destructive dark:brightness-110" : "font-normal text-gray-700 dark:text-gray-300"
             )}
           >
             {isOverdue ? "Atrasada " : "Cita en "}
