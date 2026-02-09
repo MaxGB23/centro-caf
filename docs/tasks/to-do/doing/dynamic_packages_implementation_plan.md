@@ -12,19 +12,19 @@ Migrar de una configuración "hardcoded" a un sistema dinámico (DB) sin interru
 *Objetivo: Preparar la base de datos y la capa de acceso a datos.*
 
 ### 1.1 Base de Datos & Modelado
-- [ ] **Schema Definition:** Crear el modelo `PackageDefinition` en `prisma/schema.prisma`.
+- [x] **Schema Definition:** Crear el modelo `PackageDefinition` en `prisma/schema.prisma`.
     - Campos: `id` (String @id), `name`, `sessions` (Int), `price` (Float), `status` (String @default("Activo")), `description` (String?).
-- [ ] **Refactor Enum to String (CRÍTICO):** Modificar `ClientPackage` para que `packageType` sea `String` en lugar de `Enum`.
+- [x] **Refactor Enum to String (CRÍTICO):** Modificar `ClientPackage` para que `packageType` sea `String` en lugar de `Enum`.
     - *Necesario para soportar IDs nuevos que no están en el Enum hardcoded.*
     - Actualizar seed/migración para asegurar que los datos existentes (S1, S5, etc.) se preserven como texto.
-- [ ] **Migration:** Generar y aplicar la migración (`pnpm prisma migrate dev --name add_package_definitions_and_string_type`).
-- [ ] **Idempotent Seeding:** Crear `prisma/seed-packages.ts`.
+- [x] **Migration:** Generar y aplicar la migración (`pnpm prisma migrate dev --name add_package_definitions_and_string_type`).
+- [x] **Idempotent Seeding:** Crear `prisma/seed-packages.ts`.
     - **Integridad:** Los IDs (`S1`, `P_OFERTA`) deben coincidir EXACTAMENTE con `src/shared/constants/packages.ts`.
 
 ### 1.2 Capa de Datos (Server Actions & Queries)
-- [ ] **Cached Getter con Fallback:** Implementar `getCachedPackageDefinitions` con `unstable_cache`.
+- [x] **Cached Getter con Fallback:** Implementar `getCachedPackageDefinitions` con `unstable_cache`.
     - **Estrategia de Seguridad:** Si la DB devuelve 0 registros (o falla), retornar el objeto `PACKAGE_CONFIG` (constantes) mapeado. Esto evita "pantallas blancas" durante la transición.
-- [ ] **Admin Actions:** Crear Server Actions (`ActionResult`) para gestión:
+- [x] **Admin Actions:** Crear Server Actions (`ActionResult`) para gestión:
     - `create-package-def.ts`: Validar ID único (solo letras/números/guiones).
     - `update-package-def.ts`: **Solo permitir editar** Precio, Nombre, Estado. **Bloquear** ID y Sesiones (por integridad histórica).
     - `toggle-package-status.ts`: Cambiar estado (Activo <-> Inactivo).
@@ -35,13 +35,13 @@ Migrar de una configuración "hardcoded" a un sistema dinámico (DB) sin interru
 
 *Objetivo: Crear la interfaz para gestionar los tipos de paquetes.*
 
-- [ ] **Module Setup:** Estructura en `src/modules/package-definitions`.
-- [ ] **Page:** `/dashboard/administracion/paquetes`.
-- [ ] **Components:**
-    - `PackageDefinitionsTable`: Tabla con badges de estado y menú de acciones.
-    - `CreatePackageDefDialog`: Input de ID manual (ej: "S12"). Input numérico para sesiones.
-    - `EditPackageDefDialog`: Inputs de ID y Sesiones **deshabilitados (read-only)**.
-    - `ArchiveConfirmDialog`: Confirmar cambio de estado (explicar que no borra historial).
+- [x] **Module Setup:** Estructura en `src/modules/package-definitions`.
+- [x] **Page:** `/dashboard/administracion/paquetes`.
+- [x] **Components:**
+    - [x] `PackageDefinitionsTable`: Tabla con badges de estado y menú de acciones.
+    - [x] `CreatePackageDefDialog`: Input de ID manual (ej: "S12"). Input numérico para sesiones.
+    - [ ] `EditPackageDefDialog`: Inputs de ID y Sesiones **deshabilitados (read-only)**.
+    - [ ] `ArchiveConfirmDialog`: Confirmar cambio de estado (explicar que no borra historial).
 
 ---
 

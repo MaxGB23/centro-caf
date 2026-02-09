@@ -1,11 +1,32 @@
 import { z } from "zod";
 
-export const packageDefSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  sessions: z.number(),
-  price: z.number(),
-  status: z.enum(["Activo", "Inactivo"]),
+export const createPackageDefSchema = z.object({
+  id: z
+    .string()
+    .min(1, "El ID es requerido")
+    .regex(/^[a-zA-Z0-9-]+$/, "Solo letras, números y guiones"),
+  name: z.string().min(1, "El nombre es requerido"),
+  sessions: z.coerce.number().int().positive("Debe ser mayor a 0"),
+  price: z.coerce.number().min(0, "El precio no puede ser negativo"),
+  description: z.string().optional(),
 });
 
-export type PackageDef = z.infer<typeof packageDefSchema>;
+export const updatePackageDefSchema = z.object({
+  id: z.string(),
+  name: z.string().min(1, "El nombre es requerido"),
+  price: z.coerce.number().min(0, "El precio no puede ser negativo"),
+  status: z.enum(["Activo", "Inactivo"]),
+  description: z.string().optional(),
+});
+
+export type CreatePackageDefInput = z.infer<typeof createPackageDefSchema>;
+export type UpdatePackageDefInput = z.infer<typeof updatePackageDefSchema>;
+
+export const togglePackageDefSchema = z.object({
+  id: z.string(),
+});
+
+export type TogglePackageDefInput = z.infer<typeof togglePackageDefSchema>;
+import type { PackageDefinition } from "@/core/db/generated/prisma/client";
+
+export type PackageDef = PackageDefinition;

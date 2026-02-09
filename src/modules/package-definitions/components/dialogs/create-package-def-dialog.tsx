@@ -1,5 +1,9 @@
 "use client";
 
+import { useTransition } from "react";
+import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
+
 import { Button } from "@/core/ui/button";
 import {
   Dialog,
@@ -9,16 +13,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/core/ui/dialog";
-import { Field, FieldGroup, FieldLabel } from "@/core/ui/field";
 import { Input } from "@/core/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/core/ui/select";
-import { LoadingButton } from "@/shared/components/ui/loading-button";
+import { Label } from "@/core/ui/label";
+import { createPackageDef } from "../../actions/create-package-def";
 
 interface CreatePackageDefDialogProps {
   open: boolean;
@@ -29,70 +26,109 @@ export function CreatePackageDefDialog({
   open,
   onOpenChange,
 }: CreatePackageDefDialogProps) {
+  const [isPending, startTransition] = useTransition();
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+
+    const data = {
+      id: formData.get("id") as string,
+      name: formData.get("name") as string,
+      sessions: formData.get("sessions") as string,
+      price: formData.get("price") as string,
+      description: formData.get("description") as string,
+    };
+
+    startTransition(async () => {
+      // Zod schema will handle coercion from string to number
+      const result = await createPackageDef(data as any);
+
+      if (result.success) {
+        toast.success("Tipo de paquete creado correctamente");
+        onOpenChange(false);
+        e.currentTarget.reset();
+      } else {
+        toast.error(result.error);
+      }
+    });
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent scrollable>
-        <form className="flex flex-col h-full overflow-hidden">
-          <DialogHeader className="p-6 pb-2">
-            <DialogTitle>Crear Nuevo Paquete</DialogTitle>
-            <DialogDescription>
-              Define un nuevo tipo de paquete para el catálogo.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid p-6 py-2 flex-1 overflow-y-auto">
-            <fieldset>
-              <FieldGroup>
-                <Field>
-                  <FieldLabel className="gap-0.5" htmlFor="id">
-                    Código <span className="text-destructive">*</span>
-                  </FieldLabel>
-                  <Input id="id" placeholder="Ej: S5" />
-                </Field>
-                <Field>
-                  <FieldLabel className="gap-0.5" htmlFor="name">
-                    Nombre <span className="text-destructive">*</span>
-                  </FieldLabel>
-                  <Input id="name" placeholder="Ej: 5 Sesiones" />
-                </Field>
-                <Field>
-                  <FieldLabel className="gap-0.5" htmlFor="sessions">
-                    Sesiones <span className="text-destructive">*</span>
-                  </FieldLabel>
-                  <Input id="sessions" type="number" placeholder="5" />
-                </Field>
-                <Field>
-                  <FieldLabel className="gap-0.5" htmlFor="price">
-                    Precio <span className="text-destructive">*</span>
-                  </FieldLabel>
-                  <Input id="price" type="number" placeholder="$0.00" />
-                </Field>
-                <Field className="w-1/2">
-                  <FieldLabel className="gap-0.5" htmlFor="status">
-                    Estatus <span className="text-destructive">*</span>
-                  </FieldLabel>
-                  <Select defaultValue="Activo">
-                    <SelectTrigger id="status">
-                      <SelectValue placeholder="Selecciona un estatus" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Activo">Activo</SelectItem>
-                      <SelectItem value="Inactivo">Inactivo</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </Field>
-              </FieldGroup>
-            </fieldset>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>Crear Nuevo Tipo de Paquete</DialogTitle>
+          <DialogDescription>
+            Define un nuevo paquete base para ofrecer a los clientes.
+          </DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="id">Código (ID)</Label>
+            <Input
+              id="id"
+              name="id"
+              placeholder="Ej: S12, P-VERANO"
+              required
+            />
+            <p className="text-sm text-muted-foreground">
+              Identificador único interno. Solo letras, números y guiones.
+            </p>
           </div>
-          <DialogFooter className="p-6 pt-2">
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Cancelar
+
+          <div className="space-y-2">
+            <Label htmlFor="name">Nombre Visible</Label>
+            <Input
+              id="name"
+              name="name"
+              placeholder="Ej: 12 Sesiones Oferta"
+              required
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="sessions">Nº Sesiones</Label>
+              <Input
+                id="sessions"
+                name="sessions"
+                type="number"
+                defaultValue="1"
+                min="1"
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="price">Precio Base ($)</Label>
+              <Input
+                id="price"
+                name="price"
+                type="number"
+                defaultValue="0"
+                min="0"
+                step="0.01"
+                required
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="description">Descripción (Opcional)</Label>
+            <Input
+              id="description"
+              name="description"
+              placeholder="Detalles extra..."
+            />
+          </div>
+
+          <DialogFooter>
+            <Button type="submit" disabled={isPending}>
+              {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Crear Paquete
             </Button>
-            <LoadingButton
-              loading={false}
-              onClick={() => console.log("Create package placeholder")}
-            >
-              Guardar paquete
-            </LoadingButton>
           </DialogFooter>
         </form>
       </DialogContent>
