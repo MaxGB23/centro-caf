@@ -20,6 +20,7 @@ import { SessionRow } from "@/modules/sessions/components/tables/types";
 
 import { formatPackageDate } from "@/shared/utils/format";
 import { HistorySummary } from "./history-summary";
+import type { PackageDefinition } from "@/core/db/generated/prisma/client";
 
 interface ClientHistoryProps {
   clientId: string;
@@ -37,6 +38,7 @@ interface ClientHistoryProps {
     totalSessions: number;
     totalPackages: number;
   };
+  packageDefinitions?: PackageDefinition[];
 }
 
 export function ClientHistory({
@@ -47,7 +49,14 @@ export function ClientHistory({
   hasMorePayments: initialHasMorePayments,
   hasMoreSessions: initialHasMoreSessions,
   totals,
+  packageDefinitions,
 }: ClientHistoryProps) {
+  // Helper to get package name
+  const getPackageName = (type: string) => {
+    if (!packageDefinitions) return type;
+    const def = packageDefinitions.find((d) => d.id === type);
+    return def ? def.name : type;
+  };
   const [historyFilterId, setHistoryFilterId] = useState<string>("all");
 
   // State for data management
@@ -135,9 +144,10 @@ export function ClientHistory({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todos los paquetes</SelectItem>
+                {/* Arreglar el package name, evitar uso de codigo */}
                 {packages.map((pkg) => (
                   <SelectItem key={pkg.id} value={pkg.id}>
-                    {pkg.type} -{" "}
+                    {getPackageName(pkg.type)} -{" "}
                     {formatPackageDate(pkg.startDate)}
                   </SelectItem>
                 ))}
