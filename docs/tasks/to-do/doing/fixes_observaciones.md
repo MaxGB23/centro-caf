@@ -52,7 +52,7 @@ Este plan aborda los puntos reportados en `observaciones.md` tras el testing de 
 **Problema:** El precio inicial está hardcodeado a 350 en `utils.ts`.
 
 **Plan de Acción:**
-- [ ] **Refactor `getCreatePackageDefaults`:** Actualizar la utilidad (o el componente `CreatePackageDialog`) para aceptar `availablePackages` como argumento.
-- [ ] **Lógica dinámica:** 
+- [x] **Refactor `getCreatePackageDefaults`:** Actualizar la utilidad (o el componente `CreatePackageDialog`) para aceptar `availablePackages` como argumento.
+- [x] **Lógica dinámica:** 
     - Si hay paquetes disponibles, tomar el precio del primero (o el de menor precio/sesiones).
     - Si no hay paquetes, fallback a 0 o mantener input vacío.
