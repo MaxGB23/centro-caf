@@ -14,9 +14,11 @@ Migrar de una configuración "hardcoded" a un sistema dinámico (DB) sin interru
 ### 1.1 Base de Datos & Modelado
 - [ ] **Schema Definition:** Crear el modelo `PackageDefinition` en `prisma/schema.prisma`.
     - Campos: `id` (String @id), `name`, `sessions` (Int), `price` (Float), `status` (String @default("Activo")), `description` (String?).
-- [ ] **Migration:** Generar y aplicar la migración (`npx prisma migrate dev --name add_package_definitions`).
+- [ ] **Refactor Enum to String (CRÍTICO):** Modificar `ClientPackage` para que `packageType` sea `String` en lugar de `Enum`.
+    - *Necesario para soportar IDs nuevos que no están en el Enum hardcoded.*
+    - Actualizar seed/migración para asegurar que los datos existentes (S1, S5, etc.) se preserven como texto.
+- [ ] **Migration:** Generar y aplicar la migración (`pnpm prisma migrate dev --name add_package_definitions_and_string_type`).
 - [ ] **Idempotent Seeding:** Crear `prisma/seed-packages.ts`.
-    - **CRÍTICO:** Usar `upsert` para evitar errores si se corre múltiples veces.
     - **Integridad:** Los IDs (`S1`, `P_OFERTA`) deben coincidir EXACTAMENTE con `src/shared/constants/packages.ts`.
 
 ### 1.2 Capa de Datos (Server Actions & Queries)
