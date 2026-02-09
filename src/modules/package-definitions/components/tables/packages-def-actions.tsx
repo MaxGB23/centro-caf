@@ -13,7 +13,7 @@ import {
 } from "@/core/ui/dropdown-menu";
 
 import { DeletePackageDefDialog } from "../dialogs/delete-package-def-dialog";
-import { UpdatePackageDefDialog } from "../dialogs/update-package-def-dialog";
+import { UpdatePackageDefDialog } from "../dialogs/edit-package-def-dialog";
 import { PackageDef } from "../../schemas";
 
 interface PackageDefActionsProps {

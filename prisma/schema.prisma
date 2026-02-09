@@ -87,10 +87,24 @@ model Client {
   @@map("clients")
 }
 
+model PackageDefinition {
+  id       String @id // Código del paquete (ej: "S1", "P_OFERTA_2024")
+  name     String // Nombre visible (ej: "1 sesión", "Paquete Verano")
+  sessions Int // Número de sesiones incluidas (Límite para cupo)
+  price    Float // Precio actual
+  status   String @default("Activo") // "Activo" | "Inactivo"
+
+  description String? // Opcional: Descripción para mostrar en el select
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("package_definitions")
+}
+
 model ClientPackage {
   id          String          @id @default(uuid())
   clientId    String
-  packageType PackageType
+  packageType String
   totalPrice  Int
   status      PackageStatus   @default(Activo)
   startDate   DateTime        @default(now())
@@ -151,9 +165,15 @@ enum Role {
 }
 
 enum Position {
+  Propietario
   Fisioterapeuta
+  Asistente
   Secretaria
   Secretario
+  Doctor
+  Doctora
+  Desarrollador
+  Invitado
   Otro
 }
 
@@ -164,17 +184,7 @@ enum ClientStatus {
 
 enum PackageStatus {
   Activo
-  Adeudo
-  Pagado
   Terminado
-}
-
-enum PackageType {
-  S1
-  S5
-  S10
-  S15
-  S20
 }
 
 enum SessionStatus {
@@ -185,5 +195,6 @@ enum SessionStatus {
 
 enum PaymentType {
   Efectivo
+  Transferencia
   Otro
 }
