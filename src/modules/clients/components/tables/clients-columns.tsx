@@ -98,7 +98,7 @@ export const columns: ColumnDef<ClientTableRow>[] = [
       className: "text-center",
     },
     cell: ({ row }) => (
-      <div className={cn("text-sm pl-1.5", {
+      <div className={cn("text-sm", {
         "text-muted-foreground": !row.original.activePackage,
       })}>
         {row.original.activePackage

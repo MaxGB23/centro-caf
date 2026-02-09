@@ -1,5 +1,5 @@
 
-import { formatToLocalInputDate, getBrowserLocalInputValue } from "@/shared/utils/date-helpers";
+import { formatToUTCInputDate, getBrowserLocalInputValue } from "@/shared/utils/date-helpers";
 import {
   type CreatePackageFormValues,
   type PackageStatus,
@@ -33,6 +33,6 @@ export function getUpdatePackageDefaults(pkg: {
     packageType: pkg.type,
     totalPrice: pkg.cost,
     status: pkg.status,
-    startDate: formatToLocalInputDate(pkg.startDate),
+    startDate: formatToUTCInputDate(pkg.startDate),
   };
 }

@@ -213,6 +213,7 @@ export function ClientDetailView({
                   hasMorePayments={initialHistory.hasMorePayments}
                   hasMoreSessions={initialHistory.hasMoreSessions}
                   totals={initialHistory.totals}
+                  packageDefinitions={packageDefinitions}
                 />
               ) : (
                 <HistorySkeleton />

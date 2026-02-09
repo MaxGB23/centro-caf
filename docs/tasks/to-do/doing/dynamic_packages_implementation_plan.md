@@ -97,12 +97,12 @@ Migrar de una configuración "hardcoded" a un sistema dinámico (DB) sin interru
 *Objetivo: Verificar integridad y eliminar deuda técnica.*
 
 ### 5.1 Verificación Crítica
-- [ ] **Test de Cupo Dinámico:**
+- [x] **Test de Cupo Dinámico:**
     1. Crear tipo de paquete "Test3" con 3 sesiones.
     2. Asignar a cliente.
     3. Agendar 3 sesiones.
     4. Verificar que **no** deja agendar la 4ta ("Límite alcanzado").
-- [ ] **Test de Integridad Histórica:**
+- [x] **Test de Integridad Histórica:**
     1. Editar el PRECIO de "Test3".
     2. Verificar que los paquetes *ya vendidos* mantienen su precio original (no se afectan retroactivamente).
     3. Verificar que *nuevas ventas* usan el precio nuevo.
