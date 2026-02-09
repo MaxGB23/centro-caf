@@ -29,7 +29,7 @@ export function DeletePackageDefDialog({
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>¿Estás seguro?</DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="py-4">
             Estás a punto de eliminar el paquete{" "}
             <span className="font-semibold">{packageDef.name}</span> (
             {packageDef.id}). Esta acción no se puede deshacer.

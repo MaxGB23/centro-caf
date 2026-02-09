@@ -9,8 +9,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/core/ui/dialog";
+import { Field, FieldGroup, FieldLabel } from "@/core/ui/field";
 import { Input } from "@/core/ui/input";
-import { Label } from "@/core/ui/label";
+import { LoadingButton } from "@/shared/components/ui/loading-button";
 import {
   Select,
   SelectContent,
@@ -35,80 +36,87 @@ export function UpdatePackageDefDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>Editar Paquete</DialogTitle>
-          <DialogDescription>
-            Modifica los detalles del paquete {packageDef.id}.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="id-edit" className="text-right">
-              Código
-            </Label>
-            <Input
-              id="id-edit"
-              defaultValue={packageDef.id}
-              disabled
-              className="col-span-3 bg-muted"
-            />
+      <DialogContent scrollable>
+        <form className="flex flex-col h-full overflow-hidden">
+          <DialogHeader className="p-6 pb-2">
+            <DialogTitle>Editar Paquete</DialogTitle>
+            <DialogDescription>
+              Modifica los detalles del paquete {packageDef.id}.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid p-6 py-2 flex-1 overflow-y-auto">
+            <fieldset>
+              <FieldGroup>
+                <Field>
+                  <FieldLabel className="gap-0.5" htmlFor="id-edit">
+                    Código <span className="text-destructive">*</span>
+                  </FieldLabel>
+                  <Input
+                    id="id-edit"
+                    defaultValue={packageDef.id}
+                    disabled
+                    className="bg-muted"
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel className="gap-0.5" htmlFor="name-edit">
+                    Nombre <span className="text-destructive">*</span>
+                  </FieldLabel>
+                  <Input
+                    id="name-edit"
+                    defaultValue={packageDef.name}
+                    placeholder="Ej: 5 Sesiones"
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel className="gap-0.5" htmlFor="sessions-edit">
+                    Sesiones <span className="text-destructive">*</span>
+                  </FieldLabel>
+                  <Input
+                    id="sessions-edit"
+                    type="number"
+                    defaultValue={packageDef.sessions}
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel className="gap-0.5" htmlFor="price-edit">
+                    Precio <span className="text-destructive">*</span>
+                  </FieldLabel>
+                  <Input
+                    id="price-edit"
+                    type="number"
+                    defaultValue={packageDef.price}
+                  />
+                </Field>
+                <Field className="w-1/2">
+                  <FieldLabel className="gap-0.5" htmlFor="status-edit">
+                    Estatus <span className="text-destructive">*</span>
+                  </FieldLabel>
+                  <Select defaultValue={packageDef.status}>
+                    <SelectTrigger id="status-edit">
+                      <SelectValue placeholder="Selecciona un estatus" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Activo">Activo</SelectItem>
+                      <SelectItem value="Inactivo">Inactivo</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </Field>
+              </FieldGroup>
+            </fieldset>
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="name-edit" className="text-right">
-              Nombre
-            </Label>
-            <Input
-              id="name-edit"
-              defaultValue={packageDef.name}
-              className="col-span-3"
-            />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="sessions-edit" className="text-right">
-              Sesiones
-            </Label>
-            <Input
-              id="sessions-edit"
-              type="number"
-              defaultValue={packageDef.sessions}
-              className="col-span-3"
-            />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="price-edit" className="text-right">
-              Precio
-            </Label>
-            <Input
-              id="price-edit"
-              type="number"
-              defaultValue={packageDef.price}
-              className="col-span-3"
-            />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="status-edit" className="text-right">
-              Estatus
-            </Label>
-            <Select defaultValue={packageDef.status}>
-              <SelectTrigger className="col-span-3">
-                <SelectValue placeholder="Selecciona un estatus" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Activo">Activo</SelectItem>
-                <SelectItem value="Inactivo">Inactivo</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancelar
-          </Button>
-          <Button onClick={() => console.log("Update package placeholder")}>
-            Guardar Cambios
-          </Button>
-        </DialogFooter>
+          <DialogFooter className="p-6 pt-2">
+            <Button variant="outline" onClick={() => onOpenChange(false)}>
+              Cancelar
+            </Button>
+            <LoadingButton
+              loading={false}
+              onClick={() => console.log("Update package placeholder")}
+            >
+              Guardar Cambios
+            </LoadingButton>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );
