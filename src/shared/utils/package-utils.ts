@@ -5,14 +5,12 @@
  * This eliminates duplication across queries and ensures consistency.
  */
 
-import { packageSessionLimits } from "../constants/packages";
+// packageSessionLimits import removed
 
 /**
  * Get the total number of sessions for a given package type
  */
-export function getPackageSessionsTotal(packageType: string): number {
-  return packageSessionLimits[packageType] || 0;
-}
+
 
 /**
  * Calculate the debt for a package given its total price and payments
@@ -80,40 +78,13 @@ export function calculateUsedSlots(
  * Formula: Total - (Asistida + Pendiente)
  * Cancelled sessions do NOT consume slots.
  */
-export function calculateAvailableSlots(
-  packageType: string,
-  sessions: { status: string }[],
-): number {
-  const total = getPackageSessionsTotal(packageType);
-  const used = calculateUsedSlots(sessions);
-  return Math.max(0, total - used);
-}
+
 
 /**
  * Get full session counts for a package
  * Useful for detailed summary and analytics
  */
-export function getPackageSessionCounts(
-  packageType: string,
-  sessions: { status: string }[],
-) {
-  const total = getPackageSessionsTotal(packageType);
-  const completed = sessions.filter((s) => s.status === "Asistida").length;
-  const pending = sessions.filter((s) => s.status === "Pendiente").length;
-  const cancelled = sessions.filter((s) => s.status === "Cancelada").length;
 
-  const used = completed + pending;
-  const available = Math.max(0, total - used);
-
-  return {
-    total,
-    completed, // Asistida
-    pending,   // Pendiente
-    cancelled, // Cancelada
-    used,      // Asistida + Pendiente
-    available, // Total - Used
-  };
-}
 
 /**
  * Select the active package from a list of packages.
@@ -170,26 +141,12 @@ export function calculatePackageStatus(
 /**
  * Calculate sessions remaining for a package
  */
-export function calculateSessionsRemaining(
-  packageType: string,
-  sessions: { status: string }[],
-): number {
-  const total = getPackageSessionsTotal(packageType);
-  const completed = calculateSessionsCompleted(sessions);
-  return Math.max(0, total - completed);
-}
+
 
 /**
  * Format sessions as a string "completed / total"
  */
-export function formatSessionsString(
-  packageType: string,
-  sessions: { status: string }[],
-): string {
-  const total = getPackageSessionsTotal(packageType);
-  const completed = calculateSessionsCompleted(sessions);
-  return `${completed} / ${total}`;
-}
+
 
 /**
  * Get the next pending session for a package

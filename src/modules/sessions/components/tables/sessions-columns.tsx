@@ -8,7 +8,7 @@ import { Badge } from "@/core/ui/badge";
 
 import { type PackageType } from "@/modules/packages/schemas";
 import { type SessionStatus } from "@/modules/sessions/schemas";
-import { packageNames } from "@/shared/constants/packages";
+
 import { formatDate, formatTime } from "@/shared/utils/format";
 
 import { SessionActions } from "./sessions-actions";
@@ -43,7 +43,7 @@ export const columns: ColumnDef<SessionRow>[] = [
     header: "Paquete",
     cell: ({ row }) => {
       const type = row.getValue("packageType") as PackageType;
-      return <div>{packageNames[type] || type}</div>;
+      return <div>{type}</div>;
     },
   },
   {

@@ -60,7 +60,7 @@ interface ClientDetailViewProps {
   packageDefinitions: PackageDefinition[];
 }
 
-import { packageNames } from "@/shared/constants/packages";
+
 
 /**
  * Client Detail View - Respects fetching boundaries via Server Components
@@ -99,7 +99,7 @@ export function ClientDetailView({
   // Helper to get package name from definitions or fallback to constants or ID
   const getPackageName = (type: string) => {
     const def = packageDefinitions.find(d => d.id === type);
-    return def ? def.name : (packageNames[type] || type);
+    return def ? def.name : type;
   };
 
   return (

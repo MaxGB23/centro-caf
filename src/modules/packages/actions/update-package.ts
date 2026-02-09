@@ -26,7 +26,7 @@ export async function updatePackage(data: UpdatePackageActionInput): Promise<Act
 
   try {
     await validateEditorOrAdmin();
-    const { packageId, packageType, totalPrice, status } = result.data;
+    const { packageId, packageType, totalPrice, status, startDate } = result.data;
 
     // 1. Obtener el paquete actual para validar y conocer su dueño
     const existingPackage = await prisma.clientPackage.findUnique({
@@ -86,6 +86,7 @@ export async function updatePackage(data: UpdatePackageActionInput): Promise<Act
         packageType,
         totalPrice,
         status,
+        startDate: new Date(startDate),
       },
     });
 

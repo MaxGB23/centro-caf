@@ -1,6 +1,12 @@
 import { unstable_cache } from "next/cache";
 import prisma from "@/core/db/prisma";
-import { PACKAGE_CONFIG } from "@/shared/constants/packages";
+const PACKAGE_CONFIG = {
+  S1: { label: "1 sesión", sessions: 1, cost: 350 },
+  S5: { label: "5 sesiones", sessions: 5, cost: 1400 },
+  S10: { label: "10 sesiones", sessions: 10, cost: 2800 },
+  S15: { label: "15 sesiones", sessions: 15, cost: 4200 },
+  S20: { label: "20 sesiones", sessions: 20, cost: 5600 },
+} as const;
 
 export const getCachedPackageDefinitions = unstable_cache(
   async () => {

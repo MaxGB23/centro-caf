@@ -1,5 +1,5 @@
-import { packageCosts } from "@/shared/constants/packages";
-import { getBrowserLocalInputValue } from "@/shared/utils/date-helpers";
+
+import { formatToLocalInputDate, getBrowserLocalInputValue } from "@/shared/utils/date-helpers";
 import {
   type CreatePackageFormValues,
   type PackageStatus,
@@ -14,7 +14,7 @@ import {
 export function getCreatePackageDefaults(): CreatePackageFormValues {
   return {
     packageType: "S1",
-    totalPrice: packageCosts["S1"],
+    totalPrice: 350, // Default to S1 price
     startDate: getBrowserLocalInputValue(),
   };
 }
@@ -27,10 +27,12 @@ export function getUpdatePackageDefaults(pkg: {
   type: PackageType;
   cost: number;
   status: PackageStatus;
+  startDate: Date;
 }): UpdatePackageFormValues {
   return {
     packageType: pkg.type,
     totalPrice: pkg.cost,
     status: pkg.status,
+    startDate: formatToLocalInputDate(pkg.startDate),
   };
 }

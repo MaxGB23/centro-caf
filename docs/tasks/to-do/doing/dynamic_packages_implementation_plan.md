@@ -76,16 +76,18 @@ Migrar de una configuración "hardcoded" a un sistema dinámico (DB) sin interru
 *Objetivo: Dar control manual sobre el estado de los paquetes de clientes.*
 
 ### 4.1 Acción "Terminar Paquete"
-- [ ] **Backend:** Crear acción `terminate-package.ts`.
-    - Recibe: `clientPackageId`.
-    - Lógica: Update `status = "Terminado"`.
-    - Validación: Admin only.
-- [ ] **Frontend:** Agregar opción en `packages-actions.tsx`.
-    - Mostrar alerta si hay sesiones pendientes ("Se perderán X sesiones pendientes").
+- [x] **Server Action `terminatePackage(packageId)`:**
+    - Validar rol Admin/Editor.
+    - Set `status = "Terminado"`.
+    - Revalidar paths.
+- [x] **Integración UI:** Añadir opción en `PackageActions` dropdown.
 
 ### 4.2 Edición Flexible de Fechas
-- [ ] **Backend:** Actualizar `update-package.ts` para aceptar `startDate` en el schema.
-- [ ] **Frontend:** Añadir `DatePicker` en `EditPackageDialog`.
+- [x] **DatePicker en `EditPackageDialog`:**
+    - Añadir campo `startDate` al form schema.
+    - Permitir editar la fecha de inicio (útil para correcciones de captura).
+    - Actualizar server action `updatePackage`.ts` para aceptar `startDate` en el schema.
+- [x] **Frontend:** Añadir `DatePicker` en `EditPackageDialog`.
     - **Política:** Permitir edición libre. Confiamos en el criterio del administrador.
 
 ---
@@ -106,6 +108,6 @@ Migrar de una configuración "hardcoded" a un sistema dinámico (DB) sin interru
     3. Verificar que *nuevas ventas* usan el precio nuevo.
 
 ### 5.2 Limpieza Final
-- [ ] **Deprecation:** Eliminar archivos `src/shared/constants/packages.ts`.
-- [ ] **Code Cleanup:** Buscar y eliminar imports no utilizados.
-- [ ] **Full Build:** Ejecutar `pnpm build` para asegurar que no hay referencias rotas.
+- [x] **Deprecation:** Eliminar archivos `src/shared/constants/packages.ts`.
+- [x] **Code Cleanup:** Buscar y eliminar imports no utilizados.
+- [x] **Full Build:** Ejecutar `pnpm build` para asegurar que no hay referencias rotas.

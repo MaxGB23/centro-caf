@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Badge } from "@/core/ui/badge";
 import { Checkbox } from "@/core/ui/checkbox";
 import { DragHandle } from "@/shared/components/data-table/components/drag-handle";
-import { packageNames } from "@/shared/constants/packages";
+
 import type { ClientTableRow } from "../../schemas";
 import { ClientActions } from "./clients-actions";
 import { cn } from "@/core/utils";
@@ -85,7 +85,7 @@ export const columns: ColumnDef<ClientTableRow>[] = [
         "text-muted-foreground": !row.original.activePackage,
       })}>
         {row.original.activePackage
-          ? packageNames[row.original.activePackage]
+          ? row.original.activePackage
           : "Sin paquete"}
       </div>
     ),
