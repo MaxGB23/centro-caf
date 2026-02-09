@@ -4,6 +4,7 @@ import { validateSession } from "@/core/auth/guards";
 import prisma from "@/core/db/prisma";
 import { type PackageType } from "@/modules/packages/schemas";
 import { type SessionStatus } from "@/modules/sessions/schemas";
+import { getCachedPackageDefinitions } from "@/modules/package-definitions/queries/get-cached-package-definitions";
 
 export async function getClientSessions(
   clientId: string,
@@ -13,33 +14,41 @@ export async function getClientSessions(
   },
 ) {
   await validateSession();
-  const sessions = await prisma.sessionRecord.findMany({
-    where: {
-      clientPackage: {
-        clientId,
-      },
-    },
-    include: {
-      clientPackage: {
-        select: {
-          id: true,
-          packageType: true,
+
+  const [sessions, packageDefinitions] = await Promise.all([
+    prisma.sessionRecord.findMany({
+      where: {
+        clientPackage: {
+          clientId,
         },
       },
-    },
-    orderBy: {
-      sessionDate: "desc",
-    },
-    take: options?.limit,
-    skip: options?.offset,
-  });
+      include: {
+        clientPackage: {
+          select: {
+            id: true,
+            packageType: true,
+          },
+        },
+      },
+      orderBy: {
+        sessionDate: "desc",
+      },
+      take: options?.limit,
+      skip: options?.offset,
+    }),
+    getCachedPackageDefinitions(),
+  ]);
+
+  // Create lookup map
+  const packageMap = new Map(packageDefinitions.map((def) => [def.id, def]));
 
   return sessions.map((s) => ({
     id: s.id,
     sessionNumber: s.sessionNumber,
     date: s.sessionDate,
     packageId: s.clientPackage.id,
-    packageType: s.clientPackage.packageType as PackageType,
+    // Return package name instead of ID, with fallback to ID for legacy packages
+    packageType: (packageMap.get(s.clientPackage.packageType)?.name ?? s.clientPackage.packageType) as PackageType,
     status: s.status as SessionStatus,
   }));
 }

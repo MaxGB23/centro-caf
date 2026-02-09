@@ -109,7 +109,11 @@ export const getDashboardClientsBase = async (
       name: client.name,
       age: client.age,
       pathology: client.pathology,
-      activePackage: activePackage?.packageType ?? null,
+      // Return package name instead of ID for better UX
+      // Fallback to ID if definition not found (legacy packages)
+      activePackage: activePackage
+        ? (packageMap.get(activePackage.packageType)?.name ?? activePackage.packageType)
+        : null,
       sessionsDisplay: activePackage
         ? `${activePackage._count.sessions} / ${totalSessions}`
         : "0 / 0",

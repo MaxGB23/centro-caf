@@ -9,7 +9,7 @@ import { Button } from "@/core/ui/button";
 import { Skeleton } from "@/core/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/core/ui/tabs";
 import { CreatePackageDialog } from "@/modules/packages/components/create-package-dialog";
-import { PackagesList } from "@/modules/packages/components/tables/packages-list";
+import { PackagesList } from "@/modules/packages/components/tables/packages-table";
 import { clientDetailSearchParams } from "@/shared/lib/searchparams";
 import { formatCurrency } from "@/shared/utils/format";
 import type { PackageDefinition } from "@/core/db/generated/prisma/client";
@@ -140,7 +140,7 @@ export function ClientDetailView({
               )}
               {client.activePackage && (
                 <Badge className="px-4 py-2" variant="default">
-                  Paquete de{" "}
+                  Paquete {" "}
                   {getPackageName(client.activePackage.type)}
                 </Badge>
               )}
@@ -189,7 +189,10 @@ export function ClientDetailView({
               </div>
 
               {initialPackages ? (
-                <PackagesList packages={initialPackages} />
+                <PackagesList
+                  packages={initialPackages}
+                  packageDefinitions={packageDefinitions}
+                />
               ) : (
                 <PackagesSkeleton />
               )}
