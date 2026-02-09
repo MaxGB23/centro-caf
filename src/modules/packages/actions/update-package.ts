@@ -11,6 +11,7 @@ import { handleActionError } from "@/core/errors/handle-action-error";
 import type { ActionResult } from "@/types";
 
 import { updatePackageActionSchema, type UpdatePackageActionInput } from "../schemas";
+import { getCachedPackageDefinitions } from "@/modules/package-definitions/queries/get-cached-package-definitions";
 
 export async function updatePackage(data: UpdatePackageActionInput): Promise<ActionResult<ClientPackage>> {
   const result = updatePackageActionSchema.safeParse(data);
@@ -27,10 +28,10 @@ export async function updatePackage(data: UpdatePackageActionInput): Promise<Act
     await validateEditorOrAdmin();
     const { packageId, packageType, totalPrice, status } = result.data;
 
-    // 1. Obtener el paquete actual para conocer su dueño (clientId)
+    // 1. Obtener el paquete actual para validar y conocer su dueño
     const existingPackage = await prisma.clientPackage.findUnique({
       where: { id: packageId },
-      select: { clientId: true },
+      select: { clientId: true, packageType: true },
     });
 
     if (!existingPackage) {
@@ -39,6 +40,29 @@ export async function updatePackage(data: UpdatePackageActionInput): Promise<Act
         code: APP_ERROR_CODES.PACKAGE_NOT_FOUND,
         error: getErrorMessage(APP_ERROR_CODES.PACKAGE_NOT_FOUND),
       };
+    }
+
+    // Validación de tipo de paquete dinámico
+    // Si cambia el tipo, el NUEVO tipo debe estar Activo.
+    if (existingPackage.packageType !== packageType) {
+      const definitions = await getCachedPackageDefinitions();
+      const def = definitions.find((d) => d.id === packageType);
+
+      if (!def) {
+        return {
+          success: false,
+          code: APP_ERROR_CODES.PACKAGE_NOT_FOUND,
+          error: `El tipo de paquete '${packageType}' no existe.`,
+        };
+      }
+
+      if (def.status !== "Activo") {
+        return {
+          success: false,
+          code: APP_ERROR_CODES.VALIDATION_ERROR,
+          error: `El paquete '${def.name}' está inactivo y no se puede seleccionar.`,
+        };
+      }
     }
 
     const realClientId = existingPackage.clientId;

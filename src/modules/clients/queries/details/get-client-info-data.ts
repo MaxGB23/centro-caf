@@ -16,16 +16,15 @@ import { validateSession } from "@/core/auth/guards";
 import prisma from "@/core/db/prisma";
 import {
   calculatePackageDebt,
-  getPackageSessionCounts,
-  getPackageSessionsTotal,
   selectActivePackage,
   getNextPendingSession,
 } from "@/shared/utils/package-utils";
+import { getCachedPackageDefinitions } from "@/modules/package-definitions/queries/get-cached-package-definitions";
 
 export const getClientInfoData = async (clientId: string) => {
   await validateSession();
 
-  const [client, debtAggregates] = await Promise.all([
+  const [client, debtAggregates, packageDefinitions] = await Promise.all([
     // Query 1: Client data + Active/Most Recent Package
     // We only fetch the most recent package to show in the summary.
     // We do NOT fetch all historical packages/sessions here.
@@ -67,9 +66,14 @@ export const getClientInfoData = async (clientId: string) => {
         _sum: { amount: true },
       }),
     ]),
+
+    getCachedPackageDefinitions(),
   ]);
 
   if (!client) return null;
+
+  // Create lookup map
+  const packageMap = new Map(packageDefinitions.map((def) => [def.id, def]));
 
   const [totalPriceAgg, totalPaidAgg] = debtAggregates;
   const totalGlobalPrice = totalPriceAgg._sum.totalPrice ?? 0;
@@ -81,16 +85,20 @@ export const getClientInfoData = async (clientId: string) => {
   const activePackage = selectActivePackage(client.packages);
 
   const totalSessions = activePackage
-    ? getPackageSessionsTotal(activePackage.packageType)
+    ? (packageMap.get(activePackage.packageType)?.sessions ?? 0)
     : 0;
 
-  // Use centralized counter
-  const sessionCounts = activePackage
-    ? getPackageSessionCounts(activePackage.packageType, activePackage.sessions)
-    : { completed: 0, available: 0, total: 0 };
+  // Manual session counting to use dynamic totalSessions
+  const completedSessions = activePackage
+    ? activePackage.sessions.filter((s) => s.status === "Asistida").length
+    : 0;
+  const pendingSessions = activePackage
+    ? activePackage.sessions.filter((s) => s.status === "Pendiente").length
+    : 0;
 
+  const usedSlots = completedSessions + pendingSessions;
+  const availableSlots = Math.max(0, totalSessions - usedSlots);
 
-  // Next session: earliest pending session
   // Next session: earliest pending session
   const nextSession = activePackage
     ? getNextPendingSession(activePackage.sessions)
@@ -124,12 +132,12 @@ export const getClientInfoData = async (clientId: string) => {
         nextSessionId: nextSession?.id || null, // Ensure string | null via optional chaining
 
         // ✅ New fields for clearer logic
-        completedSessions: sessionCounts.completed, // Only Asistida
-        availableSlots: sessionCounts.available,    // Total - (Asistida + Pendiente)
+        completedSessions: completedSessions, // Only Asistida
+        availableSlots: availableSlots,       // Total - (Asistida + Pendiente)
 
         // Legacy support (Deprecated)
         // Keeps "Total - Remaining = Asistida" logic for old components if any
-        sessionsRemaining: totalSessions - sessionCounts.completed,
+        sessionsRemaining: totalSessions - completedSessions,
       }
       : null,
   };

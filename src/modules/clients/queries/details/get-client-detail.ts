@@ -12,11 +12,10 @@ import prisma from "@/core/db/prisma";
 import {
   calculatePackageDebt,
   calculateSessionsCompleted,
-  calculateTotalPaid,
-  getPackageSessionsTotal,
   selectActivePackage,
   calculateClientTotalDebt,
 } from "@/shared/utils/package-utils";
+import { getCachedPackageDefinitions } from "@/modules/package-definitions/queries/get-cached-package-definitions";
 
 /**
  * Fetch client detail with all packages, sessions, and payments.
@@ -29,29 +28,38 @@ import {
  */
 export async function getClientDetail(clientId: string) {
   await validateSession();
-  const client = await prisma.client.findUnique({
-    where: { id: clientId },
-    include: {
-      packages: {
-        include: {
-          sessions: true,
-          payments: true,
-        },
-        orderBy: {
-          startDate: "desc",
+
+  const [client, packageDefinitions] = await Promise.all([
+    prisma.client.findUnique({
+      where: { id: clientId },
+      include: {
+        packages: {
+          include: {
+            sessions: true,
+            payments: true,
+          },
+          orderBy: {
+            startDate: "desc",
+          },
         },
       },
-    },
-  });
+    }),
+    getCachedPackageDefinitions(),
+  ]);
 
   if (!client) return null;
+
+  // Create lookup map
+  const packageMap = new Map(packageDefinitions.map((def) => [def.id, def]));
 
   // Select active package using shared utility
   const activePackage = selectActivePackage(client.packages);
 
-  const totalSessions = activePackage
-    ? getPackageSessionsTotal(activePackage.packageType)
-    : 0;
+  let totalSessions = 0;
+  if (activePackage) {
+    const def = packageMap.get(activePackage.packageType);
+    totalSessions = def ? def.sessions : 0;
+  }
 
   const completedSessions = activePackage
     ? calculateSessionsCompleted(activePackage.sessions)

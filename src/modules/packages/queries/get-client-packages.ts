@@ -4,8 +4,8 @@ import {
   calculateSessionsCompleted,
   calculateTotalPaid,
   calculateUsedSlots,
-  getPackageSessionsTotal,
 } from "@/shared/utils/package-utils";
+import { getCachedPackageDefinitions } from "@/modules/package-definitions/queries/get-cached-package-definitions";
 
 /**
  * Fetch client packages with sessions and payments included.
@@ -14,22 +14,30 @@ import {
  */
 export const getClientPackages = async (clientId: string) => {
   await validateSession();
-  const packages = await prisma.clientPackage.findMany({
-    where: { clientId },
-    include: {
-      sessions: true,
-      payments: true,
-    },
-    orderBy: {
-      startDate: "desc",
-    },
-  });
+
+  const [packages, packageDefinitions] = await Promise.all([
+    prisma.clientPackage.findMany({
+      where: { clientId },
+      include: {
+        sessions: true,
+        payments: true,
+      },
+      orderBy: {
+        startDate: "desc",
+      },
+    }),
+    getCachedPackageDefinitions(),
+  ]);
+
+  const packageMap = new Map(packageDefinitions.map((def) => [def.id, def]));
 
   return packages.map((pkg) => {
     const paid = calculateTotalPaid(pkg.payments);
     const completed = calculateSessionsCompleted(pkg.sessions);
     const used = calculateUsedSlots(pkg.sessions);
-    const totalSessions = getPackageSessionsTotal(pkg.packageType);
+
+    const def = packageMap.get(pkg.packageType);
+    const totalSessions = def ? def.sessions : 0;
 
     return {
       id: pkg.id,

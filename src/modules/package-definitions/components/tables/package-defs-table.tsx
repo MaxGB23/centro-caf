@@ -1,12 +1,13 @@
 "use client";
 
 import * as React from "react";
+import { Plus } from "lucide-react";
 
+import { Button } from "@/core/ui/button";
 import { SimpleDataTable } from "@/shared/components/data-table/simple-data-table";
 
 import type { PackageDef } from "../../schemas";
 import { columns } from "./package-defs-columns";
-import { PackageDefsTableToolbar } from "./package-defs-table-toolbar";
 import { CreatePackageDefDialog } from "../dialogs/create-package-def-dialog";
 
 interface PackageDefsTableProps {
@@ -16,18 +17,25 @@ interface PackageDefsTableProps {
 export function PackageDefsTable({ data }: PackageDefsTableProps) {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = React.useState(false);
 
-  const handleOpenCreate = () => {
-    setIsCreateDialogOpen(true);
-  };
-
   return (
     <div className="space-y-4">
-      <PackageDefsTableToolbar onOpenCreate={handleOpenCreate} />
+      <div className="flex items-center justify-between">
+        <h2 className=" font-semibold">
+          Seguir el formato "S-N" para los nombres de los paquetes, por ejemplo: S10.
+        </h2>
+        <Button onClick={() => setIsCreateDialogOpen(true)}>
+          <Plus className="mr-2 h-4 w-4" />
+          Nuevo Paquete
+        </Button>
+      </div>
+
       <SimpleDataTable
-        data={data}
         columns={columns}
-        emptyMessage="No hay tipos de paquetes definidos"
+        data={data}
+        emptyMessage="No hay paquetes definidos."
+        showBorder={true}
       />
+
       <CreatePackageDefDialog
         open={isCreateDialogOpen}
         onOpenChange={setIsCreateDialogOpen}

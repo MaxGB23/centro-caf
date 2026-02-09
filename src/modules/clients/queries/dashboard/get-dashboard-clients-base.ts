@@ -1,11 +1,11 @@
 import { validateSession } from "@/core/auth/guards";
 import prisma from "@/core/db/prisma";
 import {
-  getPackageSessionsTotal,
   selectActivePackage,
   calculateClientTotalDebt,
   getNextPendingSession,
 } from "@/shared/utils/package-utils";
+import { getCachedPackageDefinitions } from "@/modules/package-definitions/queries/get-cached-package-definitions";
 
 /**
  * Fetch clients for dashboard display.
@@ -36,7 +36,7 @@ export const getDashboardClientsBase = async (
 
   const skip = (page - 1) * pageSize;
 
-  const [totalCount, clients] = await Promise.all([
+  const [totalCount, clients, packageDefinitions] = await Promise.all([
     prisma.client.count({ where }),
     prisma.client.findMany({
       where,
@@ -66,7 +66,11 @@ export const getDashboardClientsBase = async (
       take: pageSize,
       skip,
     }),
+    getCachedPackageDefinitions(),
   ]);
+
+  // Create a map for quick access
+  const packageMap = new Map(packageDefinitions.map((def) => [def.id, def]));
 
   const mappedClients = clients.map((client) => {
     // Select active package using shared utility
@@ -90,6 +94,16 @@ export const getDashboardClientsBase = async (
       }
     }
 
+    // Get session total from dynamic definitions
+    let totalSessions = 0;
+    if (activePackage) {
+      const def = packageMap.get(activePackage.packageType);
+      totalSessions = def ? def.sessions : 0; // Fallback to 0 or handle error if package not found
+
+      // If package not found in DB (e.g. old code that was deleted), fallback to legacy logic or just show what we have?
+      // Since getCachedPackageDefinitions falls back to legacy constants, this is safe.
+    }
+
     return {
       id: client.id,
       name: client.name,
@@ -97,7 +111,7 @@ export const getDashboardClientsBase = async (
       pathology: client.pathology,
       activePackage: activePackage?.packageType ?? null,
       sessionsDisplay: activePackage
-        ? `${activePackage._count.sessions} / ${getPackageSessionsTotal(activePackage.packageType)}`
+        ? `${activePackage._count.sessions} / ${totalSessions}`
         : "0 / 0",
       clientStatus: client.status,
       packageStatus: estatusPaqueteUI,

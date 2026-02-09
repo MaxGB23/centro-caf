@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useTransition } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Button } from "@/core/ui/button";
@@ -26,7 +26,7 @@ import {
 } from "@/core/ui/select";
 import { createPackage } from "@/modules/packages/actions/create-package";
 import { LoadingButton } from "@/shared/components/ui/loading-button";
-import { packageCosts } from "@/shared/constants/packages";
+import type { PackageDefinition } from "@/core/db/generated/prisma/client";
 import {
   type CreatePackageFormValues,
   createPackageFormSchema,
@@ -37,12 +37,14 @@ interface CreatePackageDialogProps {
   clientId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  availablePackages: PackageDefinition[];
 }
 
 export function CreatePackageDialog({
   clientId,
   open,
   onOpenChange,
+  availablePackages,
 }: CreatePackageDialogProps) {
   const [isPending, startTransition] = useTransition();
 
@@ -52,11 +54,16 @@ export function CreatePackageDialog({
   });
 
   const watchedPackageType = form.watch("packageType");
+
+  // Update price when package type changes
   useEffect(() => {
-    if (watchedPackageType && packageCosts[watchedPackageType]) {
-      form.setValue("totalPrice", packageCosts[watchedPackageType]);
+    if (watchedPackageType) {
+      const selectedPkg = availablePackages.find(p => p.id === watchedPackageType);
+      if (selectedPkg) {
+        form.setValue("totalPrice", selectedPkg.price);
+      }
     }
-  }, [watchedPackageType, form]);
+  }, [watchedPackageType, form, availablePackages]);
 
   function onSubmit(data: CreatePackageFormValues) {
     startTransition(async () => {
@@ -79,6 +86,9 @@ export function CreatePackageDialog({
       onOpenChange(false);
     });
   }
+
+  // Filter only active packages for new assignments
+  const activePackages = availablePackages.filter(p => p.status === "Activo");
 
   return (
     <Dialog
@@ -117,11 +127,11 @@ export function CreatePackageDialog({
                           <SelectValue placeholder="Selecciona un paquete" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="S1">1 sesión</SelectItem>
-                          <SelectItem value="S5">5 sesiones</SelectItem>
-                          <SelectItem value="S10">10 sesiones</SelectItem>
-                          <SelectItem value="S15">15 sesiones</SelectItem>
-                          <SelectItem value="S20">20 sesiones</SelectItem>
+                          {activePackages.map((pkg) => (
+                            <SelectItem key={pkg.id} value={pkg.id}>
+                              {pkg.name} - ${pkg.price} ({pkg.sessions} sesiones)
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                     </div>

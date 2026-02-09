@@ -12,6 +12,7 @@ import { parseDateOnly } from "@/shared/utils/date-helpers";
 import type { ActionResult } from "@/types";
 import { createPackageActionSchema } from "../schemas";
 import type { CreatePackageActionInput } from "../schemas";
+import { getCachedPackageDefinitions } from "@/modules/package-definitions/queries/get-cached-package-definitions";
 
 export async function createPackage(data: CreatePackageActionInput): Promise<ActionResult<ClientPackage>> {
   const result = createPackageActionSchema.safeParse(data);
@@ -29,6 +30,26 @@ export async function createPackage(data: CreatePackageActionInput): Promise<Act
 
     const { clientId, packageType, totalPrice, startDate } = result.data;
 
+    // Validate Package Definition Existence & Status
+    const definitions = await getCachedPackageDefinitions();
+    const definition = definitions.find((d) => d.id === packageType);
+
+    if (!definition) {
+      return {
+        success: false,
+        code: APP_ERROR_CODES.PACKAGE_NOT_FOUND,
+        error: `El tipo de paquete '${packageType}' no existe.`,
+      };
+    }
+
+    if (definition.status !== "Activo") {
+      return {
+        success: false,
+        code: APP_ERROR_CODES.VALIDATION_ERROR,
+        error: `El paquete '${definition.name}' está inactivo y no se puede asignar.`,
+      };
+    }
+
     const parentClient = await prisma.client.findUnique({
       where: { id: clientId },
       select: { id: true },
@@ -42,6 +63,7 @@ export async function createPackage(data: CreatePackageActionInput): Promise<Act
       };
     }
 
+    // Mark previous active packages as Terminated
     await prisma.clientPackage.updateMany({
       where: {
         clientId,

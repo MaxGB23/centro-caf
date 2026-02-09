@@ -11,11 +11,11 @@ import prisma from "@/core/db/prisma";
 import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 import { getErrorMessage } from "@/core/errors/error-mapping";
 import { handleActionError } from "@/core/errors/handle-action-error";
-import { packageSessionLimits } from "@/shared/constants/packages";
 import { parseCDMXToUTC } from "@/shared/utils/date-helpers";
 import type { ActionResult } from "@/types";
 import { createSessionFormSchema, type CreateSessionActionInput } from "../schemas";
-import { calculateUsedSlots, getPackageSessionsTotal } from "@/shared/utils/package-utils";
+import { calculateUsedSlots } from "@/shared/utils/package-utils";
+import { getCachedPackageDefinitions } from "@/modules/package-definitions/queries/get-cached-package-definitions";
 
 export async function createSession(data: CreateSessionActionInput): Promise<ActionResult<SessionRecord>> {
   const result = createSessionFormSchema.safeParse(data);
@@ -53,7 +53,6 @@ export async function createSession(data: CreateSessionActionInput): Promise<Act
 
     // ✅ Tarea 3: Validar "Solo una sesión pendiente"
     // Buscamos si el cliente tiene OTRA sesión pendiente en CUALQUIER paquete
-    // Ordenamos por fecha ASC para mostrar la sesión más cercana (consistente con getNextPendingSession)
     if (!force && status === "Pendiente") {
       const pendingSession = await prisma.sessionRecord.findFirst({
         where: {
@@ -83,7 +82,10 @@ export async function createSession(data: CreateSessionActionInput): Promise<Act
       );
     }
 
-    const maxSessions = getPackageSessionsTotal(clientPackage.packageType);
+    // Dynamic sessions limit
+    const definitions = await getCachedPackageDefinitions();
+    const pkgDef = definitions.find(d => d.id === clientPackage.packageType);
+    const maxSessions = pkgDef ? pkgDef.sessions : 0;
 
     // ✅ CHANGED: Only count Asistida + Pendiente (Exclude Cancelada)
     const currentUsedSlots = calculateUsedSlots(clientPackage.sessions);

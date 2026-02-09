@@ -24,13 +24,18 @@ import { EditPackageDialog } from "@/modules/packages/components/edit-package-di
 import { CreatePaymentDialog } from "@/modules/payments/components/create-payment-dialog";
 import { CreateSessionDialog } from "@/modules/sessions/components/create-session-dialog";
 
+import type { PackageDefinition } from "@/core/db/generated/prisma/client";
 import { PackageRow } from "./types";
 
 interface PackageActionsProps {
   pkg: PackageRow;
+  packageDefinitions?: PackageDefinition[];
 }
 
-export function PackageActions({ pkg }: PackageActionsProps) {
+export function PackageActions({
+  pkg,
+  packageDefinitions,
+}: PackageActionsProps) {
   const [openAddPayment, setOpenAddPayment] = useState(false);
   const [openAddSession, setOpenAddSession] = useState(false);
   const [openEditPackage, setOpenEditPackage] = useState(false);
@@ -97,6 +102,7 @@ export function PackageActions({ pkg }: PackageActionsProps) {
         package={pkg}
         open={openEditPackage}
         onOpenChange={setOpenEditPackage}
+        availablePackages={packageDefinitions}
       />
 
       <DeletePackageDialog
