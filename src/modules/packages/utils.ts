@@ -1,5 +1,6 @@
 
 import { formatToUTCInputDate, getBrowserLocalInputValue } from "@/shared/utils/date-helpers";
+import type { PackageDefinition } from "@/core/db/generated/prisma/client";
 import {
   type CreatePackageFormValues,
   type PackageStatus,
@@ -9,12 +10,18 @@ import {
 
 /**
  * Retorna los valores por defecto para el formulario de creación de paquete.
- * Inicializa con el paquete más pequeño (S1) y la fecha actual.
+ * Si hay paquetes disponibles, usa el primero como default.
+ * Si no, usa valores vacíos/mínimos.
  */
-export function getCreatePackageDefaults(): CreatePackageFormValues {
+export function getCreatePackageDefaults(
+  availablePackages?: PackageDefinition[]
+): CreatePackageFormValues {
+  // Find first active package or use first available
+  const defaultPackage = availablePackages?.find(p => p.status === "Activo") ?? availablePackages?.[0];
+
   return {
-    packageType: "S1",
-    totalPrice: 350, // Default to S1 price
+    packageType: defaultPackage?.id ?? "",
+    totalPrice: defaultPackage?.price ?? 0,
     startDate: getBrowserLocalInputValue(),
   };
 }

@@ -50,7 +50,7 @@ export function CreatePackageDialog({
 
   const form = useForm<CreatePackageFormValues>({
     resolver: zodResolver(createPackageFormSchema),
-    defaultValues: getCreatePackageDefaults(),
+    defaultValues: getCreatePackageDefaults(availablePackages),
   });
 
   const watchedPackageType = form.watch("packageType");
@@ -82,7 +82,7 @@ export function CreatePackageDialog({
       }
 
       toast.success("Paquete creado correctamente");
-      form.reset(getCreatePackageDefaults());
+      form.reset(getCreatePackageDefaults(availablePackages));
       onOpenChange(false);
     });
   }

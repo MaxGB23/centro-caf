@@ -12,7 +12,10 @@ export const getCachedPackageDefinitions = unstable_cache(
   async () => {
     try {
       const definitions = await prisma.packageDefinition.findMany({
-        orderBy: { sessions: "asc" },
+        orderBy: [
+          { price: "asc" },
+          { sessions: "asc" }
+        ],
       });
 
       if (definitions.length > 0) {
