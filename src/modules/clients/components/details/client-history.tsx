@@ -13,8 +13,8 @@ import {
   getFullClientPaymentsAction,
   getFullClientSessionsAction,
 } from "@/modules/clients/queries/details/get-full-history";
-import { PaymentsList } from "@/modules/payments/components/tables/payments-list";
-import { SessionsList } from "@/modules/sessions/components/tables/sessions-list";
+import { PaymentsList } from "@/modules/payments/components/tables/payments-table";
+import { SessionsList } from "@/modules/sessions/components/tables/sessions-table";
 import { PaymentRow } from "@/modules/payments/components/tables/types";
 import { SessionRow } from "@/modules/sessions/components/tables/types";
 

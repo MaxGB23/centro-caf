@@ -2,6 +2,7 @@ import { validateSession } from "@/core/auth/guards";
 import prisma from "@/core/db/prisma";
 import { type PackageType } from "@/modules/packages/schemas";
 import { type PaymentMethod } from "@/modules/payments/schemas";
+import { getCachedPackageDefinitions } from "@/modules/package-definitions/queries/get-cached-package-definitions";
 
 export async function getClientPayments(
   clientId: string,
@@ -11,26 +12,33 @@ export async function getClientPayments(
   },
 ) {
   await validateSession();
-  const payments = await prisma.payment.findMany({
-    where: {
-      clientPackage: {
-        clientId,
-      },
-    },
-    include: {
-      clientPackage: {
-        select: {
-          id: true,
-          packageType: true,
+
+  const [payments, packageDefinitions] = await Promise.all([
+    prisma.payment.findMany({
+      where: {
+        clientPackage: {
+          clientId,
         },
       },
-    },
-    orderBy: {
-      paymentDate: "desc",
-    },
-    take: options?.limit,
-    skip: options?.offset,
-  });
+      include: {
+        clientPackage: {
+          select: {
+            id: true,
+            packageType: true,
+          },
+        },
+      },
+      orderBy: {
+        paymentDate: "desc",
+      },
+      take: options?.limit,
+      skip: options?.offset,
+    }),
+    getCachedPackageDefinitions(),
+  ]);
+
+  // Create lookup map
+  const packageMap = new Map(packageDefinitions.map((def) => [def.id, def]));
 
   return payments.map((p) => ({
     id: p.id,
@@ -38,7 +46,8 @@ export async function getClientPayments(
     amount: p.amount,
     method: p.type as PaymentMethod,
     packageId: p.clientPackage.id,
-    packageType: p.clientPackage.packageType as PackageType,
+    // Return package name instead of ID, with fallback to ID for legacy packages
+    packageType: (packageMap.get(p.clientPackage.packageType)?.name ?? p.clientPackage.packageType) as PackageType,
     notes: p.notes,
   }));
 }
