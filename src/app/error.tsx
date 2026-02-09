@@ -24,7 +24,9 @@ export default function Error({
   const isAuthError =
     error.message.includes("Debes iniciar sesión") ||
     error.name === "UnauthorizedError" ||
-    error.message.includes("Unauthorized");
+    error.message.includes("Unauthorized") ||
+    // PRODUCTION FIX: Next.js obscures error messages in prod, so we check the digest
+    error.digest === "AUTH_ERROR";
 
   if (isAuthError) {
     return (
