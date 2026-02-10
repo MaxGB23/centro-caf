@@ -21,7 +21,7 @@ export function PackageDefsTable({ data }: PackageDefsTableProps) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className=" font-semibold">
-          Seguir el formato "S-N" para los nombres de los paquetes, por ejemplo: S10.
+          Seguir el formato "S-N" para los códigos de paquetes, por ejemplo: S10.
         </h2>
         <Button onClick={() => setIsCreateDialogOpen(true)}>
           <Plus className="mr-2 h-4 w-4" />
