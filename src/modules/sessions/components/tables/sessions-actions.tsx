@@ -52,7 +52,7 @@ export function SessionActions({ session }: SessionActionsProps) {
                 className=""
                 onClick={() => updateStatus(session.id, "Cancelada")}
               >
-                <XCircle className="mr-2 h-4 w-4 text-destructive" />
+                <XCircle className="mr-2 h-4 w-4 text-destructive dark:brightness-115" />
                 Cancelar (libera cupo)
               </DropdownMenuItem>
               <DropdownMenuSeparator />
@@ -64,7 +64,7 @@ export function SessionActions({ session }: SessionActionsProps) {
             Editar sesión
           </DropdownMenuItem>
           <DropdownMenuItem
-            className="text-destructive focus:text-destructive"
+            className="text-destructive focus:text-destructive dark:brightness-115"
             onClick={() => setOpenDeleteSession(true)}
           >
             <Trash2 className="mr-2 h-4 w-4 text-destructive" />

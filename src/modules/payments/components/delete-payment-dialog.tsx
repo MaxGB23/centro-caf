@@ -55,7 +55,7 @@ export function DeletePaymentDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>¿Eliminar pago?</DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="py-2">
             Esta acción no se puede deshacer.
           </DialogDescription>
         </DialogHeader>
@@ -77,6 +77,6 @@ export function DeletePaymentDialog({
           </LoadingButton>
         </DialogFooter>
       </DialogContent>
-    </Dialog>
+    </Dialog >
   );
 }

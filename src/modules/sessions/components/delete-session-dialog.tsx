@@ -61,7 +61,7 @@ export function DeleteSessionDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>¿Eliminar sesión?</DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="py-2">
             Esta acción no se puede deshacer.
           </DialogDescription>
         </DialogHeader>

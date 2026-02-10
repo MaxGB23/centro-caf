@@ -40,7 +40,7 @@ export function PaymentActions({ payment }: PaymentActionsProps) {
             Editar pago
           </DropdownMenuItem>
           <DropdownMenuItem
-            className="text-destructive focus:text-destructive"
+            className="text-destructive focus:text-destructive dark:brightness-115"
             onClick={() => setIsDeleteDialogOpen(true)}
           >
             <Trash2 className="mr-2 h-4 w-4 text-destructive" />

@@ -72,6 +72,18 @@ export const columns: ColumnDef<PackageDef>[] = [
     },
   },
   {
+    accessorKey: "description",
+    header: "Descripción",
+    cell: ({ row }) => (
+      // muted if no description
+      row.getValue("description") ? (
+        <div className=" text-foreground">{row.getValue("description")}</div>
+      ) : (
+        <div className=" text-muted-foreground">Sin descripción</div>
+      )
+    ),
+  },
+  {
     id: "actions",
     header: () => <div className="text-center">Acciones</div>,
     cell: ({ row }) => <PackageDefActions pkg={row.original} />,

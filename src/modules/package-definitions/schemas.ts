@@ -27,6 +27,12 @@ export const togglePackageDefSchema = z.object({
 });
 
 export type TogglePackageDefInput = z.infer<typeof togglePackageDefSchema>;
+
+export const deletePackageDefSchema = z.object({
+  id: z.string(),
+});
+
+export type DeletePackageDefInput = z.infer<typeof deletePackageDefSchema>;
 import type { PackageDefinition } from "@/core/db/generated/prisma/client";
 
 export type PackageDef = PackageDefinition;

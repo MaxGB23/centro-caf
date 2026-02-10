@@ -33,6 +33,7 @@ export function ArchiveConfirmDialog({
 
   const isActive = pkg.status === "Activo";
   const action = isActive ? "Desactivar" : "Activar";
+  const loadingText = isActive ? "Desactivando" : "Activando";
   const title = `¿Estás seguro de ${action.toLowerCase()} este paquete?`;
   const description = isActive
     ? `El paquete "${pkg.name}" dejará de estar disponible para nuevos clientes. Los clientes que ya lo tengan asignado podrán seguir usándolo hasta terminar sus sesiones. El historial no se borrará.`
@@ -56,18 +57,15 @@ export function ArchiveConfirmDialog({
       <DialogContent>
         <DialogHeader>
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-yellow-100">
-              <AlertTriangle className="h-6 w-6 text-yellow-600" />
-            </div>
             <div className="flex-1">
               <DialogTitle>{title}</DialogTitle>
-              <DialogDescription className="mt-2">
+              <DialogDescription className="py-4">
                 {description}
               </DialogDescription>
             </div>
           </div>
         </DialogHeader>
-        <DialogFooter className="gap-2 sm:gap-0">
+        <DialogFooter className="gap-2">
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
@@ -78,7 +76,9 @@ export function ArchiveConfirmDialog({
           <LoadingButton
             variant={isActive ? "destructive" : "default"}
             loading={isPending}
+            loadingText={loadingText}
             onClick={handleConfirm}
+            className={isActive ? "" : "bg-blue-500 hover:bg-blue-600"}
           >
             {action}
           </LoadingButton>

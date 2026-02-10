@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { toast } from "sonner";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, AlertTriangle, MessageCircleQuestionMark } from "lucide-react";
 
 import { Button } from "@/core/ui/button";
 import {
@@ -44,6 +44,11 @@ export function TerminatePackageDialog({
     });
   }
 
+  const title = "Terminar paquete";
+  const description = "¿Estás seguro de que deseas marcar este paquete como terminado?";
+  const confirmText = "El paquete dejará de estar activo y no se podrán agregar más sesiones, aunque tenga sesiones disponibles.";
+  const action = "Confirmar terminación";
+
   return (
     <Dialog
       open={open}
@@ -53,16 +58,19 @@ export function TerminatePackageDialog({
       }}
     >
       <DialogContent>
-        <DialogHeader>
-          <div className="flex items-center gap-2 text-amber-500 mb-2">
-            <AlertCircle className="h-6 w-6" />
-            <DialogTitle className="text-foreground">Terminar paquete</DialogTitle>
+        <DialogHeader className="mb-4 gap-4">
+          <div className="flex items-center gap-2 text-blue-500 dark:text-blue-300 mb-2">
+            <MessageCircleQuestionMark className="h-6 w-6" />
+            <DialogTitle className="text-foreground">{title}</DialogTitle>
           </div>
-          <DialogDescription>
-            ¿Estás seguro de que deseas marcar este paquete como terminado?
-            <br />
-            El paquete dejará de estar activo y no se podrán agregar más sesiones, aunque tenga sesiones disponibles.
+          <DialogDescription className="leading-relaxed">
+            <div className="flex flex-col">
+              <span>{description}</span>
+              <span>{confirmText}</span>
+            </div>
+
           </DialogDescription>
+          <p className="text-sm text-foreground font-medium pt-2">Puedes volver a activarlo cuando quieras.</p>
         </DialogHeader>
         <DialogFooter>
           <Button
@@ -77,8 +85,9 @@ export function TerminatePackageDialog({
             onClick={onConfirm}
             loading={isPending}
             loadingText="Terminando..."
+            className="bg-blue-500 hover:bg-blue-600 text-white"
           >
-            Confirmar terminación
+            {action}
           </LoadingButton>
         </DialogFooter>
       </DialogContent>
