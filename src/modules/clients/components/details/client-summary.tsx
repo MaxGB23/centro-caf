@@ -64,23 +64,6 @@ export function ClientSummary({ client, packageDefinitions }: ClientSummaryProps
                 <Label className="text-muted-foreground text-sm">
                   Sesiones
                 </Label>
-                {/* 
-                  Usage of completedSessions (Only Asistida) for Progress 
-                  If all slots are used (availableSlots === 0) but not all attended, it shouldn't say "Completadas" maybe?
-                  Wait, "Completadas" implies "finished".
-                  If 10/10 slots are used but only 5 attended...
-                  The text "Completadas" only appears if `sessionsRemaining === 0`.
-                  Legacy logic: sessionsRemaining = Total - Asistida.
-                  So if Asistida == Total, verify "Completadas".
-                  
-                  If we use `availableSlots === 0`, it means "Cupo Lleno".
-                  So we should show "X / Y".
-
-                  Let's stick to showing explicitly: "X / Y".
-                  If X == Y, show "Completadas".
-                  X = completedSessions.
-                  Y = sessionsTotal.
-                 */}
                 {client.activePackage.completedSessions === client.activePackage.sessionsTotal ? (
                   <p className="font-semibold mt-1 text-blue-500 dark:text-blue-300">
                     Completadas
