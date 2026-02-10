@@ -31,11 +31,11 @@ export function UserActions({ user }: { user: UserData }) {
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Acciones</DropdownMenuLabel>
           <DropdownMenuItem onClick={() => setIsEditDialogOpen(true)}>
-            <Edit className="mr-2 h-4 w-4" />
+            <Edit className="mr-2 h-4 w-4 text-blue-500 dark:text-blue-300" />
             Editar
           </DropdownMenuItem>
           <DropdownMenuItem
-            className="text-destructive focus:text-destructive"
+            className="text-destructive focus:text-destructive dark:brightness-115"
             onClick={() => setIsDeleteDialogOpen(true)}
           >
             <Trash2 className="mr-2 h-4 w-4 text-destructive" />

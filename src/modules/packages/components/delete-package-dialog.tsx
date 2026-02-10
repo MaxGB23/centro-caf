@@ -60,7 +60,7 @@ export function DeletePackageDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>¿Estás seguro?</DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="py-4">
             Esta acción no se puede deshacer. Se eliminará el paquete y todos
             los registros asociados.
           </DialogDescription>

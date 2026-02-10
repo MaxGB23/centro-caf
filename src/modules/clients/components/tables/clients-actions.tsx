@@ -32,7 +32,7 @@ export function ClientActions({ clientId }: { clientId: string }) {
             variant="default"
             onSelect={() => setIsDeleteDialogOpen(true)}
           >
-            <IconTrash className="mr-2 size-4 text-destructive" />
+            <IconTrash className="mr-2 size-4 text-destructive dark:brightness-115" />
             Eliminar
           </DropdownMenuItem>
         </DropdownMenuContent>

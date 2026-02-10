@@ -7,7 +7,7 @@ import { Button } from "@/core/ui/button";
 import { formatCurrency } from "@/shared/utils/format";
 import type { PackageDef } from "../../schemas";
 import { IconCircleCheckFilled, IconXboxXFilled } from "@tabler/icons-react";
-import { PackageDefActions } from "./packages-def-actions";
+import { PackageDefActions } from "./package-defs-actions";
 
 export const columns: ColumnDef<PackageDef>[] = [
   {
@@ -76,6 +76,6 @@ export const columns: ColumnDef<PackageDef>[] = [
   {
     id: "actions",
     header: () => <div className="text-center">Acciones</div>,
-    cell: ({ row }) => <PackageDefActions packageDef={row.original} />,
+    cell: ({ row }) => <PackageDefActions pkg={row.original} />,
   },
 ];

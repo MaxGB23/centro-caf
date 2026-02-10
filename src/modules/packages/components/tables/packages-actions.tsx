@@ -3,6 +3,7 @@
 import {
   CalendarCheck,
   CheckCircle2,
+  CircleCheckBig,
   DollarSign,
   Edit,
   MoreHorizontal,
@@ -57,8 +58,16 @@ export function PackageActions({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+          {!isTerminated && (
+            <DropdownMenuItem
+              onClick={() => setOpenTerminatePackage(true)}
+            >
+              <CircleCheckBig className="mr-2 size-4 text-green-500 dark:text-green-300" />
+              Finalizar paquete
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onClick={() => setOpenAddPayment(true)}>
-            <DollarSign className="mr-2 h-4 w-4" />
+            <DollarSign className="mr-2 size-4" />
             Agregar pago
           </DropdownMenuItem>
           <DropdownMenuItem
@@ -68,32 +77,33 @@ export function PackageActions({
               setOpenAddSession(true);
             }}
           >
-            <CalendarCheck className="mr-2 h-4 w-4" />
-            Agregar asistencia
-            {pkg.sessionsUsed >= pkg.sessionsTotal && (
-              <span className="ml-2 text-xs text-muted-foreground">
-                (Límite alcanzado)
-              </span>
-            )}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setOpenEditPackage(true)}>
-            <Edit className="mr-2 h-4 w-4 text-blue-500 dark:text-blue-300" />
-            Editar paquete
+            <CalendarCheck className="mr-2 size-4" />
+            <div>
+              Agregar asistencia
+              {pkg.sessionsUsed >= pkg.sessionsTotal && (
+                <span className="ml-2 text-xs text-muted-foreground">
+                  (Límite alcanzado)
+                </span>
+              )}
+              {isTerminated && (
+                <span className="ml-2 text-xs text-muted-foreground">
+                  (Paquete finalizado)
+                </span>
+              )}
+            </div>
+
           </DropdownMenuItem>
 
-          {!isTerminated && (
-            <DropdownMenuItem
-              onClick={() => setOpenTerminatePackage(true)}
-              className="text-amber-600 focus:text-amber-600 dark:text-amber-500 dark:focus:text-amber-500"
-            >
-              <CheckCircle2 className="mr-2 h-4 w-4" />
-              Terminar paquete
-            </DropdownMenuItem>
-          )}
+
+
 
           <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={() => setOpenEditPackage(true)}>
+            <Edit className="mr-2 size-4 text-blue-500 dark:text-blue-300" />
+            Editar paquete
+          </DropdownMenuItem>
           <DropdownMenuItem
-            className="text-destructive focus:text-destructive"
+            className="text-destructive focus:text-destructive dark:brightness-115"
             onClick={() => setOpenDeletePackage(true)}
           >
             <Trash2 className="mr-2 h-4 w-4 text-destructive" />

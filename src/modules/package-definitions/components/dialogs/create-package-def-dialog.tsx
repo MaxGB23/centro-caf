@@ -77,9 +77,9 @@ export function CreatePackageDefDialog({
           className="flex flex-col h-full overflow-hidden"
         >
           <DialogHeader className="p-6 pb-2">
-            <DialogTitle>Crear Nuevo Tipo de Paquete</DialogTitle>
+            <DialogTitle>Crear nuevo tipo de paquete</DialogTitle>
             <DialogDescription>
-              Define un nuevo paquete base para ofrecer a los clientes.
+              Define un nuevo paquete base para ofrecer.
             </DialogDescription>
           </DialogHeader>
 

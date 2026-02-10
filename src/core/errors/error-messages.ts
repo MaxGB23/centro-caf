@@ -13,6 +13,7 @@ export const APP_ERRORS_ES = {
   // Package
   PACKAGE_CODE_ALREADY_EXISTS: "Este código de paquete ya existe",
   PACKAGE_NOT_FOUND: "Paquete no encontrado",
+  PACKAGE_DEF_IN_USE: "No se puede eliminar este paquete, tiene clientes activos",
 
   // Client
   CLIENT_NOT_FOUND: "Cliente no encontrado",
