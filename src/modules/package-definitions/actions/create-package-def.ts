@@ -3,6 +3,7 @@
 import { revalidateTag } from "next/cache";
 
 import { validateAdmin } from "@/core/auth/guards";
+import type { PackageDefinition } from "@/core/db/generated/prisma/client";
 import prisma from "@/core/db/prisma";
 import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 import { getErrorMessage } from "@/core/errors/error-mapping";
@@ -12,7 +13,7 @@ import { createPackageDefSchema, type CreatePackageDefInput } from "../schemas";
 
 export async function createPackageDef(
   data: CreatePackageDefInput,
-): Promise<ActionResult<void>> {
+): Promise<ActionResult<PackageDefinition>> {
   const result = createPackageDefSchema.safeParse(data);
 
   if (!result.success) {
@@ -37,11 +38,11 @@ export async function createPackageDef(
       return {
         success: false,
         code: APP_ERROR_CODES.PACKAGE_CODE_ALREADY_EXISTS,
-        error: `El ID "${id}" ya está en uso.`,
+        error: getErrorMessage(APP_ERROR_CODES.PACKAGE_CODE_ALREADY_EXISTS),
       };
     }
 
-    await prisma.packageDefinition.create({
+    const pkg = await prisma.packageDefinition.create({
       data: {
         id,
         name,
@@ -53,7 +54,7 @@ export async function createPackageDef(
     });
 
     revalidateTag("package-definitions", { expire: 0 });
-    return { success: true, data: undefined };
+    return { success: true, data: pkg };
   } catch (error) {
     return handleActionError(error);
   }
