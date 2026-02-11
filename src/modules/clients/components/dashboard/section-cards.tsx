@@ -20,6 +20,8 @@ interface SectionCardsProps {
     totalClients: number;
     monthlyEarnings: number;
     todaySessions: number;
+    todayPending: number;
+    todayAttended: number;
   };
 }
 
@@ -80,7 +82,7 @@ export function SectionCards({ stats }: SectionCardsProps) {
         <CardHeader className="relative @lg/main:flex @lg/main:flex-col @lg/main:items-center @lg/main:text-center @3xl/main:grid @3xl/main:items-start @3xl/main:text-left">
           <CardDescription>Sesiones para hoy</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            {stats.todaySessions}{" "}
+            {stats.todayAttended}/{stats.todaySessions}{" "}
             {stats.todaySessions === 1 ? "Sesión" : "Sesiones"} Hoy
           </CardTitle>
           <CardAction className="@lg/main:absolute @lg/main:top-0 @lg/main:right-6 @3xl/main:static">

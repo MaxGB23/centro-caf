@@ -15,7 +15,8 @@ export const getDashboardStats = async () => {
 
   const [
     monthlyEarnings,
-    todaySessions,
+    todayPending,
+    todayAttended,
     activeClientsCount,
     totalClientsCount,
   ] = await Promise.all([
@@ -36,9 +37,16 @@ export const getDashboardStats = async () => {
           gte: todayStart,
           lte: todayEnd,
         },
-        status: {
-          in: [SessionStatus.Asistida, SessionStatus.Pendiente],
+        status: SessionStatus.Pendiente,
+      },
+    }),
+    prisma.sessionRecord.count({
+      where: {
+        sessionDate: {
+          gte: todayStart,
+          lte: todayEnd,
         },
+        status: SessionStatus.Asistida,
       },
     }),
     // Active Clients = Clients with status "Activo" in DB
@@ -55,6 +63,8 @@ export const getDashboardStats = async () => {
     activeClients: activeClientsCount,
     totalClients: totalClientsCount,
     monthlyEarnings: monthlyEarnings._sum.amount ?? 0,
-    todaySessions,
+    todaySessions: todayPending + todayAttended,
+    todayPending,
+    todayAttended,
   };
 };
