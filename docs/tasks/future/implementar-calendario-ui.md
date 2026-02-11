@@ -250,3 +250,51 @@ Nada de esto bloquea la implementación actual.
 ---
 
 📌 **Esta propuesta busca reducir complejidad, evitar duplicación de lógica y preparar el sistema para crecer sin refactors costosos.**
+
+
+
+---
+
+## 🛡️ Validación de Conflictos de Horario (Single-Resource)
+
+Implementación técnica para asegurar que el **único fisioterapeuta** disponible no tenga doble reserva ("Double Booking").
+
+**Nota sobre el estado 'Asistida':**
+Es imprescindible incluir las sesiones **Asistidas** en esta validación. Funcionalmente, esto previene conflictos en casos operativos donde una sesión se adelanta (ej. un paciente toma el turno de otro que canceló). Aunque la sesión ya se marque como completada, ese espacio de tiempo fue consumido por el fisioterapeuta y debe permanecer bloqueado para evitar sobre-agendamiento.
+
+### 🚨 Objetivo Crítico
+> **El sistema debe impedir terminantemente la creación o reprogramación de una cita si ya existe OTRA sesión con estado `Pendiente` o `Asistida` en ese mismo horario.**
+
+Esta validación es vital para evitar solapamientos, incluso si la sesión en conflicto ya ocurrió (`Asistida`), protegiendo la agenda contra errores humanos como adelantos de consulta o registros duplicados inadvertidos.
+
+### 1. Regla de Negocio
+* **Restricción Global:** Solo existe 1 fisioterapeuta atendiendo a todos los pacientes.
+* **Condición Bloqueante:** Si existe *cualquier* registro en `session_records` con la misma fecha/hora exacta y estado `Pendiente` o `Asistida`, la nueva solicitud debe ser rechazada (salvo `force` explícito).
+
+### 2. Estrategia de Implementación
+En `create-session.ts` (Server Action):
+
+1.  **Scope Global:** Eliminar el filtro `clientId` al buscar conflictos.
+2.  **Query de Validación:**
+    ```typescript
+    const conflict = await prisma.sessionRecord.findFirst({
+      where: {
+        sessionDate: targetDateUTC,     // Match exacto
+        status: { in: ["Pendiente", "Asistida"] } // Ignorar Canceladas
+      }
+    });
+    ```
+3.  **Allow Force:** Si existe conflicto, permitir crear solo si `force: true` (para casos excepcionales/emergencias).
+
+### 3. Optimización para Infraestructura (Free Tier - PaaS (Vercel) y DB (Neon))
+Dado que el proyecto opera con **recursos limitados (CPU compartido, Compute time en neon, Edge Requests, Fluid Active CPU, function invocations,conexiones restringidas, etc.)** típicos de planes **Gratuitos (PaaS y DB Free Tier)**, esta consulta debe ser extremadamente eficiente para no saturar el servidor ni provocar latencia en la creación de sesiones.
+
+Para garantizar el rendimiento bajo estas restricciones:
+
+* **Índice Requerido:** Agregar en `schema.prisma`:
+    ```prisma
+    model SessionRecord {
+      // ...
+      @@index([sessionDate]) // 🚀 Búsqueda O(1) en lugar de O(N)
+    }
+    ```
