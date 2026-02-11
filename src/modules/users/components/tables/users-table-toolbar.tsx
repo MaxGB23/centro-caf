@@ -5,6 +5,9 @@ import { useState } from "react";
 import type { UserData } from "../../schemas";
 import { CreateUserDialog } from "../dialogs/create-user-dialog";
 import { UsersSearchFilter } from "./users-search-filter";
+import { Button } from "@/core/ui/button";
+import { UserPlusIcon } from "lucide-react";
+import Link from "next/link";
 
 interface UsersTableToolbarProps {
   table: Table<UserData>;
@@ -17,6 +20,12 @@ export function UsersTableToolbar({ table }: UsersTableToolbarProps) {
     <div className="flex flex-col gap-4 px-4 lg:px-6">
       <div className="flex flex-col md:flex-row gap-4 justify-between">
         <UsersSearchFilter table={table} />
+        {/* Button "Registro Limitado" */}
+        <Link href="/registro">
+          <Button className="w-full md:w-auto">
+            <UserPlusIcon className="mr-1" /> Registro Limitado (Obsoleto)
+          </Button>
+        </Link>
         <div className="flex items-center gap-2">
           <CreateUserDialog
             open={createDialogOpen}
