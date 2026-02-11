@@ -84,8 +84,9 @@ export function CreateUserDialog({
     >
       <DialogTrigger asChild>
         <Button className="w-full md:w-auto">
-          <Plus className="mr-2 h-4 w-4 " /> Nuevo Usuario
+          <Plus className="mr-1 h-4 w-4 " /> Nuevo Usuario
         </Button>
+
       </DialogTrigger>
       <DialogContent scrollable>
         <form
@@ -271,6 +272,6 @@ export function CreateUserDialog({
           </DialogFooter>
         </form>
       </DialogContent>
-    </Dialog>
+    </Dialog >
   );
 }

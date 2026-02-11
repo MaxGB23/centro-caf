@@ -14,14 +14,6 @@ export const UserManagementService = {
   async createUserAsAdmin(data: CreateUserFormValues) {
     let newUserId: string | null = null;
 
-    // Check email uniqueness first for better UX error
-    // const existingUser = await prisma.user.findUnique({
-    //   where: { email: data.email },
-    // });
-    // if (existingUser) {
-    //   throw new Error(APP_ERROR_CODES.AUTH_USER_ALREADY_EXISTS);
-    // }
-
     try {
       const res = await auth.api.signUpEmail({
         body: {
