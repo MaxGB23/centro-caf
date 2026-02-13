@@ -16,8 +16,8 @@ import type { ActionResult } from "@/types";
 import { updateSessionActionSchema, type UpdateSessionActionInput } from "../schemas";
 import { getCachedPackageDefinitions } from "@/modules/package-definitions/queries/get-cached-package-definitions";
 
-export async function updateSession(data: UpdateSessionActionInput): Promise<ActionResult<SessionRecord>> {
-  const result = updateSessionActionSchema.safeParse(data);
+export async function updateSession(input: UpdateSessionActionInput): Promise<ActionResult<SessionRecord>> {
+  const result = updateSessionActionSchema.safeParse(input);
 
   if (!result.success) {
     return {

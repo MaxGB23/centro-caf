@@ -82,6 +82,15 @@ export type UpdateUserActionInput = z.input<typeof updateUserActionSchema>;
 // Validated data (internal)
 export type UpdateUserActionValues = z.infer<typeof updateUserActionSchema>;
 
+/**
+ * Delete User Schemas
+ */
+export const deleteUserSchema = z.object({
+  id: z.string().min(1, "ID de usuario requerido"),
+});
+
+export type DeleteUserActionInput = z.input<typeof deleteUserSchema>;
+
 
 /**
  * Domain Types

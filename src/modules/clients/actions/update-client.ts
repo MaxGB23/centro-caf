@@ -10,8 +10,8 @@ import { handleActionError } from "@/core/errors/handle-action-error";
 import type { ActionResult } from "@/types";
 import { type PatchClientActionInput, patchClientActionSchema } from "../schemas";
 
-export async function updateClient(data: PatchClientActionInput): Promise<ActionResult<Client>> {
-  const result = patchClientActionSchema.safeParse(data);
+export async function updateClient(input: PatchClientActionInput): Promise<ActionResult<Client>> {
+  const result = patchClientActionSchema.safeParse(input);
 
   if (!result.success) {
     return {

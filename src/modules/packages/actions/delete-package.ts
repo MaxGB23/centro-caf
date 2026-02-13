@@ -11,8 +11,8 @@ import type { ActionResult } from "@/types";
 
 import { deletePackageActionSchema, type DeletePackageActionValues } from "../schemas";
 
-export async function deletePackage(data: DeletePackageActionValues): Promise<ActionResult<void>> {
-  const result = deletePackageActionSchema.safeParse(data);
+export async function deletePackage(input: DeletePackageActionValues): Promise<ActionResult<void>> {
+  const result = deletePackageActionSchema.safeParse(input);
 
   if (!result.success) {
     return {

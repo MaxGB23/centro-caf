@@ -30,12 +30,12 @@ export async function updateSessionStatus(
 
     const { sessionId, status } = result.data;
 
-    const session = await prisma.sessionRecord.findUnique({
+    const existingSession = await prisma.sessionRecord.findUnique({
       where: { id: sessionId },
       include: { clientPackage: true },
     });
 
-    if (!session) {
+    if (!existingSession) {
       return {
         success: false,
         code: APP_ERROR_CODES.SESSION_NOT_FOUND,
@@ -43,9 +43,9 @@ export async function updateSessionStatus(
       };
     }
 
-    const realClientId = session.clientPackage.clientId;
+    const realClientId = existingSession.clientPackage.clientId;
 
-    if (!session.sessionDate) {
+    if (!existingSession.sessionDate) {
       return {
         success: false,
         code: APP_ERROR_CODES.SESSION_DATE_REQUIRED,

@@ -11,8 +11,8 @@ import type { ActionResult } from "@/types";
 
 import { deletePaymentActionSchema, type DeletePaymentActionValues } from "../schemas";
 
-export async function deletePayment(data: DeletePaymentActionValues): Promise<ActionResult<void>> {
-  const result = deletePaymentActionSchema.safeParse(data);
+export async function deletePayment(input: DeletePaymentActionValues): Promise<ActionResult<void>> {
+  const result = deletePaymentActionSchema.safeParse(input);
 
   if (!result.success) {
     return {

@@ -10,8 +10,8 @@ import { handleActionError } from "@/core/errors/handle-action-error";
 import type { ActionResult } from "@/types";
 import { deleteClientActionSchema, type DeleteClientActionValues } from "../schemas";
 
-export async function deleteClient(data: DeleteClientActionValues): Promise<ActionResult<void>> {
-  const result = deleteClientActionSchema.safeParse(data);
+export async function deleteClient(input: DeleteClientActionValues): Promise<ActionResult<void>> {
+  const result = deleteClientActionSchema.safeParse(input);
 
   if (!result.success) {
     return {

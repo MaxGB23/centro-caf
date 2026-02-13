@@ -11,10 +11,10 @@ import type { ActionResult } from "@/types";
 
 import { terminatePackageActionSchema } from "../schemas";
 
-export async function terminatePackage(data: {
+export async function terminatePackage(input: {
   packageId: string;
 }): Promise<ActionResult<void>> {
-  const result = terminatePackageActionSchema.safeParse(data);
+  const result = terminatePackageActionSchema.safeParse(input);
 
   if (!result.success) {
     return {

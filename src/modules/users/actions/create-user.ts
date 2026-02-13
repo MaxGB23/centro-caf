@@ -10,9 +10,9 @@ import { createUserFormSchema, type CreateUserActionInput } from "../schemas";
 import { UserManagementService } from "../services/user-management.service";
 
 export async function createUser(
-  data: CreateUserActionInput,
+  input: CreateUserActionInput,
 ): Promise<ActionResult<{ userId: string }>> {
-  const result = createUserFormSchema.safeParse(data);
+  const result = createUserFormSchema.safeParse(input);
 
   if (!result.success) {
     return {

@@ -11,9 +11,9 @@ import type { ActionResult } from "@/types";
 import { updatePackageDefSchema, type UpdatePackageDefInput } from "../schemas";
 
 export async function updatePackageDef(
-  data: UpdatePackageDefInput,
+  input: UpdatePackageDefInput,
 ): Promise<ActionResult<void>> {
-  const result = updatePackageDefSchema.safeParse(data);
+  const result = updatePackageDefSchema.safeParse(input);
 
   if (!result.success) {
     return {

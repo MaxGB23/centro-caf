@@ -12,9 +12,9 @@ import type { ActionResult } from "@/types";
 import { createPackageDefSchema, type CreatePackageDefInput } from "../schemas";
 
 export async function createPackageDef(
-  data: CreatePackageDefInput,
+  input: CreatePackageDefInput,
 ): Promise<ActionResult<PackageDefinition>> {
-  const result = createPackageDefSchema.safeParse(data);
+  const result = createPackageDefSchema.safeParse(input);
 
   if (!result.success) {
     return {

@@ -17,8 +17,8 @@ import { createSessionFormSchema, type CreateSessionActionInput } from "../schem
 import { calculateUsedSlots } from "@/shared/utils/package-utils";
 import { getCachedPackageDefinitions } from "@/modules/package-definitions/queries/get-cached-package-definitions";
 
-export async function createSession(data: CreateSessionActionInput): Promise<ActionResult<SessionRecord>> {
-  const result = createSessionFormSchema.safeParse(data);
+export async function createSession(input: CreateSessionActionInput): Promise<ActionResult<SessionRecord>> {
+  const result = createSessionFormSchema.safeParse(input);
 
   if (!result.success) {
     return {

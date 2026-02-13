@@ -11,8 +11,8 @@ import { handleActionError } from "@/core/errors/handle-action-error";
 import type { ActionResult } from "@/types";
 import { createClientFormSchema, type CreateClientActionInput } from "../schemas";
 
-export async function createClient(data: CreateClientActionInput): Promise<ActionResult<Client>> {
-  const result = createClientFormSchema.safeParse(data);
+export async function createClient(input: CreateClientActionInput): Promise<ActionResult<Client>> {
+  const result = createClientFormSchema.safeParse(input);
 
   if (!result.success) {
     return {
