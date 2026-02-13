@@ -35,12 +35,8 @@ import {
 import { LoadingButton } from "@/shared/components/ui/loading-button";
 
 import { createUser } from "../../actions/create-user";
-import {
-  POSITIONS,
-  ROLES,
-  type CreateUserFormValues,
-  createUserFormSchema,
-} from "../../schemas";
+import { ROLES, POSITIONS, type CreateUserFormValues, createUserFormSchema } from "../../schemas";
+import { roleNames, type RoleType } from "@/shared/constants/roles";
 import { getCreateUserDefaults } from "../../utils";
 
 interface CreateUserDialogProps {
@@ -163,7 +159,7 @@ export function CreateUserDialog({
                           <SelectContent>
                             {ROLES.map((r) => (
                               <SelectItem key={r} value={r}>
-                                {r}
+                                {roleNames[r as RoleType]}
                               </SelectItem>
                             ))}
                           </SelectContent>

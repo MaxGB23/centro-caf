@@ -23,7 +23,9 @@ export function UsersTableToolbar({ table }: UsersTableToolbarProps) {
         {/* Button "Registro Limitado" */}
         <Link href="/registro">
           <Button className="w-full md:w-auto">
-            <UserPlusIcon className="mr-1" /> Registro Limitado (Obsoleto)
+            <UserPlusIcon className="mr-1 " />
+            <span className="hidden lg:block">Registro Limitado (Obsoleto)</span>
+            <span className="lg:hidden">Registro (Obsoleto)</span>
           </Button>
         </Link>
         <div className="flex items-center gap-2">

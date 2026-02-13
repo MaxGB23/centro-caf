@@ -35,7 +35,7 @@ export async function togglePackageStatus(
       return {
         success: false,
         code: APP_ERROR_CODES.PACKAGE_NOT_FOUND,
-        error: "Paquete no encontrado",
+        error: getErrorMessage(APP_ERROR_CODES.PACKAGE_NOT_FOUND),
       };
     }
 
