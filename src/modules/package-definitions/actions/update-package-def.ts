@@ -8,11 +8,12 @@ import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 import { getErrorMessage } from "@/core/errors/error-mapping";
 import { handleActionError } from "@/core/errors/handle-action-error";
 import type { ActionResult } from "@/types";
+import type { PackageDefinition } from "@/core/db/generated/prisma/client";
 import { updatePackageDefSchema, type UpdatePackageDefInput } from "../schemas";
 
 export async function updatePackageDef(
   input: UpdatePackageDefInput,
-): Promise<ActionResult<void>> {
+): Promise<ActionResult<PackageDefinition>> {
   const result = updatePackageDefSchema.safeParse(input);
 
   if (!result.success) {
@@ -26,10 +27,10 @@ export async function updatePackageDef(
   try {
     await validateAdmin();
 
-    const { id, name, price, status, description } = result.data;
+    const { packageDefId, name, price, status, description } = result.data;
 
-    await prisma.packageDefinition.update({
-      where: { id },
+    const pkg = await prisma.packageDefinition.update({
+      where: { id: packageDefId },
       data: {
         name,
         price,
@@ -38,8 +39,9 @@ export async function updatePackageDef(
       },
     });
 
+    // @ts-ignore
     revalidateTag("package-definitions", { expire: 0 });
-    return { success: true, data: undefined };
+    return { success: true, data: pkg };
   } catch (error) {
     return handleActionError(error);
   }

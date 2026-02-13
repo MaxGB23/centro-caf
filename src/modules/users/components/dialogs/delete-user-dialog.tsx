@@ -30,7 +30,7 @@ export function DeleteUserDialog({
 
   function onDelete() {
     startTransition(async () => {
-      const result = await deleteUser({ id: userId });
+      const result = await deleteUser({ userId });
 
       if (!result.success) {
         toast.error(result.error);

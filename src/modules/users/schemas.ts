@@ -73,7 +73,7 @@ export type UpdateUserFormValues = z.input<typeof updateUserFormSchema>;
 
 // Action Schema includes ID + Form Data
 export const updateUserActionSchema = z.object({
-  id: z.string().uuid().or(z.string()), // UUID preferred, keeping string for flexibility if legacy IDs exist
+  userId: z.string().uuid().or(z.string()), // UUID preferred, keeping string for flexibility if legacy IDs exist
   data: updateUserFormSchema,
 });
 
@@ -86,7 +86,7 @@ export type UpdateUserActionValues = z.infer<typeof updateUserActionSchema>;
  * Delete User Schemas
  */
 export const deleteUserSchema = z.object({
-  id: z.string().min(1, "ID de usuario requerido"),
+  userId: z.string().min(1, "ID de usuario requerido"),
 });
 
 export type DeleteUserActionInput = z.input<typeof deleteUserSchema>;

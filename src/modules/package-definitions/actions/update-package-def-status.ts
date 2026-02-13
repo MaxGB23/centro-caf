@@ -8,12 +8,12 @@ import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 import { getErrorMessage } from "@/core/errors/error-mapping";
 import { handleActionError } from "@/core/errors/handle-action-error";
 import type { ActionResult } from "@/types";
-import { togglePackageDefSchema, type TogglePackageDefInput } from "../schemas";
+import { updatePackageDefStatusSchema, type UpdatePackageDefStatusInput } from "../schemas";
 
-export async function togglePackageStatus(
-  input: TogglePackageDefInput,
+export async function updatePackageDefStatus(
+  input: UpdatePackageDefStatusInput,
 ): Promise<ActionResult<void>> {
-  const result = togglePackageDefSchema.safeParse(input);
+  const result = updatePackageDefStatusSchema.safeParse(input);
 
   if (!result.success) {
     return {
@@ -25,10 +25,10 @@ export async function togglePackageStatus(
 
   try {
     await validateAdmin();
-    const { id } = result.data;
+    const { packageDefId } = result.data;
 
     const pkg = await prisma.packageDefinition.findUnique({
-      where: { id },
+      where: { id: packageDefId },
     });
 
     if (!pkg) {
@@ -42,10 +42,11 @@ export async function togglePackageStatus(
     const newStatus = pkg.status === "Activo" ? "Inactivo" : "Activo";
 
     await prisma.packageDefinition.update({
-      where: { id },
+      where: { id: packageDefId },
       data: { status: newStatus },
     });
 
+    // @ts-ignore
     revalidateTag("package-definitions", { expire: 0 });
     return { success: true, data: undefined };
   } catch (error) {

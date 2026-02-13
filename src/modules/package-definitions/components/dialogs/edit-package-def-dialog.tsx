@@ -34,6 +34,7 @@ import { Button } from "@/core/ui/button";
 
 import { updatePackageDef } from "../../actions/update-package-def";
 import { updatePackageDefSchema, type UpdatePackageDefInput, type PackageDef } from "../../schemas";
+import { getUpdatePackageDefDefaults } from "../../utils";
 
 interface EditPackageDefDialogProps {
   open: boolean;
@@ -50,29 +51,17 @@ export function EditPackageDefDialog({
 
   const form = useForm({
     resolver: zodResolver(updatePackageDefSchema),
-    defaultValues: {
-      id: pkg.id,
-      name: pkg.name,
-      price: pkg.price,
-      status: pkg.status as "Activo" | "Inactivo",
-      description: pkg.description || "",
-    },
+    defaultValues: getUpdatePackageDefDefaults(pkg),
   });
 
   // Reset form when package changes or dialog opens
   useEffect(() => {
     if (open) {
-      form.reset({
-        id: pkg.id,
-        name: pkg.name,
-        price: pkg.price,
-        status: pkg.status as "Activo" | "Inactivo",
-        description: pkg.description || "",
-      });
+      form.reset(getUpdatePackageDefDefaults(pkg));
     }
   }, [open, pkg, form]);
 
-  const onSubmit = (data: any) => {
+  const onSubmit = (data: UpdatePackageDefInput) => {
     startTransition(async () => {
       const result = await updatePackageDef(data);
 
@@ -97,6 +86,7 @@ export function EditPackageDefDialog({
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col h-full overflow-hidden"
+          noValidate
         >
           <DialogHeader className="p-6 pb-2">
             <DialogTitle>Editar Paquete</DialogTitle>

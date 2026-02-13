@@ -26,12 +26,12 @@ export async function deletePackageDefinition(
   try {
     // 1. Validate Admin Permissions
     await validateAdmin();
-    const { id } = result.data;
+    const { packageDefId } = result.data;
 
     // 2. Check usages in ClientPackage
     const usageCount = await prisma.clientPackage.count({
       where: {
-        packageType: id,
+        packageType: packageDefId,
       },
     });
 
@@ -49,7 +49,7 @@ export async function deletePackageDefinition(
 
     // 4. Delete if safe
     await prisma.packageDefinition.delete({
-      where: { id },
+      where: { id: packageDefId },
     });
 
     // 5. Revalidate

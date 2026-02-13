@@ -15,7 +15,10 @@ export type PackageStatus = z.infer<typeof packageStatusEnum>;
  */
 export const createPackageFormSchema = z.object({
   packageType: packageTypeEnum,
-  totalPrice: z.coerce.number().min(0, "El precio debe ser mayor o igual a 0"),
+  totalPrice: z.coerce
+    .number()
+    .int("El precio debe ser un número entero")
+    .min(0, "El precio debe ser mayor o igual a 0"),
   startDate: z.string().refine((date) => !isNaN(Date.parse(date)), {
     message: "Fecha inválida",
   }),
@@ -37,7 +40,10 @@ export type CreatePackageActionValues = z.infer<typeof createPackageActionSchema
  */
 export const updatePackageFormSchema = z.object({
   packageType: packageTypeEnum,
-  totalPrice: z.coerce.number().min(0, "El precio debe ser mayor o igual a 0"),
+  totalPrice: z.coerce
+    .number()
+    .int("El precio debe ser un número entero")
+    .min(0, "El precio debe ser mayor o igual a 0"),
   status: packageStatusEnum,
   startDate: z.string().refine((date) => !isNaN(Date.parse(date)), {
     message: "Fecha inválida",

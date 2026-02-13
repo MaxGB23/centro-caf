@@ -86,10 +86,10 @@ export type UpdatePackageDefStatusInput = z.infer<typeof updatePackageDefStatusS
 ```
 
 **Checklist:**
-- [ ] Renombrar `id` → `packageDefId` en 3 schemas
-- [ ] Renombrar `togglePackageDefSchema` → `updatePackageDefStatusSchema`
-- [ ] Exportar tipo `UpdatePackageDefStatusInput`
-- [ ] Ejecutar `pnpm tsc --noEmit` (habrá errores temporales)
+- [x] Renombrar `id` → `packageDefId` en 3 schemas
+- [x] Renombrar `togglePackageDefSchema` → `updatePackageDefStatusSchema`
+- [x] Exportar tipo `UpdatePackageDefStatusInput`
+- [x] Ejecutar `pnpm tsc --noEmit` (habrá errores temporales)
 
 ---
 
@@ -116,9 +116,9 @@ export function getUpdatePackageDefDefaults(
 ```
 
 **Checklist:**
-- [ ] Crear archivo `utils.ts`
-- [ ] Copiar contenido
-- [ ] Ejecutar `pnpm tsc --noEmit`
+- [x] Crear archivo `utils.ts`
+- [x] Copiar contenido
+- [x] Ejecutar `pnpm tsc --noEmit`
 
 ---
 
@@ -167,13 +167,13 @@ export async function updatePackageDef(
 ```
 
 **Checklist:**
-- [ ] Importar tipo `PackageDefinition`
-- [ ] Cambiar return type: `Promise<ActionResult<void>>` → `Promise<ActionResult<PackageDefinition>>`
-- [ ] Actualizar desestructuración: `id` → `packageDefId`
-- [ ] Capturar resultado de `prisma.packageDefinition.update()` en `pkg`
-- [ ] Cambiar return: `data: undefined` → `data: pkg`
-- [ ] Actualizar `where: { id }` → `where: { id: packageDefId }`
-- [ ] Agregar `as any` a `revalidateTag`
+- [x] Importar tipo `PackageDefinition`
+- [x] Cambiar return type: `Promise<ActionResult<void>>` → `Promise<ActionResult<PackageDefinition>>`
+- [x] Actualizar desestructuración: `id` → `packageDefId`
+- [x] Capturar resultado de `prisma.packageDefinition.update()` en `pkg`
+- [x] Cambiar return: `data: undefined` → `data: pkg`
+- [x] Actualizar `where: { id }` → `where: { id: packageDefId }`
+- [x] Agregar `as any` a `revalidateTag`
 
 ---
 
@@ -218,11 +218,11 @@ export async function deletePackageDefinition(
 ```
 
 **Checklist:**
-- [ ] **NO cambiar** return type (debe ser `void`)
-- [ ] Actualizar desestructuración: `id` → `packageDefId`
-- [ ] **MANTENER** validación de `usageCount`
-- [ ] **MANTENER** warning pattern
-- [ ] Actualizar `where` clauses
+- [x] **NO cambiar** return type (debe ser `void`)
+- [x] Actualizar desestructuración: `id` → `packageDefId`
+- [x] **MANTENER** validación de `usageCount`
+- [x] **MANTENER** warning pattern
+- [x] Actualizar `where` clauses
 
 ---
 
@@ -286,14 +286,14 @@ export async function updatePackageDefStatus(  // ✅ Renombrar función
 ```
 
 **Checklist:**
-- [ ] Renombrar archivo: `toggle-package-status.ts` → `update-package-def-status.ts`
-- [ ] Renombrar función: `togglePackageStatus` → `updatePackageDefStatus`
-- [ ] Actualizar desestructuración: `id` → `packageDefId`
-- [ ] Actualizar `where` clauses
-- [ ] Agregar `as any` a `revalidateTag`
-- [ ] **NO cambiar** return type (mantener `void`)
-- [ ] Actualizar imports en `archive-confirm-dialog.tsx`
-- [ ] Actualizar llamada en dialog: `togglePackageStatus` → `updatePackageDefStatus`
+- [x] Renombrar archivo: `toggle-package-status.ts` → `update-package-def-status.ts`
+- [x] Renombrar función: `togglePackageStatus` → `updatePackageDefStatus`
+- [x] Actualizar desestructuración: `id` → `packageDefId`
+- [x] Actualizar `where` clauses
+- [x] Agregar `as any` a `revalidateTag`
+- [x] **NO cambiar** return type (mantener `void`)
+- [x] Actualizar imports en `archive-confirm-dialog.tsx`
+- [x] Actualizar llamada en dialog: `togglePackageStatus` → `updatePackageDefStatus`
 
 ---
 
@@ -328,10 +328,10 @@ const result = await updatePackageDef({
 ```
 
 **Checklist:**
-- [ ] Importar utils y tipos
-- [ ] Usar `getUpdatePackageDefDefaults`
-- [ ] Cambiar `id` → `packageDefId` en llamada al action
-- [ ] Remover `any`
+- [x] Importar utils y tipos
+- [x] Usar `getUpdatePackageDefDefaults`
+- [x] Cambiar `id` → `packageDefId` en llamada al action
+- [x] Remover `any`
 
 ---
 
@@ -347,7 +347,7 @@ await deletePackageDefinition({ packageDefId: packageDef.id });
 ```
 
 **Checklist:**
-- [ ] Actualizar parámetro en llamada al action
+- [x] Actualizar parámetro en llamada al action
 
 ---
 
@@ -369,17 +369,17 @@ await updatePackageDefStatus({ packageDefId: pkg.id });
 ```
 
 **Checklist:**
-- [ ] Actualizar import a `update-package-def-status`
-- [ ] Actualizar llamada a `updatePackageDefStatus`
-- [ ] Actualizar parámetro: `id` → `packageDefId`
+- [x] Actualizar import a `update-package-def-status`
+- [x] Actualizar llamada a `updatePackageDefStatus`
+- [x] Actualizar parámetro: `id` → `packageDefId`
 
 ---
 
 ## ✅ Testing
 
-- [ ] `pnpm tsc --noEmit`
-- [ ] `pnpm build`
-- [ ] Testing manual: Crear, editar, eliminar, toggle status
+- [x] `pnpm tsc --noEmit`
+- [x] `pnpm build`
+- [x] Testing manual: Crear, editar, eliminar, toggle status
 
 ---
 
@@ -426,10 +426,10 @@ export async function deleteUser(
 ```
 
 **Checklist:**
-- [ ] Agregar schema a `schemas.ts`
-- [ ] Exportar tipo
-- [ ] Actualizar import en `delete-user.ts`
-- [ ] Eliminar schema inline
+- [x] Agregar schema a `schemas.ts`
+- [x] Exportar tipo
+- [x] Actualizar import en `delete-user.ts`
+- [x] Eliminar schema inline
 
 ---
 
@@ -453,8 +453,8 @@ updateUserActionSchema = z.object({
 ```
 
 **Checklist:**
-- [ ] Renombrar `id` → `userId`
-- [ ] Ejecutar `pnpm tsc --noEmit` (habrá errores temporales)
+- [x] Renombrar `id` → `userId`
+- [x] Ejecutar `pnpm tsc --noEmit` (habrá errores temporales)
 
 ---
 
@@ -478,7 +478,7 @@ await updateUser({
 ```
 
 **Checklist:**
-- [ ] Cambiar parámetro en llamada al action
+- [x] Cambiar parámetro en llamada al action
 
 ---
 
@@ -494,15 +494,15 @@ await deleteUser({ userId });
 ```
 
 **Checklist:**
-- [ ] Cambiar parámetro en llamada al action
+- [x] Cambiar parámetro en llamada al action
 
 ---
 
 ## ✅ Testing
 
-- [ ] `pnpm tsc --noEmit`
-- [ ] `pnpm build`
-- [ ] Testing manual: Crear, editar, eliminar usuarios
+- [x] `pnpm tsc --noEmit`
+- [x] `pnpm build`
+- [x] Testing manual: Crear, editar, eliminar usuarios
 
 ---
 

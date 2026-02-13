@@ -85,6 +85,7 @@ export function CreateClientDialog({
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col h-full overflow-hidden"
+          noValidate
         >
           <DialogHeader className="p-6 pb-2">
             <DialogTitle>Agregar nuevo cliente</DialogTitle>

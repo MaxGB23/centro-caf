@@ -41,7 +41,9 @@ export function DeletePackageDefDialog({
   const handleDelete = () => {
     startTransition(async () => {
       try {
-        const result = await deletePackageDefinition({ id: packageDef.id });
+        const result = await deletePackageDefinition({
+          packageDefId: packageDef.id,
+        });
 
         if (result.success) {
           toast.success("Paquete eliminado correctamente");
