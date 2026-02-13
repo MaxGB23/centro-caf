@@ -30,25 +30,45 @@ Para `package-definitions` y futuros refactors, se debe estandarizar el uso de *
 ## 🚀 Plan de Acción & To-Do List
 
 ### 1. Migración de Server Actions (Param: `input`)
-Objetivo: Estandarizar el parámetro de entrada de todas las Server Actions a `input` en lugar de `data`.
+Objetivo: Estandarizar el parámetro de entrada de **todas** las Server Actions a `input` en lugar de `data`.
 
-- [ ] **Package Definitions**
-  - [ ] `create-package-def.ts` (`data` -> `input`)
-  - [ ] `update-package-def.ts` (`data` -> `input`)
-- [ ] **Users**
-  - [ ] `create-user.ts`
-  - [ ] `update-user.ts`
-  - [ ] `delete-user.ts`
-- [ ] **Clients**
-  - [ ] `create-client.ts`
-  - [ ] `update-client.ts`
-  - [ ] `delete-client.ts`
-- [ ] **Otros Módulos**: Revisar y aplicar en `sessions`, `payments`, etc.
+#### Módulo: Package Definitions
+- [x] `create-package-def.ts` (`data` → `input`)
+- [x] `update-package-def.ts` (`data` → `input`)
+- [x] `delete-package-definition.ts` (Ya usa `input` - Verificar)
+- [x] `toggle-package-status.ts` (Ya usa `input` - Verificar)
+
+#### Módulo: Users
+- [x] `create-user.ts`
+- [x] `update-user.ts`
+- [x] `delete-user.ts`
+
+#### Módulo: Clients
+- [x] `create-client.ts`
+- [x] `update-client.ts`
+- [x] `delete-client.ts`
+
+#### Módulo: Packages
+- [x] `create-package.ts`
+- [x] `update-package.ts`
+- [x] `delete-package.ts`
+- [x] `terminate-package.ts`
+
+#### Módulo: Payments
+- [x] `create-payment.ts`
+- [x] `update-payment.ts`
+- [x] `delete-payment.ts`
+
+#### Módulo: Sessions
+- [x] `create-session.ts`
+- [x] `update-session.ts`
+- [x] `update-session-status.ts`
+- [x] `delete-session.ts`
 
 ### 2. Refactor de Schemas (Deuda Técnica)
 Objetivo: Centralizar schemas inline y corregir importaciones.
 
-- [ ] **Users / Delete User Schema**
-  - [ ] Mover `deleteUserSchema` (actualmente inline en `delete-user.ts`) a `src/modules/users/schemas.ts`.
-  - [ ] Exportar `DeleteUserInput` (o similar) desde `schemas.ts`.
-  - [ ] Actualizar `delete-user.ts` para importar schema y tipo.
+- [x] **Users / Delete User Schema**
+  - [x] Mover `deleteUserSchema` (actualmente inline en `delete-user.ts`) a `src/modules/users/schemas.ts`.
+  - [x] Exportar `DeleteUserInput` (o similar) desde `schemas.ts`.
+  - [x] Actualizar `delete-user.ts` para importar schema y tipo.

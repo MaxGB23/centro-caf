@@ -13,8 +13,8 @@ import type { ActionResult } from "@/types";
 import { updatePackageActionSchema, type UpdatePackageActionInput } from "../schemas";
 import { getCachedPackageDefinitions } from "@/modules/package-definitions/queries/get-cached-package-definitions";
 
-export async function updatePackage(data: UpdatePackageActionInput): Promise<ActionResult<ClientPackage>> {
-  const result = updatePackageActionSchema.safeParse(data);
+export async function updatePackage(input: UpdatePackageActionInput): Promise<ActionResult<ClientPackage>> {
+  const result = updatePackageActionSchema.safeParse(input);
 
   if (!result.success) {
     return {

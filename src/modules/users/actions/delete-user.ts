@@ -1,22 +1,18 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
 import { validateAdmin } from "@/core/auth/guards";
 import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 import { getErrorMessage } from "@/core/errors/error-mapping";
 import { handleActionError } from "@/core/errors/handle-action-error";
 import type { ActionResult } from "@/types";
+import { deleteUserSchema, type DeleteUserActionInput } from "../schemas";
 import { UserManagementService } from "../services/user-management.service";
 
-const deleteUserSchema = z.object({
-  id: z.string().min(1, "ID de usuario requerido"),
-});
-
 export async function deleteUser(
-  data: z.infer<typeof deleteUserSchema>,
+  input: DeleteUserActionInput,
 ): Promise<ActionResult<void>> {
-  const result = deleteUserSchema.safeParse(data);
+  const result = deleteUserSchema.safeParse(input);
 
   if (!result.success) {
     return {

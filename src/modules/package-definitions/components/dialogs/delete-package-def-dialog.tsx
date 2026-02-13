@@ -13,7 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/core/ui/dialog";
-import { deletePackageDefinition } from "../../actions/delete-package-definition";
+import { deletePackageDefinition } from "../../actions/delete-package-def";
 import type { PackageDef } from "../../schemas";
 import { PackageInUseDialog } from "./package-in-use-dialog";
 

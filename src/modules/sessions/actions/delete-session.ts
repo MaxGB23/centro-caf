@@ -11,8 +11,8 @@ import type { ActionResult } from "@/types";
 
 import { deleteSessionActionSchema, type DeleteSessionActionValues } from "../schemas";
 
-export async function deleteSession(data: DeleteSessionActionValues): Promise<ActionResult<void>> {
-  const result = deleteSessionActionSchema.safeParse(data);
+export async function deleteSession(input: DeleteSessionActionValues): Promise<ActionResult<void>> {
+  const result = deleteSessionActionSchema.safeParse(input);
 
   if (!result.success) {
     return {

@@ -14,8 +14,8 @@ import { createPackageActionSchema } from "../schemas";
 import type { CreatePackageActionInput } from "../schemas";
 import { getCachedPackageDefinitions } from "@/modules/package-definitions/queries/get-cached-package-definitions";
 
-export async function createPackage(data: CreatePackageActionInput): Promise<ActionResult<ClientPackage>> {
-  const result = createPackageActionSchema.safeParse(data);
+export async function createPackage(input: CreatePackageActionInput): Promise<ActionResult<ClientPackage>> {
+  const result = createPackageActionSchema.safeParse(input);
 
   if (!result.success) {
     return {

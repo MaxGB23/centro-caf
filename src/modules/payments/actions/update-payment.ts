@@ -12,8 +12,8 @@ import { parseDateOnly } from "@/shared/utils/date-helpers";
 import type { ActionResult } from "@/types";
 import { updatePaymentActionSchema, type UpdatePaymentActionInput } from "../schemas";
 
-export async function updatePayment(data: UpdatePaymentActionInput): Promise<ActionResult<Payment>> {
-  const result = updatePaymentActionSchema.safeParse(data);
+export async function updatePayment(input: UpdatePaymentActionInput): Promise<ActionResult<Payment>> {
+  const result = updatePaymentActionSchema.safeParse(input);
 
   if (!result.success) {
     return {
