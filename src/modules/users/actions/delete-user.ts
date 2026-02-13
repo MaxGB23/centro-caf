@@ -25,9 +25,9 @@ export async function deleteUser(
   try {
     await validateAdmin();
 
-    const { id } = result.data;
+    const { userId } = result.data;
 
-    await UserManagementService.deleteUserAsAdmin(id);
+    await UserManagementService.deleteUserAsAdmin(userId);
 
     revalidatePath("/dashboard/administracion/usuarios");
     return { success: true, data: undefined };

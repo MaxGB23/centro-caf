@@ -63,7 +63,7 @@ export function EditUserDialog({
   function onSubmit(values: UpdateUserFormValues) {
     startTransition(async () => {
       const result = await updateUser({
-        id: user.id,
+        userId: user.id,
         data: values,
       });
 

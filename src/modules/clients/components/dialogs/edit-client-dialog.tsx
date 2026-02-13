@@ -121,6 +121,7 @@ export function EditClientDialog({
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col h-full overflow-hidden"
+          noValidate
         >
           <DialogHeader className="p-6 pb-2">
             <DialogTitle>Editar información del cliente</DialogTitle>

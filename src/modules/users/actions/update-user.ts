@@ -28,10 +28,10 @@ export async function updateUser(
   try {
     await validateAdmin();
 
-    const { id, data } = result.data;
+    const { userId, data } = result.data;
     const { name, email, password, role, position, confirmPassword } = data;
 
-    const serviceResult = await UserManagementService.updateUserAsAdmin(id, {
+    const serviceResult = await UserManagementService.updateUserAsAdmin(userId, {
       name,
       email,
       password,

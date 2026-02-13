@@ -15,7 +15,7 @@ import {
 import { Button } from "@/core/ui/button";
 import { LoadingButton } from "@/shared/components/ui/loading-button";
 
-import { togglePackageStatus } from "../../actions/toggle-package-status";
+import { updatePackageDefStatus } from "../../actions/update-package-def-status";
 import type { PackageDef } from "../../schemas";
 
 interface ArchiveConfirmDialogProps {
@@ -41,7 +41,7 @@ export function ArchiveConfirmDialog({
 
   const handleConfirm = () => {
     startTransition(async () => {
-      const result = await togglePackageStatus({ id: pkg.id });
+      const result = await updatePackageDefStatus({ packageDefId: pkg.id });
 
       if (result.success) {
         toast.success(`Paquete ${isActive ? "desactivado" : "activado"} correctamente`);

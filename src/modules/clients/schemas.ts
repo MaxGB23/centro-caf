@@ -36,7 +36,10 @@ export type ClientTableRow = Readonly<{
  */
 export const createClientFormSchema = z.object({
   name: z.string().min(1, "El nombre es requerido"),
-  age: z.coerce.number().min(1, "La edad es requerida"),
+  age: z.coerce
+    .number()
+    .int("La edad debe ser un número entero")
+    .positive("La edad debe ser mayor a 0"),
   pathology: z.string().min(1, "La patología es requerida"),
   email: z.string().email("Email inválido").optional().or(z.literal("")),
   phone: z.string().optional().or(z.literal("")),

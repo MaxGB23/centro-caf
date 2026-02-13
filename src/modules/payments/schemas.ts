@@ -5,7 +5,10 @@ export type PaymentMethod = z.infer<typeof paymentMethodEnum>;
 
 export const createPaymentFormSchema = z.object({
   packageId: z.string().uuid(),
-  amount: z.coerce.number().min(1, "El monto debe ser mayor a 0"),
+  amount: z.coerce
+    .number()
+    .int("El monto debe ser un número entero")
+    .positive("El monto debe ser mayor a 0"),
   paymentDate: z.string().refine((date) => !isNaN(Date.parse(date)), {
     message: "Fecha inválida",
   }),
@@ -22,7 +25,10 @@ export type CreatePaymentActionValues = z.infer<typeof createPaymentFormSchema>;
 
 
 export const updatePaymentFormSchema = z.object({
-  amount: z.coerce.number().min(1, "El monto debe ser mayor a 0"),
+  amount: z.coerce
+    .number()
+    .int("El monto debe ser un número entero")
+    .positive("El monto debe ser mayor a 0"),
   paymentDate: z.string().refine((date) => !isNaN(Date.parse(date)), {
     message: "Fecha inválida",
   }),
