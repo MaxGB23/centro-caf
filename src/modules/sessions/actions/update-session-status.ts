@@ -21,7 +21,7 @@ export async function updateSessionStatus(
     return {
       success: false,
       code: APP_ERROR_CODES.VALIDATION_ERROR,
-      error: getErrorMessage(APP_ERROR_CODES.UNKNOWN_ERROR),
+      error: getErrorMessage(APP_ERROR_CODES.VALIDATION_ERROR),
     };
   }
 
@@ -43,12 +43,7 @@ export async function updateSessionStatus(
       };
     }
 
-    const { clientPackage } = session;
-    const realClientId = clientPackage.clientId;
-
-    const dataToUpdate: Prisma.SessionRecordUpdateInput = {
-      status,
-    };
+    const realClientId = session.clientPackage.clientId;
 
     if (!session.sessionDate) {
       return {
@@ -57,6 +52,10 @@ export async function updateSessionStatus(
         error: getErrorMessage(APP_ERROR_CODES.SESSION_DATE_REQUIRED),
       };
     }
+
+    const dataToUpdate: Prisma.SessionRecordUpdateInput = {
+      status,
+    };
 
     const updatedSession = await prisma.sessionRecord.update({
       where: { id: sessionId },

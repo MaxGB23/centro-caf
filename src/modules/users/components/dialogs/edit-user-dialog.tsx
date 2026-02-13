@@ -39,6 +39,7 @@ import {
   type UserData,
   updateUserFormSchema,
 } from "../../schemas";
+import { roleNames, type RoleType } from "@/shared/constants/roles";
 import { getUpdateUserDefaults } from "../../utils";
 
 interface EditUserDialogProps {
@@ -167,7 +168,7 @@ export function EditUserDialog({
                           <SelectContent>
                             {ROLES.map((r) => (
                               <SelectItem key={r} value={r}>
-                                {r}
+                                {roleNames[r as RoleType]}
                               </SelectItem>
                             ))}
                           </SelectContent>
