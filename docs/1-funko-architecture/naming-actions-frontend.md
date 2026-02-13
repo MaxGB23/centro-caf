@@ -189,4 +189,3 @@ export async function updateSessionStatus(
   }
 }
 ```
- manual de recomendaciones aplicadas.
