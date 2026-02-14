@@ -66,14 +66,17 @@ export function EditPackageDefDialog({
   }, [open, pkg, form]);
 
   const onSubmit = (data: UpdatePackageDefFormValues) => {
-    // Combinar ID (contexto) + Data del Form para crear el input del Action
-    const actionInput: UpdatePackageDefActionInput = {
-      packageDefId: pkg.id,
-      ...data,
-    };
 
     startTransition(async () => {
-      const result = await updatePackageDef(actionInput);
+      const { name, price, status, description } = data;
+
+      const result = await updatePackageDef({
+        packageDefId: pkg.id,
+        name,
+        price,
+        status,
+        description,
+      });
 
       if (result.success) {
         toast.success("Paquete actualizado correctamente");

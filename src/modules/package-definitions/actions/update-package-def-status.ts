@@ -46,7 +46,6 @@ export async function updatePackageDefStatus(
       data: { status: newStatus },
     });
 
-    // @ts-ignore
     revalidateTag("package-definitions", { expire: 0 });
     return { success: true, data: undefined };
   } catch (error) {

@@ -49,9 +49,15 @@ export function CreatePackageDefDialog({
 
   const onSubmit = (data: CreatePackageDefFormValues) => {
     startTransition(async () => {
-      // FormSchema is identical to ActionSchema for Create, so we pass data directly
-      // Types: FormValues (input strings) matches ActionInput (input strings)
-      const result = await createPackageDef(data);
+      const { packageDefId, name, sessions, price, description } = data;
+
+      const result = await createPackageDef({
+        packageDefId,
+        name,
+        sessions,
+        price,
+        description,
+      });
 
       if (result.success) {
         toast.success("Tipo de paquete creado correctamente");
@@ -89,7 +95,7 @@ export function CreatePackageDefDialog({
               <FieldGroup>
                 <Controller
                   control={form.control}
-                  name="id"
+                  name="packageDefId"
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
                       <FieldLabel className="gap-0.5" htmlFor="create-id">

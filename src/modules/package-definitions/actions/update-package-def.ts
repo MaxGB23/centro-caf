@@ -42,7 +42,6 @@ export async function updatePackageDef(
       },
     });
 
-    // @ts-ignore
     revalidateTag("package-definitions", { expire: 0 });
     return { success: true, data: pkg };
   } catch (error) {

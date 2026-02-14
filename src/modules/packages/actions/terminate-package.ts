@@ -28,7 +28,6 @@ export async function terminatePackage(input: {
     await validateEditorOrAdmin();
     const { packageId } = result.data;
 
-    // Obtener paquete para saber clientId
     const existingPackage = await prisma.clientPackage.findUnique({
       where: { id: packageId },
       select: { clientId: true, status: true },

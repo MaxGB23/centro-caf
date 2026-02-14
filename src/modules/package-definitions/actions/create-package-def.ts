@@ -30,10 +30,11 @@ export async function createPackageDef(
   try {
     await validateAdmin();
 
-    const { id, name, sessions, price, description } = result.data;
+    const { packageDefId, name, sessions, price, description } = result.data;
 
+    // Check availability manually to return a clear error message
     const existing = await prisma.packageDefinition.findUnique({
-      where: { id },
+      where: { id: packageDefId },
     });
 
     if (existing) {
@@ -46,7 +47,7 @@ export async function createPackageDef(
 
     const pkg = await prisma.packageDefinition.create({
       data: {
-        id,
+        id: packageDefId,
         name,
         sessions,
         price,
