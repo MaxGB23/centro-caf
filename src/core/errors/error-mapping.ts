@@ -44,25 +44,24 @@ export function mapToAppError(error: unknown): AppError | null {
     // Prisma Unique Constraint (P2002)
     if (prismaError.code === PRISMA_ERROR_CODES.UNIQUE_CONSTRAINT_VIOLATION) {
       return {
-        code: "UNIQUE_CONSTRAINT",
-        message: "Ya existe un registro con estos datos.",
+        code: APP_ERROR_CODES.UNIQUE_CONSTRAINT,
+        message: getErrorMessage(APP_ERROR_CODES.UNIQUE_CONSTRAINT),
       };
     }
 
     // Prisma Record Not Found (P2025)
     if (prismaError.code === PRISMA_ERROR_CODES.RECORD_NOT_FOUND) {
       return {
-        code: "RECORD_NOT_FOUND",
-        message: "El registro solicitado no existe.",
+        code: APP_ERROR_CODES.RECORD_NOT_FOUND,
+        message: getErrorMessage(APP_ERROR_CODES.RECORD_NOT_FOUND),
       };
     }
 
     // Foreign Key Constraint (P2003)
     if (prismaError.code === PRISMA_ERROR_CODES.FOREIGN_KEY_CONSTRAINT_FAILED) {
       return {
-        code: "FOREIGN_KEY_CONSTRAINT",
-        message:
-          "El registro no puede ser eliminado porque tiene registros relacionados.",
+        code: APP_ERROR_CODES.FOREIGN_KEY_CONSTRAINT,
+        message: getErrorMessage(APP_ERROR_CODES.FOREIGN_KEY_CONSTRAINT),
       };
     }
 
@@ -95,7 +94,7 @@ export function mapToAppError(error: unknown): AppError | null {
     }
     // Fallback para strings desconocidos
     return {
-      code: "UNKNOWN_ERROR",
+      code: APP_ERROR_CODES.UNKNOWN_ERROR,
       message: error,
     };
   }

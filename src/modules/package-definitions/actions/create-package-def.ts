@@ -32,7 +32,6 @@ export async function createPackageDef(
 
     const { id, name, sessions, price, description } = result.data;
 
-    // Check availability manually to return a clear error message
     const existing = await prisma.packageDefinition.findUnique({
       where: { id },
     });
