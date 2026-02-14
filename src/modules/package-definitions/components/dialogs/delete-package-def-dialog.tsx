@@ -14,13 +14,13 @@ import {
   DialogTitle,
 } from "@/core/ui/dialog";
 import { deletePackageDefinition } from "../../actions/delete-package-def";
-import type { PackageDef } from "../../schemas";
+import type { PackageDefinitionPrisma } from "../../schemas";
 import { PackageInUseDialog } from "./package-in-use-dialog";
 
 interface DeletePackageDefDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  packageDef: PackageDef | null;
+  packageDef: PackageDefinitionPrisma | null;
   onSuccess?: () => void;
 }
 

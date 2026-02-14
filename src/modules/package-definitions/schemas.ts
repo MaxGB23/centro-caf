@@ -1,6 +1,9 @@
 import { z } from "zod";
+import type { PackageDefinition } from "@/core/db/generated/prisma/client";
 
-export const createPackageDefSchema = z.object({
+// --- CREATE ---
+
+export const createPackageDefFormSchema = z.object({
   id: z
     .string()
     .min(1, "El ID es requerido")
@@ -17,13 +20,17 @@ export const createPackageDefSchema = z.object({
   description: z.string().optional(),
 });
 
-export const updatePackageDefSchema = z.object({
-  packageDefId: z.string(),
+export type CreatePackageDefFormValues = z.input<typeof createPackageDefFormSchema>;
+
+export const createPackageDefActionSchema = createPackageDefFormSchema;
+
+export type CreatePackageDefActionInput = z.input<typeof createPackageDefActionSchema>;
+export type CreatePackageDefActionValues = z.infer<typeof createPackageDefActionSchema>;
+
+// --- UPDATE ---
+
+export const updatePackageDefFormSchema = z.object({
   name: z.string().min(1, "El nombre es requerido"),
-  sessions: z.coerce
-    .number()
-    .int("El número debe ser un número entero")
-    .positive("El número debe ser mayor a 0"),
   price: z.coerce
     .number()
     .int("El precio debe ser un número entero")
@@ -32,8 +39,16 @@ export const updatePackageDefSchema = z.object({
   description: z.string().optional(),
 });
 
-export type CreatePackageDefInput = z.infer<typeof createPackageDefSchema>;
-export type UpdatePackageDefInput = z.infer<typeof updatePackageDefSchema>;
+export type UpdatePackageDefFormValues = z.input<typeof updatePackageDefFormSchema>;
+
+export const updatePackageDefActionSchema = updatePackageDefFormSchema.extend({
+  packageDefId: z.string(),
+});
+
+export type UpdatePackageDefActionInput = z.input<typeof updatePackageDefActionSchema>;
+export type UpdatePackageDefActionValues = z.infer<typeof updatePackageDefActionSchema>;
+
+// --- OTHER ACTIONS ---
 
 export const updatePackageDefStatusSchema = z.object({
   packageDefId: z.string(),
@@ -46,6 +61,7 @@ export const deletePackageDefSchema = z.object({
 });
 
 export type DeletePackageDefInput = z.infer<typeof deletePackageDefSchema>;
-import type { PackageDefinition } from "@/core/db/generated/prisma/client";
 
-export type PackageDef = PackageDefinition;
+// --- DOMAIN TYPES ---
+
+export type PackageDefinitionPrisma = PackageDefinition;

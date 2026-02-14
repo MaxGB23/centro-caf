@@ -25,7 +25,11 @@ import { LoadingButton } from "@/shared/components/ui/loading-button";
 import { Button } from "@/core/ui/button";
 
 import { createPackageDef } from "../../actions/create-package-def";
-import { createPackageDefSchema, type CreatePackageDefInput } from "../../schemas";
+import {
+  createPackageDefFormSchema,
+  type CreatePackageDefFormValues
+} from "../../schemas";
+import { getCreatePackageDefaults } from "../../utils";
 
 interface CreatePackageDefDialogProps {
   open: boolean;
@@ -38,25 +42,21 @@ export function CreatePackageDefDialog({
 }: CreatePackageDefDialogProps) {
   const [isPending, startTransition] = useTransition();
 
-  const form = useForm({
-    resolver: zodResolver(createPackageDefSchema),
-    defaultValues: {
-      id: "",
-      name: "",
-      sessions: 1,
-      price: 0,
-      description: "",
-    },
+  const form = useForm<CreatePackageDefFormValues>({
+    resolver: zodResolver(createPackageDefFormSchema),
+    defaultValues: getCreatePackageDefaults(),
   });
 
-  const onSubmit = (data: any) => {
+  const onSubmit = (data: CreatePackageDefFormValues) => {
     startTransition(async () => {
+      // FormSchema is identical to ActionSchema for Create, so we pass data directly
+      // Types: FormValues (input strings) matches ActionInput (input strings)
       const result = await createPackageDef(data);
 
       if (result.success) {
         toast.success("Tipo de paquete creado correctamente");
         onOpenChange(false);
-        form.reset();
+        form.reset(getCreatePackageDefaults());
       } else {
         toast.error(result.error);
       }
@@ -99,6 +99,7 @@ export function CreatePackageDefDialog({
                         {...field}
                         id="create-id"
                         placeholder="Ej: S12, P-VERANO"
+                        value={field.value as string}
                       />
                       <p className="text-[0.8rem] text-muted-foreground">
                         Identificador único interno. Solo letras, números y guiones.
@@ -122,6 +123,7 @@ export function CreatePackageDefDialog({
                         {...field}
                         id="create-name"
                         placeholder="Ej: 12 Sesiones Oferta"
+                        value={field.value as string}
                       />
                       {fieldState.error && (
                         <FieldError errors={[fieldState.error]} />
@@ -143,8 +145,8 @@ export function CreatePackageDefDialog({
                           {...field}
                           id="create-sessions"
                           type="number"
-                          value={(field.value as number | string) ?? ""} // Defensive check
-                          onChange={(e) => field.onChange(e.target.value)} // Let coercion handle it if needed
+                          value={field.value as number | string}
+                          onChange={(e) => field.onChange(e.target.value)}
                         />
                         {fieldState.error && (
                           <FieldError errors={[fieldState.error]} />
@@ -165,8 +167,8 @@ export function CreatePackageDefDialog({
                           {...field}
                           id="create-price"
                           type="number"
-                          value={(field.value as number | string) ?? ""} // Defensive check
-                          onChange={(e) => field.onChange(e.target.value)} // Let coercion handle it if needed
+                          value={field.value as number | string}
+                          onChange={(e) => field.onChange(e.target.value)}
                         />
                         {fieldState.error && (
                           <FieldError errors={[fieldState.error]} />
@@ -189,6 +191,7 @@ export function CreatePackageDefDialog({
                         id="create-description"
                         rows={3}
                         placeholder="Detalles extra..."
+                        value={field.value as string}
                       />
                       {fieldState.error && (
                         <FieldError errors={[fieldState.error]} />

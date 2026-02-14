@@ -16,12 +16,12 @@ import { Button } from "@/core/ui/button";
 import { LoadingButton } from "@/shared/components/ui/loading-button";
 
 import { updatePackageDefStatus } from "../../actions/update-package-def-status";
-import type { PackageDef } from "../../schemas";
+import type { PackageDefinitionPrisma } from "../../schemas";
 
 interface ArchiveConfirmDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  pkg: PackageDef;
+  pkg: PackageDefinitionPrisma;
 }
 
 export function ArchiveConfirmDialog({

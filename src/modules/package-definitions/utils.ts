@@ -1,7 +1,10 @@
-import type { PackageDefinition } from "@/core/db/generated/prisma/client";
-import type { CreatePackageDefInput, UpdatePackageDefInput } from "./schemas";
+import type {
+  CreatePackageDefFormValues,
+  UpdatePackageDefFormValues,
+  PackageDefinitionPrisma
+} from "./schemas";
 
-export function getCreatePackageDefaults(): CreatePackageDefInput {
+export function getCreatePackageDefaults(): CreatePackageDefFormValues {
   return {
     id: "",
     name: "",
@@ -12,10 +15,9 @@ export function getCreatePackageDefaults(): CreatePackageDefInput {
 }
 
 export function getUpdatePackageDefDefaults(
-  packageDef: PackageDefinition
-): UpdatePackageDefInput {
+  packageDef: PackageDefinitionPrisma
+): UpdatePackageDefFormValues {
   return {
-    packageDefId: packageDef.id,
     name: packageDef.name,
     price: packageDef.price,
     status: packageDef.status as "Activo" | "Inactivo",
