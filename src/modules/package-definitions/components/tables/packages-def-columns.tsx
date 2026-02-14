@@ -5,11 +5,11 @@ import { ArrowUpDown } from "lucide-react";
 import { Badge } from "@/core/ui/badge";
 import { Button } from "@/core/ui/button";
 import { formatCurrency } from "@/shared/utils/format";
-import type { PackageDef } from "../../schemas";
+import type { PackageDefinitionPrisma } from "../../schemas";
 import { IconCircleCheckFilled, IconXboxXFilled } from "@tabler/icons-react";
 import { PackageDefActions } from "./package-defs-actions";
 
-export const columns: ColumnDef<PackageDef>[] = [
+export const columns: ColumnDef<PackageDefinitionPrisma>[] = [
   {
     accessorKey: "id",
     header: "Código",

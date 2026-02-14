@@ -6,12 +6,12 @@ import { Plus } from "lucide-react";
 import { Button } from "@/core/ui/button";
 import { SimpleDataTable } from "@/shared/components/data-table/simple-data-table";
 
-import type { PackageDef } from "../../schemas";
+import type { PackageDefinitionPrisma } from "../../schemas";
 import { columns } from "./package-defs-columns";
 import { CreatePackageDefDialog } from "../dialogs/create-package-def-dialog";
 
 interface PackageDefsTableProps {
-  data: PackageDef[];
+  data: PackageDefinitionPrisma[];
 }
 
 export function PackageDefsTable({ data }: PackageDefsTableProps) {

@@ -6,12 +6,12 @@ import { useState } from "react";
 import { Button } from "@/core/ui/button";
 import { SimpleDataTable } from "@/shared/components/data-table/simple-data-table";
 
-import type { PackageDef } from "../../schemas";
+import type { PackageDefinitionPrisma } from "../../schemas";
 import { CreatePackageDefDialog } from "../dialogs/create-package-def-dialog";
 import { columns } from "./packages-def-columns";
 
 interface PackagesDefTableProps {
-  data: PackageDef[];
+  data: PackageDefinitionPrisma[];
 }
 
 export function PackagesDefTable({ data }: PackagesDefTableProps) {

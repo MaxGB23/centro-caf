@@ -2,7 +2,6 @@
 
 import {
   CalendarCheck,
-  CheckCircle2,
   CircleCheckBig,
   DollarSign,
   Edit,

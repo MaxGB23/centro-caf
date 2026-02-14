@@ -31,10 +31,7 @@ export function DeletePackageDefDialog({
   onSuccess,
 }: DeletePackageDefDialogProps) {
   const [isPending, startTransition] = useTransition();
-  const [blockDialog, setBlockDialog] = useState<{
-    open: boolean;
-    data: { affectedClients: number; packageName: string } | null;
-  }>({ open: false, data: null });
+  const [affectedCount, setAffectedCount] = useState<number | null>(null);
 
   if (!packageDef) return null;
 
@@ -52,13 +49,7 @@ export function DeletePackageDefDialog({
         } else if (result.warning) {
           // Si hay warning (bloqueo por uso), cerramos este dialog y mostramos el de bloqueo
           onOpenChange(false);
-          setBlockDialog({
-            open: true,
-            data: {
-              affectedClients: result.warning.data.affectedClients,
-              packageName: packageDef.name,
-            },
-          });
+          setAffectedCount(result.warning.data.affectedClients);
         } else {
           // Error genérico
           toast.error(result.error || "Error al eliminar el paquete");
@@ -104,16 +95,12 @@ export function DeletePackageDefDialog({
         </DialogContent>
       </Dialog>
 
-      {blockDialog.data && (
-        <PackageInUseDialog
-          open={blockDialog.open}
-          onOpenChange={(isOpen) =>
-            setBlockDialog((prev) => ({ ...prev, open: isOpen }))
-          }
-          affectedClients={blockDialog.data.affectedClients}
-          packageName={blockDialog.data.packageName}
-        />
-      )}
+      <PackageInUseDialog
+        open={affectedCount !== null}
+        onOpenChange={(isOpen) => !isOpen && setAffectedCount(null)}
+        affectedClients={affectedCount ?? 0}
+        packageName={packageDef.name}
+      />
     </>
   );
 }
