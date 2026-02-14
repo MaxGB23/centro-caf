@@ -6,7 +6,7 @@ import type {
 
 export function getCreatePackageDefaults(): CreatePackageDefFormValues {
   return {
-    id: "",
+    packageDefId: "",
     name: "",
     sessions: 1,
     price: 0,

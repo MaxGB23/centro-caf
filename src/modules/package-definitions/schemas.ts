@@ -4,7 +4,7 @@ import type { PackageDefinition } from "@/core/db/generated/prisma/client";
 // --- CREATE ---
 
 export const createPackageDefFormSchema = z.object({
-  id: z
+  packageDefId: z
     .string()
     .min(1, "El ID es requerido")
     .regex(/^[a-zA-Z0-9-]+$/, "Solo letras, números y guiones"),
