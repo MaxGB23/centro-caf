@@ -151,7 +151,7 @@ export function EditPackageDialog({
                           {displayedPackages ? (
                             displayedPackages.map((p) => (
                               <SelectItem key={p.id} value={p.id}>
-                                {p.name}
+                                {p.name} - ${p.price}
                               </SelectItem>
                             ))
                           ) : (
@@ -176,7 +176,7 @@ export function EditPackageDialog({
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
                       <FieldLabel htmlFor="edit-package-price">
-                        Precio total
+                        Costo total
                       </FieldLabel>
                       <Input
                         {...field}

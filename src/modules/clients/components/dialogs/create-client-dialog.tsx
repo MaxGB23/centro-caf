@@ -130,7 +130,7 @@ export function CreateClientDialog({
                           name={field.name}
                           ref={field.ref}
                           onBlur={field.onBlur}
-                          value={(field.value as number | string) ?? ""}
+                          value={field.value as number | string}
                           onChange={(e) => field.onChange(e.target.value)}
                           id="age"
                           type="number"

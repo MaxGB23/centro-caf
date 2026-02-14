@@ -130,7 +130,7 @@ export function CreatePackageDialog({
                         <SelectContent>
                           {activePackages.map((pkg) => (
                             <SelectItem key={pkg.id} value={pkg.id}>
-                              {pkg.name} - ${pkg.price} ({pkg.sessions} sesiones)
+                              {pkg.name} - ${pkg.price}
                             </SelectItem>
                           ))}
                         </SelectContent>

@@ -8,8 +8,8 @@ export function getCreatePackageDefaults(): CreatePackageDefFormValues {
   return {
     packageDefId: "",
     name: "",
-    sessions: 1,
-    price: 0,
+    sessions: "",
+    price: "",
     description: "",
   };
 }

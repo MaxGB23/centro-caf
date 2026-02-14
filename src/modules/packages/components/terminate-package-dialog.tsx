@@ -63,12 +63,11 @@ export function TerminatePackageDialog({
             <MessageCircleQuestionMark className="h-6 w-6" />
             <DialogTitle className="text-foreground">{title}</DialogTitle>
           </div>
-          <DialogDescription className="leading-relaxed">
+          <DialogDescription className="leading-relaxed" asChild>
             <div className="flex flex-col">
               <span>{description}</span>
               <span>{confirmText}</span>
             </div>
-
           </DialogDescription>
           <p className="text-sm text-foreground font-medium pt-2">Puedes volver a activarlo cuando quieras.</p>
         </DialogHeader>
