@@ -104,7 +104,7 @@ export function CreatePackageDefDialog({
                       <Input
                         {...field}
                         id="create-id"
-                        placeholder="Ej: S12, P-VERANO"
+                        placeholder="Ej: S12"
                         value={field.value as string}
                       />
                       <p className="text-[0.8rem] text-muted-foreground">
@@ -128,7 +128,7 @@ export function CreatePackageDefDialog({
                       <Input
                         {...field}
                         id="create-name"
-                        placeholder="Ej: 12 Sesiones Oferta"
+                        placeholder="Ej: 12 Sesiones"
                         value={field.value as string}
                       />
                       {fieldState.error && (
@@ -151,8 +151,9 @@ export function CreatePackageDefDialog({
                           {...field}
                           id="create-sessions"
                           type="number"
-                          value={field.value as number | string}
+                          value={(field.value as number | string) ?? ""}
                           onChange={(e) => field.onChange(e.target.value)}
+                          placeholder="Ej: 12"
                         />
                         {fieldState.error && (
                           <FieldError errors={[fieldState.error]} />
@@ -175,6 +176,7 @@ export function CreatePackageDefDialog({
                           type="number"
                           value={field.value as number | string}
                           onChange={(e) => field.onChange(e.target.value)}
+                          placeholder="$0.00"
                         />
                         {fieldState.error && (
                           <FieldError errors={[fieldState.error]} />
