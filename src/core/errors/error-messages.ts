@@ -1,6 +1,12 @@
 export const APP_ERRORS_ES = {
   // Generic
   UNKNOWN_ERROR: "Ha ocurrido un error inesperado",
+
+  // Database Generic
+  UNIQUE_CONSTRAINT: "Ya existe un registro con estos datos.",
+  RECORD_NOT_FOUND: "El registro solicitado no existe.",
+  FOREIGN_KEY_CONSTRAINT: "El registro no puede ser eliminado porque tiene datos relacionados.",
+
   VALIDATION_ERROR:
     "Un campo contiene información no permitida, por favor revisa con cuidado",
 
