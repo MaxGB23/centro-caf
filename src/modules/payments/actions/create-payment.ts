@@ -3,16 +3,15 @@
 import { revalidatePath } from "next/cache";
 
 import { validateEditorOrAdmin } from "@/core/auth/guards";
-import type { Payment } from "@/core/db/generated/prisma/client";
 import prisma from "@/core/db/prisma";
 import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 import { getErrorMessage } from "@/core/errors/error-mapping";
 import { handleActionError } from "@/core/errors/handle-action-error";
 import { parseDateOnly } from "@/shared/utils/date-helpers";
 import type { ActionResult } from "@/types";
-import { createPaymentFormSchema, type CreatePaymentActionInput } from "../schemas";
+import { createPaymentFormSchema, type CreatePaymentActionInput, type PaymentPrisma } from "../schemas";
 
-export async function createPayment(input: CreatePaymentActionInput): Promise<ActionResult<Payment>> {
+export async function createPayment(input: CreatePaymentActionInput): Promise<ActionResult<PaymentPrisma>> {
   const result = createPaymentFormSchema.safeParse(input);
 
   if (!result.success) {

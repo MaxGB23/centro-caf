@@ -3,15 +3,14 @@
 import { revalidatePath } from "next/cache";
 
 import { validateEditorOrAdmin } from "@/core/auth/guards";
-import type { Client } from "@/core/db/generated/prisma/client";
 import prisma from "@/core/db/prisma";
 import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 import { getErrorMessage } from "@/core/errors/error-mapping";
 import { handleActionError } from "@/core/errors/handle-action-error";
 import type { ActionResult } from "@/types";
-import { createClientFormSchema, type CreateClientActionInput } from "../schemas";
+import { createClientFormSchema, type CreateClientActionInput, type ClientPrisma } from "../schemas";
 
-export async function createClient(input: CreateClientActionInput): Promise<ActionResult<Client>> {
+export async function createClient(input: CreateClientActionInput): Promise<ActionResult<ClientPrisma>> {
   const result = createClientFormSchema.safeParse(input);
 
   if (!result.success) {

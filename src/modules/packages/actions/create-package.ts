@@ -3,18 +3,16 @@
 import { revalidatePath } from "next/cache";
 
 import { validateEditorOrAdmin } from "@/core/auth/guards";
-import type { ClientPackage } from "@/core/db/generated/prisma/client";
 import prisma from "@/core/db/prisma";
 import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 import { getErrorMessage } from "@/core/errors/error-mapping";
 import { handleActionError } from "@/core/errors/handle-action-error";
 import { parseDateOnly } from "@/shared/utils/date-helpers";
 import type { ActionResult } from "@/types";
-import { createPackageActionSchema } from "../schemas";
-import type { CreatePackageActionInput } from "../schemas";
+import { createPackageActionSchema, type CreatePackageActionInput, type PackagePrisma } from "../schemas";
 import { getCachedPackageDefinitions } from "@/modules/package-definitions/queries/get-cached-package-definitions";
 
-export async function createPackage(input: CreatePackageActionInput): Promise<ActionResult<ClientPackage>> {
+export async function createPackage(input: CreatePackageActionInput): Promise<ActionResult<PackagePrisma>> {
   const result = createPackageActionSchema.safeParse(input);
 
   if (!result.success) {

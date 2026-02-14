@@ -10,11 +10,11 @@ import { getErrorMessage } from "@/core/errors/error-mapping";
 import { handleActionError } from "@/core/errors/handle-action-error";
 import type { ActionResult } from "@/types";
 
-import { updateSessionStatusSchema, type UpdateSessionStatusInput } from "../schemas";
+import { updateSessionStatusSchema, type UpdateSessionStatusInput, type SessionPrisma } from "../schemas";
 
 export async function updateSessionStatus(
   input: UpdateSessionStatusInput
-): Promise<ActionResult<SessionRecord>> {
+): Promise<ActionResult<SessionPrisma>> {
   const result = updateSessionStatusSchema.safeParse(input);
 
   if (!result.success) {

@@ -3,21 +3,17 @@
 import { revalidatePath } from "next/cache";
 
 import { validateEditorOrAdmin } from "@/core/auth/guards";
-import {
-  type SessionRecord,
-  SessionStatus,
-} from "@/core/db/generated/prisma/client";
 import prisma from "@/core/db/prisma";
 import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 import { getErrorMessage } from "@/core/errors/error-mapping";
 import { handleActionError } from "@/core/errors/handle-action-error";
 import { parseCDMXToUTC } from "@/shared/utils/date-helpers";
 import type { ActionResult } from "@/types";
-import { createSessionFormSchema, type CreateSessionActionInput } from "../schemas";
+import { createSessionFormSchema, type CreateSessionActionInput, type SessionPrisma } from "../schemas";
 import { calculateUsedSlots } from "@/shared/utils/package-utils";
 import { getCachedPackageDefinitions } from "@/modules/package-definitions/queries/get-cached-package-definitions";
 
-export async function createSession(input: CreateSessionActionInput): Promise<ActionResult<SessionRecord>> {
+export async function createSession(input: CreateSessionActionInput): Promise<ActionResult<SessionPrisma>> {
   const result = createSessionFormSchema.safeParse(input);
 
   if (!result.success) {

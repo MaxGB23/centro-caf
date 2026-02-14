@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { passwordSchema } from "@/core/validation";
+import type { User } from "@/core/db/generated/prisma/client";
 
 /**
  * Enums & Constants
@@ -104,4 +105,11 @@ export type UserData = Readonly<{
   createdAt: Date;
 }>;
 
-// End of file
+/**
+ * Prisma Type for User
+ * @description Type alias for the Prisma User entity.
+ * Currently not used in actions (Better Auth handles user operations),
+ * but available for future use in queries or components.
+ */
+export type UserPrisma = User;
+

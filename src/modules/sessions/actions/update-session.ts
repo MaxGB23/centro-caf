@@ -13,10 +13,10 @@ import {
   calculateUsedSlots,
 } from "@/shared/utils/package-utils";
 import type { ActionResult } from "@/types";
-import { updateSessionActionSchema, type UpdateSessionActionInput } from "../schemas";
+import { updateSessionActionSchema, type UpdateSessionActionInput, type SessionPrisma } from "../schemas";
 import { getCachedPackageDefinitions } from "@/modules/package-definitions/queries/get-cached-package-definitions";
 
-export async function updateSession(input: UpdateSessionActionInput): Promise<ActionResult<SessionRecord>> {
+export async function updateSession(input: UpdateSessionActionInput): Promise<ActionResult<SessionPrisma>> {
   const result = updateSessionActionSchema.safeParse(input);
 
   if (!result.success) {

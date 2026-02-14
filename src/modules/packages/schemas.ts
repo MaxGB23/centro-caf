@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { ClientPackage } from "@/core/db/generated/prisma/client";
 
 /**
  *  Package Type Enum and Status Enum
@@ -82,3 +83,13 @@ export const terminatePackageActionSchema = z.object({
 });
 
 export type TerminatePackageActionValues = z.infer<typeof terminatePackageActionSchema>;
+
+// --- DOMAIN TYPES ---
+
+/**
+ * Prisma Type for ClientPackage
+ * @description Type alias for the Prisma ClientPackage entity.
+ * Used in Server Actions return types and component props.
+ */
+export type PackagePrisma = ClientPackage;
+
