@@ -8,13 +8,16 @@ import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 import { getErrorMessage } from "@/core/errors/error-mapping";
 import { handleActionError } from "@/core/errors/handle-action-error";
 import type { ActionResult } from "@/types";
-import type { PackageDefinition } from "@/core/db/generated/prisma/client";
-import { updatePackageDefSchema, type UpdatePackageDefInput } from "../schemas";
+import {
+  updatePackageDefActionSchema,
+  type UpdatePackageDefActionInput,
+  type PackageDefinitionPrisma
+} from "../schemas";
 
 export async function updatePackageDef(
-  input: UpdatePackageDefInput,
-): Promise<ActionResult<PackageDefinition>> {
-  const result = updatePackageDefSchema.safeParse(input);
+  input: UpdatePackageDefActionInput,
+): Promise<ActionResult<PackageDefinitionPrisma>> {
+  const result = updatePackageDefActionSchema.safeParse(input);
 
   if (!result.success) {
     return {

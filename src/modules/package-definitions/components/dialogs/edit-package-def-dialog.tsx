@@ -4,7 +4,6 @@ import { useTransition, useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
 
 import {
   Dialog,
@@ -33,13 +32,18 @@ import { LoadingButton } from "@/shared/components/ui/loading-button";
 import { Button } from "@/core/ui/button";
 
 import { updatePackageDef } from "../../actions/update-package-def";
-import { updatePackageDefSchema, type UpdatePackageDefInput, type PackageDef } from "../../schemas";
+import {
+  updatePackageDefFormSchema,
+  type UpdatePackageDefFormValues,
+  type UpdatePackageDefActionInput,
+  type PackageDefinitionPrisma
+} from "../../schemas";
 import { getUpdatePackageDefDefaults } from "../../utils";
 
 interface EditPackageDefDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  pkg: PackageDef;
+  pkg: PackageDefinitionPrisma;
 }
 
 export function EditPackageDefDialog({
@@ -49,8 +53,8 @@ export function EditPackageDefDialog({
 }: EditPackageDefDialogProps) {
   const [isPending, startTransition] = useTransition();
 
-  const form = useForm({
-    resolver: zodResolver(updatePackageDefSchema),
+  const form = useForm<UpdatePackageDefFormValues>({
+    resolver: zodResolver(updatePackageDefFormSchema),
     defaultValues: getUpdatePackageDefDefaults(pkg),
   });
 
@@ -61,9 +65,15 @@ export function EditPackageDefDialog({
     }
   }, [open, pkg, form]);
 
-  const onSubmit = (data: UpdatePackageDefInput) => {
+  const onSubmit = (data: UpdatePackageDefFormValues) => {
+    // Combinar ID (contexto) + Data del Form para crear el input del Action
+    const actionInput: UpdatePackageDefActionInput = {
+      packageDefId: pkg.id,
+      ...data,
+    };
+
     startTransition(async () => {
-      const result = await updatePackageDef(data);
+      const result = await updatePackageDef(actionInput);
 
       if (result.success) {
         toast.success("Paquete actualizado correctamente");
@@ -99,7 +109,7 @@ export function EditPackageDefDialog({
             <fieldset disabled={isPending}>
               <FieldGroup>
 
-                {/* ID (Read-only) */}
+                {/* ID (Read-only - Not part of form state) */}
                 <Field>
                   <FieldLabel htmlFor="edit-id" className="gap-0.5">
                     Código (ID)
@@ -127,7 +137,7 @@ export function EditPackageDefDialog({
                       <Input
                         {...field}
                         id="edit-name"
-                        value={(field.value as string) ?? ""}
+                        value={field.value as string}
                       />
                       {fieldState.error && (
                         <FieldError errors={[fieldState.error]} />
@@ -137,7 +147,7 @@ export function EditPackageDefDialog({
                 />
 
                 <div className="grid grid-cols-2 gap-4">
-                  {/* Sessions (Read-only) */}
+                  {/* Sessions (Read-only - Not part of form state) */}
                   <Field>
                     <FieldLabel htmlFor="edit-sessions" className="gap-0.5">
                       Sesiones
@@ -163,7 +173,7 @@ export function EditPackageDefDialog({
                           {...field}
                           id="edit-price"
                           type="number"
-                          value={(field.value as number | string) ?? 0}
+                          value={field.value as number | string}
                           onChange={(e) => field.onChange(e.target.value)}
                         />
                         {fieldState.error && (
@@ -187,7 +197,7 @@ export function EditPackageDefDialog({
                         {...field}
                         id="edit-description"
                         rows={3}
-                        value={(field.value as string) ?? ""}
+                        value={field.value as string}
                       />
                       {fieldState.error && (
                         <FieldError errors={[fieldState.error]} />
@@ -202,7 +212,6 @@ export function EditPackageDefDialog({
                   name="status"
                   render={({ field }) => (
                     <div className="grid gap-2">
-                      {/* Using standard Label instead of FieldLabel for custom structure if needed, but Field pattern prefers FieldLabel */}
                       <FieldLabel htmlFor="edit-status">Estado</FieldLabel>
                       <Select
                         onValueChange={field.onChange}

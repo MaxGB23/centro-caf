@@ -12,13 +12,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/core/ui/dropdown-menu";
-import type { PackageDef } from "../../schemas";
+import type { PackageDefinitionPrisma } from "../../schemas";
 import { EditPackageDefDialog } from "../dialogs/edit-package-def-dialog";
 import { ArchiveConfirmDialog } from "../dialogs/archive-confirm-dialog";
 import { DeletePackageDefDialog } from "../dialogs/delete-package-def-dialog";
 
 interface PackageDefActionsProps {
-  pkg: PackageDef;
+  pkg: PackageDefinitionPrisma;
 }
 
 export function PackageDefActions({ pkg }: PackageDefActionsProps) {

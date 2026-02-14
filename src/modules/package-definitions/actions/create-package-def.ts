@@ -3,18 +3,21 @@
 import { revalidateTag } from "next/cache";
 
 import { validateAdmin } from "@/core/auth/guards";
-import type { PackageDefinition } from "@/core/db/generated/prisma/client";
 import prisma from "@/core/db/prisma";
 import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 import { getErrorMessage } from "@/core/errors/error-mapping";
 import { handleActionError } from "@/core/errors/handle-action-error";
 import type { ActionResult } from "@/types";
-import { createPackageDefSchema, type CreatePackageDefInput } from "../schemas";
+import {
+  createPackageDefActionSchema,
+  type CreatePackageDefActionInput,
+  type PackageDefinitionPrisma
+} from "../schemas";
 
 export async function createPackageDef(
-  input: CreatePackageDefInput,
-): Promise<ActionResult<PackageDefinition>> {
-  const result = createPackageDefSchema.safeParse(input);
+  input: CreatePackageDefActionInput,
+): Promise<ActionResult<PackageDefinitionPrisma>> {
+  const result = createPackageDefActionSchema.safeParse(input);
 
   if (!result.success) {
     return {
