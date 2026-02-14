@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Client } from "@/core/db/generated/prisma/client";
 
 /**
  * Client Status & Package Enums
@@ -98,3 +99,13 @@ export const deleteClientActionSchema = z.object({
 });
 
 export type DeleteClientActionValues = z.infer<typeof deleteClientActionSchema>;
+
+// --- DOMAIN TYPES ---
+
+/**
+ * Prisma Type for Client
+ * @description Type alias for the Prisma Client entity.
+ * Used in Server Actions return types and component props.
+ */
+export type ClientPrisma = Client;
+

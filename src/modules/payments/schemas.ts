@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Payment } from "@/core/db/generated/prisma/client";
 
 export const paymentMethodEnum = z.enum(["Efectivo", "Otro"]);
 export type PaymentMethod = z.infer<typeof paymentMethodEnum>;
@@ -54,3 +55,13 @@ export const deletePaymentActionSchema = z.object({
 });
 
 export type DeletePaymentActionValues = z.infer<typeof deletePaymentActionSchema>;
+
+// --- DOMAIN TYPES ---
+
+/**
+ * Prisma Type for Payment
+ * @description Type alias for the Prisma Payment entity.
+ * Used in Server Actions return types and component props.
+ */
+export type PaymentPrisma = Payment;
+

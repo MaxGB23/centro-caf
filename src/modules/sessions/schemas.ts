@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { SessionRecord } from "@/core/db/generated/prisma/client";
 
 export const sessionStatusEnum = z.enum(["Pendiente", "Asistida", "Cancelada"]);
 export type SessionStatus = z.infer<typeof sessionStatusEnum>;
@@ -62,3 +63,13 @@ export const updateSessionStatusSchema = z.object({
 });
 
 export type UpdateSessionStatusInput = z.infer<typeof updateSessionStatusSchema>;
+
+// --- DOMAIN TYPES ---
+
+/**
+ * Prisma Type for Session
+ * @description Type alias for the Prisma SessionRecord entity.
+ * Used in Server Actions return types and component props.
+ */
+export type SessionPrisma = SessionRecord;
+
