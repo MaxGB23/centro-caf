@@ -26,7 +26,7 @@ import {
 } from "@/core/ui/select";
 import { createPackage } from "@/modules/packages/actions/create-package";
 import { LoadingButton } from "@/shared/components/ui/loading-button";
-import type { PackageDefinition } from "@/core/db/generated/prisma/client";
+import type { PackageDefinitionPrisma } from "@/modules/package-definitions/schemas";
 import {
   type CreatePackageFormValues,
   createPackageFormSchema,
@@ -37,7 +37,7 @@ interface CreatePackageDialogProps {
   clientId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  availablePackages: PackageDefinition[];
+  availablePackages: PackageDefinitionPrisma[];
 }
 
 export function CreatePackageDialog({

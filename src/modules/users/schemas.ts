@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { passwordSchema } from "@/core/validation";
-import type { User } from "@/core/db/generated/prisma/client";
+import type { User } from "@prisma/client";
 
 /**
  * Enums & Constants

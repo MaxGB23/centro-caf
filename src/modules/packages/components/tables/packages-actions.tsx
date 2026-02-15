@@ -26,12 +26,12 @@ import { TerminatePackageDialog } from "@/modules/packages/components/terminate-
 import { CreatePaymentDialog } from "@/modules/payments/components/create-payment-dialog";
 import { CreateSessionDialog } from "@/modules/sessions/components/create-session-dialog";
 
-import type { PackageDefinition } from "@/core/db/generated/prisma/client";
+import type { PackageDefinitionPrisma } from "@/modules/package-definitions/schemas";
 import { PackageRow } from "./types";
 
 interface PackageActionsProps {
   pkg: PackageRow;
-  packageDefinitions?: PackageDefinition[];
+  packageDefinitions?: PackageDefinitionPrisma[];
 }
 
 export function PackageActions({

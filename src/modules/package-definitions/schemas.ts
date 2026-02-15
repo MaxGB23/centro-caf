@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { PackageDefinition } from "@/core/db/generated/prisma/client";
+import type { PackageDefinition } from "@prisma/client";
 
 // --- CREATE ---
 

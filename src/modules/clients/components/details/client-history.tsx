@@ -20,7 +20,7 @@ import { SessionRow } from "@/modules/sessions/components/tables/types";
 
 import { formatPackageDate } from "@/shared/utils/format";
 import { HistorySummary } from "./history-summary";
-import type { PackageDefinition } from "@/core/db/generated/prisma/client";
+import type { PackageDefinitionPrisma } from "@/modules/package-definitions/schemas";
 
 interface ClientHistoryProps {
   clientId: string;
@@ -38,7 +38,7 @@ interface ClientHistoryProps {
     totalSessions: number;
     totalPackages: number;
   };
-  packageDefinitions?: PackageDefinition[];
+  packageDefinitions?: PackageDefinitionPrisma[];
 }
 
 export function ClientHistory({

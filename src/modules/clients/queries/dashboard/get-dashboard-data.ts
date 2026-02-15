@@ -1,6 +1,6 @@
 import { validateSession } from "@/core/auth/guards";
 import prisma from "@/core/db/prisma";
-import { SessionStatus } from "@/core/db/generated/prisma";
+import { SessionStatus } from "@prisma/client";
 import {
   getCDMXDailyRange,
   getCDMXMonthRange,

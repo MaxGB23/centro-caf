@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { SessionRecord } from "@/core/db/generated/prisma/client";
+import type { SessionRecord } from "@prisma/client";
 
 export const sessionStatusEnum = z.enum(["Pendiente", "Asistida", "Cancelada"]);
 export type SessionStatus = z.infer<typeof sessionStatusEnum>;

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Payment } from "@/core/db/generated/prisma/client";
+import type { Payment } from "@prisma/client";
 
 export const paymentMethodEnum = z.enum(["Efectivo", "Otro"]);
 export type PaymentMethod = z.infer<typeof paymentMethodEnum>;

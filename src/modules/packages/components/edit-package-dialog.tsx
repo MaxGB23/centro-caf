@@ -27,7 +27,7 @@ import {
 import { updatePackage } from "@/modules/packages/actions/update-package";
 import { LoadingButton } from "@/shared/components/ui/loading-button";
 
-import type { PackageDefinition } from "@/core/db/generated/prisma/client";
+import type { PackageDefinitionPrisma } from "@/modules/package-definitions/schemas";
 import {
   type PackageStatus,
   type PackageType,
@@ -46,7 +46,7 @@ interface EditPackageDialogProps {
   };
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  availablePackages?: PackageDefinition[];
+  availablePackages?: PackageDefinitionPrisma[];
 }
 
 export function EditPackageDialog({

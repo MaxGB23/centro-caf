@@ -18,7 +18,7 @@ import { CreatePaymentDialog } from "@/modules/payments/components/create-paymen
 import { CreateSessionDialog } from "@/modules/sessions/components/create-session-dialog";
 import { useSessionStatus } from "@/modules/sessions/hooks/use-session-status";
 import { formatCurrency } from "@/shared/utils/format";
-import type { PackageDefinition } from "@/core/db/generated/prisma/client";
+import type { PackageDefinitionPrisma } from "@/modules/package-definitions/schemas";
 
 import { NextSessionDisplay } from "./next-session-display";
 
@@ -41,7 +41,7 @@ interface ClientSummaryProps {
       availableSlots: number;
     } | null;
   };
-  packageDefinitions: PackageDefinition[];
+  packageDefinitions: PackageDefinitionPrisma[];
 }
 
 export function ClientSummary({ client, packageDefinitions }: ClientSummaryProps) {

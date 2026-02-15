@@ -7,14 +7,14 @@ import { CircleCheckBig } from "lucide-react";
 import { cn } from "@/core/utils";
 import { Badge } from "@/core/ui/badge";
 
-import type { PackageDefinition } from "@/core/db/generated/prisma/client";
+import type { PackageDefinitionPrisma } from "@/modules/package-definitions/schemas";
 import { formatCurrency, formatPackageDate } from "@/shared/utils/format";
 
 import { PackageActions } from "./packages-actions";
 import { PackageRow } from "./types";
 
 export const getColumns = (
-  packageDefinitions: PackageDefinition[] = []
+  packageDefinitions: PackageDefinitionPrisma[] = []
 ): ColumnDef<PackageRow>[] => [
     {
       accessorKey: "type",

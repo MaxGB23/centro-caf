@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 
 import { validateEditorOrAdmin } from "@/core/auth/guards";
-import { type SessionRecord } from "@/core/db/generated/prisma/client";
 import prisma from "@/core/db/prisma";
 import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 import { getErrorMessage } from "@/core/errors/error-mapping";

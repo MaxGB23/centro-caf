@@ -12,7 +12,7 @@ import { CreatePackageDialog } from "@/modules/packages/components/create-packag
 import { PackagesList } from "@/modules/packages/components/tables/packages-table";
 import { clientDetailSearchParams } from "@/shared/lib/searchparams";
 import { formatCurrency } from "@/shared/utils/format";
-import type { PackageDefinition } from "@/core/db/generated/prisma/client";
+import type { PackageDefinitionPrisma } from "@/modules/package-definitions/schemas";
 import { ClientHistory } from "./client-history";
 import { ClientInfo } from "./client-info";
 import { ClientSummary } from "./client-summary";
@@ -57,7 +57,7 @@ interface ClientDetailViewProps {
     };
   } | null;
 
-  packageDefinitions: PackageDefinition[];
+  packageDefinitions: PackageDefinitionPrisma[];
 }
 
 

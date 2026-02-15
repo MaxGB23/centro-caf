@@ -1,6 +1,6 @@
 
 import { formatToUTCInputDate, getBrowserLocalInputValue } from "@/shared/utils/date-helpers";
-import type { PackageDefinition } from "@/core/db/generated/prisma/client";
+import type { PackageDefinitionPrisma } from "@/modules/package-definitions/schemas";
 import {
   type CreatePackageFormValues,
   type PackageStatus,
@@ -14,7 +14,7 @@ import {
  * Si no, usa valores vacíos/mínimos.
  */
 export function getCreatePackageDefaults(
-  availablePackages?: PackageDefinition[]
+  availablePackages?: PackageDefinitionPrisma[]
 ): CreatePackageFormValues {
   // Find first active package or use first available
   const defaultPackage = availablePackages?.find(p => p.status === "Activo") ?? availablePackages?.[0];

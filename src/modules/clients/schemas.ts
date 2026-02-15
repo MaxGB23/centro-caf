@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Client } from "@/core/db/generated/prisma/client";
+import type { Client } from "@prisma/client";
 
 /**
  * Client Status & Package Enums

@@ -2,14 +2,14 @@
 
 import { useMemo } from "react";
 import { SimpleDataTable } from "@/shared/components/data-table/simple-data-table";
-import type { PackageDefinition } from "@/core/db/generated/prisma/client";
+import type { PackageDefinitionPrisma } from "@/modules/package-definitions/schemas";
 
 import { getColumns } from "./packages-columns";
 import type { PackageRow } from "./types";
 
 interface PackagesListProps {
   packages: PackageRow[];
-  packageDefinitions?: PackageDefinition[];
+  packageDefinitions?: PackageDefinitionPrisma[];
 }
 
 export function PackagesList({
