@@ -25,3 +25,8 @@ He identificado los archivos que necesitan actualizarse para reflejar los cambio
 ## 3. Base de Datos / Prisma
 - [x] **Generar Cliente de Prisma**
     - Ejecutar `pnpm prisma generate` para que los tipos de `@prisma/client` reconozcan los nuevos valores.
+
+
+## Proyecto listo para producción
+- [x] build exitoso
+- [x] deploy exitoso
