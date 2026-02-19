@@ -31,6 +31,7 @@ import { getUpdatePaymentDefaults } from "../utils";
 import {
   type UpdatePaymentFormValues,
   updatePaymentFormSchema,
+  paymentMethodEnum,
 } from "../schemas";
 
 interface EditPaymentDialogProps {
@@ -158,8 +159,11 @@ export function EditPaymentDialog({
                           <SelectValue placeholder="Selecciona el método" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="Efectivo">Efectivo</SelectItem>
-                          <SelectItem value="Otro">Otro</SelectItem>
+                          {paymentMethodEnum.options.map((m) => (
+                            <SelectItem key={m} value={m}>
+                              {m}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                     </div>

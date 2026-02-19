@@ -7,9 +7,15 @@ import type { User } from "@prisma/client";
  */
 export const roleEnum = z.enum(["Admin", "Editor", "Viewer"]);
 export const positionEnum = z.enum([
+  "Propietario",
   "Fisioterapeuta",
+  "Asistente",
   "Secretaria",
   "Secretario",
+  "Doctor",
+  "Doctora",
+  "Desarrollador",
+  "Invitado",
   "Otro",
 ]);
 

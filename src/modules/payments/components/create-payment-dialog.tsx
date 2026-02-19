@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, } from "
 import { Textarea } from "@/core/ui/textarea";
 import { createPayment } from "@/modules/payments/actions/create-payment";
 import { LoadingButton } from "@/shared/components/ui/loading-button";
-import { CreatePaymentFormValues, createPaymentFormSchema } from "../schemas";
+import { CreatePaymentFormValues, createPaymentFormSchema, paymentMethodEnum } from "../schemas";
 import { getCreatePaymentDefaults } from "../utils";
 
 interface CreatePaymentDialogProps {
@@ -137,8 +137,11 @@ export function CreatePaymentDialog({
                           <SelectValue placeholder="Selecciona el método" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="Efectivo">Efectivo</SelectItem>
-                          <SelectItem value="Otro">Otro</SelectItem>
+                          {paymentMethodEnum.options.map((m) => (
+                            <SelectItem key={m} value={m}>
+                              {m}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                     </div>
