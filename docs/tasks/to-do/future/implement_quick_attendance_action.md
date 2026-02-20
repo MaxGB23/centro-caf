@@ -1,7 +1,7 @@
 # ⚡ Tarea: Implementar Acción Rápida "Marcar Asistencia/Cancelación"
 
 **Objetivo:** Agilizar el flujo de trabajo diario permitiendo marcar sesiones como "Asistidas" o "Canceladas" con un solo clic, sin formularios intermedios.
-
+ 
 ## 🚩 Problema Actual
 - Para marcar asistencia hoy, el usuario debe abrir "Editar Sesión", cambiar el dropdown a "Asistida" y guardar. Es lento.
 - En el "Resumen del Cliente" (`client-summary.tsx`), no hay una forma obvia de confirmar la asistencia de la sesión actual hoy.
