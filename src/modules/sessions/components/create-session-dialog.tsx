@@ -36,12 +36,16 @@ interface CreateSessionDialogProps {
   packageId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  initialDate?: string | null;
+  initialTime?: string | null;
 }
 
 export function CreateSessionDialog({
   packageId,
   open,
   onOpenChange,
+  initialDate,
+  initialTime,
 }: CreateSessionDialogProps) {
   const [isPending, startTransition] = useTransition();
   const [pendingWarning, setPendingWarning] = useState<{ date: string } | null>(
@@ -49,6 +53,8 @@ export function CreateSessionDialog({
   );
 
   const defaultValues = getCreateSessionDefaults(packageId);
+  if (initialDate) defaultValues.sessionDate = initialDate;
+  if (initialTime) defaultValues.sessionTime = initialTime;
 
   const form = useForm<CreateSessionFormValues>({
     resolver: zodResolver(createSessionFormSchema),
@@ -58,10 +64,13 @@ export function CreateSessionDialog({
   // Reset form when opening or changing package
   useEffect(() => {
     if (open) {
-      form.reset(getCreateSessionDefaults(packageId));
+      const newDefaults = getCreateSessionDefaults(packageId);
+      if (initialDate) newDefaults.sessionDate = initialDate;
+      if (initialTime) newDefaults.sessionTime = initialTime;
+      form.reset(newDefaults);
       setPendingWarning(null);
     }
-  }, [packageId, open, form]);
+  }, [packageId, open, form, initialDate, initialTime]);
 
   function onSubmit(data: CreateSessionFormValues) {
     startTransition(async () => {

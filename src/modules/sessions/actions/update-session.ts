@@ -73,6 +73,31 @@ export async function updateSession(input: UpdateSessionActionInput): Promise<Ac
 
     const realClientId = existingSession.clientPackage.clientId;
 
+    // ✅ Fase 1: Validar conflicto de horario (Double Booking)
+    // Solo aplica si el nuevo status es activo (Pendiente o Asistida)
+    const isActiveStatus = status === "Pendiente" || status === "Asistida";
+
+    if (isActiveStatus) {
+      const sessionDateUTC = parseCDMXToUTC(sessionDate, sessionTime);
+
+      const conflictingSession = await prisma.sessionRecord.findFirst({
+        where: {
+          id: { not: sessionId }, // Excluir la sesión actual (evita auto-conflicto)
+          sessionDate: sessionDateUTC,
+          status: { in: ["Pendiente", "Asistida"] },
+        },
+        select: { id: true },
+      });
+
+      if (conflictingSession) {
+        return {
+          success: false,
+          code: APP_ERROR_CODES.SCHEDULE_CONFLICT,
+          error: getErrorMessage(APP_ERROR_CODES.SCHEDULE_CONFLICT),
+        };
+      }
+    }
+
     const session = await prisma.sessionRecord.update({
       where: { id: sessionId },
       data: {

@@ -82,28 +82,28 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
         url: "/dashboard/analiticas",
         icon: IconChartBar,
       },
-      // {
-      //   title: "Calendario",
-      //   url: "#",
-      //   icon: IconCalendar,
-      // },
+      {
+        title: "Agenda",
+        url: "/dashboard/agenda",
+        icon: IconCalendar,
+      },
       ...(user.role === "Admin"
         ? [
-            {
-              title: "Administración",
-              url: "/dashboard/administracion",
-              icon: IconUsers,
-            },
-          ]
+          {
+            title: "Administración",
+            url: "/dashboard/administracion",
+            icon: IconUsers,
+          },
+        ]
         : []),
       ...(user.role === "Editor"
         ? [
-            {
-              title: "Registro (Limitado)",
-              url: "/registro",
-              icon: IconUsers,
-            },
-          ]
+          {
+            title: "Registro (Limitado)",
+            url: "/registro",
+            icon: IconUsers,
+          },
+        ]
         : []),
     ],
 

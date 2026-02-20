@@ -13,7 +13,7 @@ export const CDMX_OFFSET = "-06:00";
  * INTERNAL HELPER: Extracts Year, Month (1-12), Day from a date in CDMX timezone.
  * Uses Intl to correctly shift the date before extracting parts.
  */
-const getCDMXParts = (date: Date = new Date()) => {
+export const getCDMXParts = (date: Date = new Date()) => {
   const formatter = new Intl.DateTimeFormat("en-US", {
     timeZone: TIMEZONE_CDMX,
     year: "numeric",

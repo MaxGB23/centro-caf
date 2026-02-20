@@ -15,14 +15,14 @@ Este documento detalla los pasos para implementar las features de seguridad (`Gu
 Esta fase implementa la validación de seguridad a nivel de base de datos para impedir citas duplicadas en el mismo horario. Es invisible pero fundamental.
 
 ### 1. Actualización del Schema (Prisma)
-- [ ] Agregar índice `@@index([sessionDate])` al modelo `SessionRecord` en `prisma/schema.prisma`.
+- [x] Agregar índice `@@index([sessionDate])` al modelo `SessionRecord` en `prisma/schema.prisma`.
     - **Objetivo:** Optimizar consultas frecuentes por fecha.
-- [ ] Ejecutar migración: `npx prisma migrate dev --name add_session_date_index`.
-- [ ] Verificar que el cliente de Prisma se regeneró correctamente (`postinstall`).
+- [x] Ejecutar migración: `pnpm prisma migrate dev --name add_session_date_index`.
+- [x] Verificar que el cliente de Prisma se regeneró correctamente (`postinstall`).
 
 ### 2. Implementación de Validación en `createSession`
-- [ ] Modificar `src/modules/sessions/actions/create-session.ts`.
-- [ ] **Antes** de crear la sesión, ejecutar query de verificación:
+- [x] Modificar `src/modules/sessions/actions/create-session.ts`.
+- [x] **Antes** de crear la sesión, ejecutar query de verificación:
     ```typescript
     const existingSession = await prisma.sessionRecord.findFirst({
       where: {
@@ -31,7 +31,7 @@ Esta fase implementa la validación de seguridad a nivel de base de datos para i
       },
     });
     ```
-- [ ] Si existe conflicto, retornar error específico:
+- [x] Si existe conflicto, retornar error específico:
     ```typescript
     return {
       success: false,
@@ -39,11 +39,11 @@ Esta fase implementa la validación de seguridad a nivel de base de datos para i
       error: "Este horario ya está ocupado por otro paciente.",
     };
     ```
-- [ ] Asegurar que el flag `force: true` (existente) permita saltar esta validación SOLO si es intencional (Admin override).
+- [x] Asegurar que el flag `force: true` (existente) permita saltar esta validación SOLO si es intencional (Admin override).
 
 ### 3. Implementación de Validación en `updateSession`
-- [ ] Modificar `src/modules/sessions/actions/update-session.ts` (si existe, o verificar donde se edita fecha/hora).
-- [ ] Aplicar la misma lógica de validación anterior al cambiar fecha/hora de una sesión existente.
+- [x] Modificar `src/modules/sessions/actions/update-session.ts` (si existe, o verificar donde se edita fecha/hora).
+- [x] Aplicar la misma lógica de validación anterior al cambiar fecha/hora de una sesión existente.
     - **Nota:** Excluir la propia sesión (`id !== currentSessionId`) de la búsqueda de conflictos.
 
 ---
@@ -53,21 +53,21 @@ Esta fase implementa la validación de seguridad a nivel de base de datos para i
 Esta fase crea la herramienta visual para que la secretaria encuentre huecos libres.
 
 ### 1. Estructura de Página
-- [ ] Crear ruta `src/app/dashboard/agenda/page.tsx`.
-- [ ] Implementar `AgendaView` (Server Component) que reciba `searchParams` (fecha inicio/fin).
-- [ ] Implementar `WeeklyGrid` (Client Component) para navegación interactiva de semanas.
+- [x] Crear ruta `src/app/dashboard/agenda/page.tsx`.
+- [x] Implementar `AgendaView` (Server Component) que reciba `searchParams` (fecha inicio/fin).
+- [x] Implementar `WeeklyGrid` (Client Component) para navegación interactiva de semanas.
 
 ### 2. Query de Disponibilidad
-- [ ] Crear server action o query: `src/modules/agenda/queries/get-weekly-slots.ts`.
-- [ ] Input: `startDate`, `endDate`.
-- [ ] Output: Array de objetos ligeros: `{ date: Date, status: string, clientName: string }`.
+- [x] Crear server action o query: `src/modules/agenda/queries/get-weekly-slots.ts`.
+- [x] Input: `startDate`, `endDate`.
+- [x] Output: Array de objetos ligeros: `{ date: Date, status: string, clientName: string }`.
     - **Nota:** Solo traer data necesaria para pintar bloques rojos/grises. No traer todo el objeto `Client` o `SessionRecord`.
 
 ### 3. Interfaz Gráfica (Grid)
-- [ ] Diseñar Grid CSS simple:
+- [x] Diseñar Grid CSS simple:
     - Eje X: Lunes - Sábado.
     - Eje Y: 9:00 AM - 8:00 PM (horas operativas).
-- [ ] Mapear los slots ocupados sobre el Grid.
+- [x] Mapear los slots ocupados sobre el Grid.
     - **Color:** Rojo/Gris para ocupado. Blanco para libre.
     - **Contenido:** Nombre corto del paciente (ej. "Juan P.").
 
@@ -78,20 +78,20 @@ Esta fase crea la herramienta visual para que la secretaria encuentre huecos lib
 Esta fase conecta la Agenda con el perfil del cliente para agilizar la captura.
 
 ### 1. Navegación Inteligente
-- [ ] En `/agenda`, al hacer clic en un slot vacío:
+- [x] En `/agenda`, al hacer clic en un slot vacío:
     - Abrir un pequeño `Combobox` / Buscador de Clientes (`ClientSearchDialog`).
-- [ ] Al seleccionar cliente, navegar a:
+- [x] Al seleccionar cliente, navegar a:
     `/dashboard/cliente/[id]?action=new-session&date=YYYY-MM-DD&time=HH:mm`
 
 ### 2. Recepción en `ClientDetailView`
-- [ ] Modificar `src/modules/clients/components/details/client-summary.tsx`.
-- [ ] Leer `searchParams` en `useEffect`.
-- [ ] Si `action === "new-session"`, abrir `CreateSessionDialog`.
+- [x] Modificar `src/modules/clients/components/details/client-summary.tsx`.
+- [x] Leer `searchParams` en `useEffect`.
+- [x] Si `action === "new-session"`, abrir `CreateSessionDialog`.
 
 ### 3. Adaptación del Diálogo
-- [ ] Modificar `src/modules/sessions/components/create-session-dialog.tsx`.
-- [ ] Aceptar props opcionales: `initialDate`, `initialTime`.
-- [ ] Usar estos valores como `defaultValues` en `useForm` si existen, sobreescribiendo el default de "hoy".
+- [x] Modificar `src/modules/sessions/components/create-session-dialog.tsx`.
+- [x] Aceptar props opcionales: `initialDate`, `initialTime`.
+- [x] Usar estos valores como `defaultValues` en `useForm` si existen, sobreescribiendo el default de "hoy".
 
 ---
 

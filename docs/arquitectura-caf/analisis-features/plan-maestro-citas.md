@@ -23,10 +23,10 @@ Blindar la operación contra errores de agendamiento (Double Booking) y proporci
 
 #### Tareas
 
-- [ ] Modificar `create-session.ts`: Agregar validación **antes del `INSERT`** que consulte si existe una sesión con status `Pendiente` o `Asistida` en la misma `fecha + hora`. Si existe → lanzar error bloqueante.
-- [ ] Modificar `update-session.ts`: Aplicar la misma validación de conflicto al editar una sesión existente, excluyendo la propia sesión del resultado (evitar falso positivo de auto-conflicto).
-- [ ] Definir y lanzar un error con mensaje claro para el usuario: _"Este horario ya está ocupado por otro paciente."_
-- [ ] Verificar que el error se propaga correctamente al toast de UI (ver `error-handling.md`).
+- [x] Modificar `create-session.ts`: Agregar validación **antes del `INSERT`** que consulte si existe una sesión con status `Pendiente` o `Asistida` en la misma `fecha + hora`. Si existe → lanzar error bloqueante.
+- [x] Modificar `update-session.ts`: Aplicar la misma validación de conflicto al editar una sesión existente, excluyendo la propia sesión del resultado (evitar falso positivo de auto-conflicto).
+- [x] Definir y lanzar un error con mensaje claro para el usuario: _"Este horario ya está ocupado por otro paciente."_
+- [x] Verificar que el error se propaga correctamente al toast de UI (ver `error-handling.md`).
 
 > 🔎 **Nota técnica:** La validación es a nivel de lógica de aplicación (Server Action), **no** a nivel de constraint de base de datos. Esto es intencional y suficiente dado que todas las escrituras pasan por Server Actions. No se requiere transacción con `SELECT FOR UPDATE` a menos que se espere carga concurrente real (múltiples usuarios agendando simultáneamente), lo cual no es el caso hoy. Si eso cambia, escalar a transacción atómica.
 
@@ -43,13 +43,13 @@ Blindar la operación contra errores de agendamiento (Double Booking) y proporci
 
 #### Tareas
 
-- [ ] Crear la página `app/dashboard/agenda/page.tsx`.
-- [ ] Crear componente `WeeklyCalendarView`: CSS Grid con filas de horas (ej. 8am–8pm) y columnas de días (Lun–Sáb).
-- [ ] Obtener `SessionRecords` de la semana actual desde un Server Component (fecha inicio/fin de semana como parámetro).
-- [ ] Renderizar bloques ocupados (color de acento) con el nombre del paciente.
-- [ ] Renderizar huecos vacíos (fondo neutro).
-- [ ] Agregar navegación semana anterior / semana siguiente.
-- [ ] Agregar enlace "/agenda" al menú lateral del dashboard.
+- [x] Crear la página `app/dashboard/agenda/page.tsx`.
+- [x] Crear componente `WeeklyCalendarView`: CSS Grid con filas de horas (ej. 8am–8pm) y columnas de días (Lun–Sáb).
+- [x] Obtener `SessionRecords` de la semana actual desde un Server Component (fecha inicio/fin de semana como parámetro).
+- [x] Renderizar bloques ocupados (color de acento) con el nombre del paciente.
+- [x] Renderizar huecos vacíos (fondo neutro).
+- [x] Agregar navegación semana anterior / semana siguiente.
+- [x] Agregar enlace "/agenda" al menú lateral del dashboard.
 
 ---
 
@@ -62,11 +62,11 @@ Blindar la operación contra errores de agendamiento (Double Booking) y proporci
 
 #### Tareas
 
-- [ ] Al hacer clic en un hueco libre en `/agenda`, mostrar un pequeño buscador (_"¿A quién vas a agendar?"_) — combobox de clientes.
-- [ ] Al seleccionar un cliente, redirigir a `/dashboard/cliente/[id]?action=new-session&date=YYYY-MM-DD&time=HH:mm`.
-- [ ] Modificar `ClientSummary`: Agregar `useEffect` que lea los `searchParams` al montarse y abra el modal `"Nueva Sesión"` automáticamente si `action === "new-session"`.
-- [ ] Modificar `CreateSessionDialog`: Aceptar props opcionales `initialDate` e `initialTime` para usarlas como `defaultValues` en `react-hook-form`.
-- [ ] Validar que el flujo completo no rompe el comportamiento normal cuando no hay searchParams.
+- [x] Al hacer clic en un hueco libre en `/agenda`, mostrar un pequeño buscador (_"¿A quién vas a agendar?"_) — combobox de clientes.
+- [x] Al seleccionar un cliente, redirigir a `/dashboard/cliente/[id]?action=new-session&date=YYYY-MM-DD&time=HH:mm`.
+- [x] Modificar `ClientSummary`: Agregar `useEffect` que lea los `searchParams` al montarse y abra el modal `"Nueva Sesión"` automáticamente si `action === "new-session"`.
+- [x] Modificar `CreateSessionDialog`: Aceptar props opcionales `initialDate` e `initialTime` para usarlas como `defaultValues` en `react-hook-form`.
+- [x] Validar que el flujo completo no rompe el comportamiento normal cuando no hay searchParams.
 
 > Ver especificación técnica detallada en [`fase2-agendamiento-rapido.md`](./fase2-agendamiento-rapido.md).
 >

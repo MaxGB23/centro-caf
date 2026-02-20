@@ -1,7 +1,8 @@
 "use client";
 
 import { CalendarCheck, DollarSign, Plus } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useQueryStates, parseAsString } from "nuqs";
 
 import { Button } from "@/core/ui/button";
 import {
@@ -49,6 +50,26 @@ export function ClientSummary({ client, packageDefinitions }: ClientSummaryProps
   const [openAddPayment, setOpenAddPayment] = useState(false);
   const [openAddSession, setOpenAddSession] = useState(false);
   const { isPending, updateStatus } = useSessionStatus();
+
+  // Deep Linking Navigation
+  const [params, setParams] = useQueryStates({
+    action: parseAsString,
+    date: parseAsString,
+    time: parseAsString,
+  });
+
+  useEffect(() => {
+    // Check if we arrived via deep link to schedule a new session
+    if (params.action === "new-session" && client.activePackage) {
+      // Small timeout to allow the UI to settle before throwing the modal
+      const timer = setTimeout(() => {
+        setOpenAddSession(true);
+        // Clear the action so closing the modal doesn't immediately reopen it on hot-reload
+        setParams({ action: null });
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [params.action, client.activePackage, setParams]);
 
   return (
     <div>
@@ -155,6 +176,8 @@ export function ClientSummary({ client, packageDefinitions }: ClientSummaryProps
             packageId={client.activePackage.id}
             open={openAddSession}
             onOpenChange={setOpenAddSession}
+            initialDate={params.date}
+            initialTime={params.time}
           />
         </>
       )}

@@ -128,6 +128,7 @@ model SessionRecord {
   clientPackage   ClientPackage @relation(fields: [clientPackageId], references: [id], onDelete: Cascade)
 
   @@index([clientPackageId])
+  @@index([sessionDate])
   @@map("session_records")
 }
 

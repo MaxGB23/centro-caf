@@ -78,6 +78,28 @@ export async function createSession(input: CreateSessionActionInput): Promise<Ac
       );
     }
 
+    // ✅ Fase 1: Validar conflicto de horario (Double Booking)
+    // El flag `force` (Admin override) permite saltar esta validación intencionalmente.
+    const sessionDateUTC = parseCDMXToUTC(sessionDate, sessionTime);
+
+    if (!force) {
+      const conflictingSession = await prisma.sessionRecord.findFirst({
+        where: {
+          sessionDate: sessionDateUTC,
+          status: { in: ["Pendiente", "Asistida"] },
+        },
+        select: { id: true },
+      });
+
+      if (conflictingSession) {
+        return {
+          success: false,
+          code: APP_ERROR_CODES.SCHEDULE_CONFLICT,
+          error: getErrorMessage(APP_ERROR_CODES.SCHEDULE_CONFLICT),
+        };
+      }
+    }
+
     // Dynamic sessions limit
     const definitions = await getCachedPackageDefinitions();
     const pkgDef = definitions.find(d => d.id === clientPackage.packageType);
@@ -99,7 +121,7 @@ export async function createSession(input: CreateSessionActionInput): Promise<Ac
       data: {
         clientPackageId: packageId,
         sessionNumber: currentUsedSlots + 1,
-        sessionDate: parseCDMXToUTC(sessionDate, sessionTime), // ✅ Safe helper usage
+        sessionDate: sessionDateUTC,
         status,
       },
     });

@@ -35,6 +35,8 @@ export const APP_ERRORS_ES = {
     "La sesión no tiene fecha agendada. Edita la sesión para asignar una fecha antes de marcar asistencia",
   PENDING_SESSION_EXISTS:
     "Ya tienes una cita pendiente",
+  SCHEDULE_CONFLICT:
+    "Este horario ya está ocupado por otro paciente",
 
   // Auth
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
