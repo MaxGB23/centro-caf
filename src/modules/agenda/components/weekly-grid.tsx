@@ -8,7 +8,6 @@ import { Button } from "@/core/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getCDMXDateTimeParts } from "@/shared/utils/date-helpers";
 
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/core/ui/tooltip";
 import { Popover, PopoverContent, PopoverTrigger } from "@/core/ui/popover";
 import { ClientSearchDialog } from "./client-search-dialog";
 import { useState } from "react";
