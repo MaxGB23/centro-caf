@@ -19,12 +19,12 @@ export function PackageDefsTable({ data }: PackageDefsTableProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row items-center justify-between">
         <h2 className=" font-semibold">
           Seguir el formato "S-N" para los códigos de paquetes, por ejemplo: S10.
         </h2>
-        <Button onClick={() => setIsCreateDialogOpen(true)}>
-          <Plus className="mr-2 h-4 w-4" />
+        <Button className="w-full sm:w-auto" onClick={() => setIsCreateDialogOpen(true)}>
+          <Plus className="mr-2 h-4 " />
           Nuevo Paquete
         </Button>
       </div>

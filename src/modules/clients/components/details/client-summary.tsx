@@ -49,6 +49,8 @@ export function ClientSummary({ client, packageDefinitions }: ClientSummaryProps
   const [openAddPackage, setOpenAddPackage] = useState(false);
   const [openAddPayment, setOpenAddPayment] = useState(false);
   const [openAddSession, setOpenAddSession] = useState(false);
+  const [intentDate, setIntentDate] = useState<string | null>(null);
+  const [intentTime, setIntentTime] = useState<string | null>(null);
   const { isPending, updateStatus } = useSessionStatus();
 
   // Deep Linking Navigation
@@ -69,7 +71,30 @@ export function ClientSummary({ client, packageDefinitions }: ClientSummaryProps
       }, 100);
       return () => clearTimeout(timer);
     }
-  }, [params.action, client.activePackage, setParams]);
+
+    // Fallback: check sessionStorage for a pending intent.
+    // This covers the case where a package was just created (revalidatePath refreshes the page
+    // but the URL params are lost). sessionStorage survives within the same browser tab.
+    if (!params.action && client.activePackage && client.activePackage.availableSlots > 0) {
+      try {
+        const raw = sessionStorage.getItem("pendingSessionIntent");
+        if (raw) {
+          const intent = JSON.parse(raw) as { date: string; time: string; clientId: string };
+          // Only apply if the intent is for this specific client
+          if (intent.clientId === client.id) {
+            sessionStorage.removeItem("pendingSessionIntent"); // consume it immediately
+            // Set local state directly to avoid URL update race conditions
+            setIntentDate(intent.date);
+            setIntentTime(intent.time);
+            setOpenAddSession(true);
+          }
+        }
+      } catch {
+        // sessionStorage unavailable (e.g. private mode restrictions) — fail silently
+        sessionStorage.removeItem("pendingSessionIntent");
+      }
+    }
+  }, [params.action, client.activePackage, client.id, setParams]);
 
   return (
     <div>
@@ -175,9 +200,17 @@ export function ClientSummary({ client, packageDefinitions }: ClientSummaryProps
           <CreateSessionDialog
             packageId={client.activePackage.id}
             open={openAddSession}
-            onOpenChange={setOpenAddSession}
-            initialDate={params.date}
-            initialTime={params.time}
+            onOpenChange={(isOpen) => {
+              setOpenAddSession(isOpen);
+              if (!isOpen) {
+                setIntentDate(null);
+                setIntentTime(null);
+                // Also clear url params if they were used
+                setParams({ action: null, date: null, time: null });
+              }
+            }}
+            initialDate={intentDate || params.date}
+            initialTime={intentTime || params.time}
           />
         </>
       )}

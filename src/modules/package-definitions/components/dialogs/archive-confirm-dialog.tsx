@@ -39,6 +39,10 @@ export function ArchiveConfirmDialog({
     ? `El paquete "${pkg.name}" dejará de estar disponible para nuevos clientes. Los clientes que ya lo tengan asignado podrán seguir usándolo hasta terminar sus sesiones. El historial no se borrará.`
     : `El paquete "${pkg.name}" volverá a estar disponible para ser asignado a nuevos clientes.`;
 
+  const confirmText = isActive
+    ? "Puedes volver a activarlo cuando quieras."
+    : "¿Estás seguro de que deseas proceder con la activación?";
+
   const handleConfirm = () => {
     startTransition(async () => {
       const result = await updatePackageDefStatus({ packageDefId: pkg.id });
@@ -58,9 +62,12 @@ export function ArchiveConfirmDialog({
         <DialogHeader>
           <div className="flex items-center gap-4">
             <div className="flex-1">
-              <DialogTitle>{title}</DialogTitle>
-              <DialogDescription className="py-4">
-                {description}
+              <DialogTitle className="text-left leading-relaxed">{title}</DialogTitle>
+              <DialogDescription className="text-left py-4" asChild>
+                <div className="flex flex-col gap-2">
+                  <span>{description}</span>
+                  <span className="font-medium text-foreground">{confirmText}</span>
+                </div>
               </DialogDescription>
             </div>
           </div>

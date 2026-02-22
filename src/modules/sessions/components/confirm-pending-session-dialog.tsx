@@ -60,11 +60,11 @@ export function ConfirmPendingSessionDialog({
                 </div>
               </div>
 
-              <DialogDescription className="text-sm leading-relaxed dark:brightness-125">
+              <DialogDescription className="text-sm leading-relaxed dark:brightness-125 text-left">
                 {description}
               </DialogDescription>
 
-              <p className="text-sm text-foreground font-medium pt-2">
+              <p className="text-sm text-foreground font-medium pt-2 text-left">
                 {confirmText}
               </p>
             </div>
