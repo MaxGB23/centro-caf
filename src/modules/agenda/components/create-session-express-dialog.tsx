@@ -105,7 +105,7 @@ export function CreateSessionExpressDialog({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="grid gap-y-3.5 py-4 text-sm">
+          <div className="grid gap-y-3.5 py-2 text-sm">
             <div className="grid grid-cols-[100px_1fr] items-center gap-2 min-h-8">
               <span className="font-semibold text-muted-foreground">Paciente:</span>
               <span className="font-medium text-foreground">{clientName}</span>
