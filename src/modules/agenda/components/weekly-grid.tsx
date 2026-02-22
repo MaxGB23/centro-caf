@@ -192,17 +192,17 @@ export function WeeklyGrid({ slots, currentDateStr }: WeeklyGridProps) {
                                     </div>
                                   </div>
                                 </PopoverTrigger>
-                                <PopoverContent className="w-56 sm:w-64 p-1 rounded-md" side="right" onClick={(e: React.MouseEvent) => e.stopPropagation()}>
+                                <PopoverContent className="w-56 sm:w-64 2xl:w-72 p-1 lg:p-2 lg:py-3 rounded-md" side="right" onClick={(e: React.MouseEvent) => e.stopPropagation()}>
                                   <div className="flex flex-col">
                                     <div className="px-2 py-1.5">
-                                      <h4 className="font-semibold leading-none truncate text-foreground">{slot.clientName}</h4>
+                                      <h4 className="font-semibold leading-none text-[15px] truncate text-foreground">{slot.clientName}</h4>
                                       <div className="flex items-center text-[13px] text-muted-foreground mt-1.5">
                                         <Clock className="mr-1.5 size-3" />
-                                        <span>{slotTimeStr} - <span className={`font-medium ${isPendiente ? "text-destructive dark:brightness-115" : "text-blue-600"}`}>{slot.status}</span></span>
+                                        <span>{slotTimeStr} - <span className={`font-medium ${isPendiente ? "text-destructive dark:text-yellow-300" : "text-blue-600 dark:text-cyan-400"}`}>{slot.status}</span></span>
                                       </div>
                                     </div>
 
-                                    <div className="h-px bg-border my-1" />
+                                    <div className="h-px bg-border my-1 px-0" />
 
                                     {isPendiente && (
                                       <>

@@ -20,19 +20,19 @@ export function ClientSearchDialog({ open, onOpenChange, selectedDateStr, select
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query, 500);
   const [results, setResults] = useState<{ id: string; name: string }[]>([]);
-  const [isSearching, setIsSearching] = useState(false);
+
+  // Declarative Loading State (El truco limpio)
+  const isSearching = (query.length >= 2 && query !== debouncedQuery) || isPending;
 
   useEffect(() => {
     if (debouncedQuery.length < 2) {
       setResults([]);
-      setIsSearching(false);
       return;
     }
 
     startTransition(async () => {
       const clients = await searchClientsForAgenda(debouncedQuery);
       setResults(clients);
-      setIsSearching(false);
     });
   }, [debouncedQuery]);
 
@@ -40,10 +40,8 @@ export function ClientSearchDialog({ open, onOpenChange, selectedDateStr, select
     const value = e.target.value;
     setQuery(value);
 
-    if (value.length >= 2) {
-      setIsSearching(true);
-    } else {
-      setIsSearching(false);
+    // Limpieza rápida si el usuario borra todo antes del debounce
+    if (value.length < 2) {
       setResults([]);
     }
   };
