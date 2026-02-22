@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -27,6 +27,8 @@ import {
 import { updateSession } from "@/modules/sessions/actions/update-session";
 import { LoadingButton } from "@/shared/components/ui/loading-button";
 import { getUpdateSessionDefaults } from "../utils";
+import { ConfirmPendingSessionDialog } from "./confirm-pending-session-dialog";
+import { ConfirmScheduleConflictDialog } from "./confirm-schedule-conflict-dialog";
 import {
   type UpdateSessionFormValues,
   updateSessionFormSchema,
@@ -48,6 +50,11 @@ export function EditSessionDialog({
   onOpenChange,
 }: EditSessionDialogProps) {
   const [isPending, startTransition] = useTransition();
+  const [pendingWarning, setPendingWarning] = useState<{ date: string } | null>(null);
+  const [conflictWarning, setConflictWarning] = useState<{ date: string, clientName: string } | null>(
+    null,
+  );
+  const [bypassedWarnings, setBypassedWarnings] = useState<string[]>([]);
 
   const defaultValues = getUpdateSessionDefaults(session);
 
@@ -59,6 +66,9 @@ export function EditSessionDialog({
   useEffect(() => {
     if (open) {
       form.reset(getUpdateSessionDefaults(session));
+      setPendingWarning(null);
+      setConflictWarning(null);
+      setBypassedWarnings([]);
     }
   }, [session, open, form]);
 
@@ -71,6 +81,93 @@ export function EditSessionDialog({
         sessionDate,
         sessionTime,
         status,
+        skipWarningCodes: bypassedWarnings.length > 0 ? bypassedWarnings : undefined,
+      });
+
+      if (!result.success && result.warning) {
+        if (result.warning.code === "PENDING_SESSION_EXISTS") {
+          setPendingWarning({
+            date: result.warning.data.existingSessionDate,
+          });
+          return;
+        }
+
+        if (result.warning.code === "SCHEDULE_CONFLICT") {
+          setConflictWarning({
+            date: result.warning.data.existingSessionDate,
+            clientName: result.warning.data.clientName,
+          });
+          return;
+        }
+      }
+
+      if (!result.success) {
+        toast.error(result.error);
+        return;
+      }
+
+      toast.success("Sesión actualizada correctamente");
+      setPendingWarning(null);
+      setConflictWarning(null);
+      setBypassedWarnings([]);
+      onOpenChange(false);
+    });
+  }
+
+  function handleForceUpdatePending() {
+    const data = form.getValues();
+    startTransition(async () => {
+      const { sessionDate, sessionTime, status } = data;
+
+      const newBypassed = [...bypassedWarnings, "PENDING_SESSION_EXISTS"];
+      setBypassedWarnings(newBypassed);
+
+      const result = await updateSession({
+        sessionId: session.id,
+        sessionDate,
+        sessionTime,
+        status,
+        skipWarningCodes: newBypassed,
+      });
+
+      // It might STILL fail if there's a schedule conflict
+      if (!result.success && result.warning) {
+        if (result.warning.code === "SCHEDULE_CONFLICT") {
+          setPendingWarning(null);
+          setConflictWarning({
+            date: result.warning.data.existingSessionDate,
+            clientName: result.warning.data.clientName,
+          });
+          return;
+        }
+      }
+
+      if (!result.success) {
+        toast.error(result.error);
+        return;
+      }
+
+      toast.success("Sesión actualizada correctamente");
+      setPendingWarning(null);
+      setBypassedWarnings([]);
+      onOpenChange(false);
+    });
+  }
+
+  function handleForceUpdateConflict() {
+    const data = form.getValues();
+    startTransition(async () => {
+      const { sessionDate, sessionTime, status } = data;
+
+      const newBypassed = [...bypassedWarnings, "SCHEDULE_CONFLICT"];
+      setBypassedWarnings(newBypassed);
+
+      const result = await updateSession({
+        sessionId: session.id,
+        sessionDate,
+        sessionTime,
+        status,
+        skipWarningCodes: newBypassed,
       });
 
       if (!result.success) {
@@ -79,6 +176,8 @@ export function EditSessionDialog({
       }
 
       toast.success("Sesión actualizada correctamente");
+      setConflictWarning(null);
+      setBypassedWarnings([]);
       onOpenChange(false);
     });
   }
@@ -183,6 +282,24 @@ export function EditSessionDialog({
           </DialogFooter>
         </form>
       </DialogContent>
+
+      {pendingWarning && (
+        <ConfirmPendingSessionDialog
+          open={!!pendingWarning}
+          onOpenChange={(isOpen) => !isOpen && setPendingWarning(null)}
+          onConfirm={handleForceUpdatePending}
+          existingSession={{ date: pendingWarning.date }}
+        />
+      )}
+
+      {conflictWarning && (
+        <ConfirmScheduleConflictDialog
+          open={!!conflictWarning}
+          onOpenChange={(isOpen) => !isOpen && setConflictWarning(null)}
+          onConfirm={handleForceUpdateConflict}
+          conflictingSession={conflictWarning}
+        />
+      )}
     </Dialog>
   );
 }

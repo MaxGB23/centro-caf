@@ -16,7 +16,7 @@ export const createSessionFormSchema = z.object({
     .regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Hora inválida"),
   status: sessionStatusEnum,
   notes: z.string().optional(),
-  force: z.boolean().optional().default(false),
+  skipWarningCodes: z.array(z.string()).optional(),
 });
 
 export type CreateSessionFormValues = z.input<typeof createSessionFormSchema>;
@@ -35,6 +35,7 @@ export const updateSessionFormSchema = z.object({
     .string()
     .regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Hora inválida"),
   status: sessionStatusEnum,
+  skipWarningCodes: z.array(z.string()).optional(),
   // clientId removido - se obtiene de DB en la action
 });
 

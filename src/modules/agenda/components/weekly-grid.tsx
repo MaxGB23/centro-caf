@@ -6,8 +6,9 @@ import { es } from "date-fns/locale";
 import type { AgendaSlot } from "../queries/get-weekly-slots";
 import { Button } from "@/core/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { getCDMXParts } from "@/shared/utils/date-helpers";
+import { getCDMXDateTimeParts } from "@/shared/utils/date-helpers";
 
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/core/ui/tooltip";
 import { ClientSearchDialog } from "./client-search-dialog";
 import { useState } from "react";
 
@@ -17,7 +18,7 @@ interface WeeklyGridProps {
 }
 
 export function WeeklyGrid({ slots, currentDateStr }: WeeklyGridProps) {
-  const [date, setDate] = useQueryState("date", { defaultValue: currentDateStr });
+  const [date, setDate] = useQueryState("date", { defaultValue: currentDateStr, shallow: false });
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
@@ -39,10 +40,12 @@ export function WeeklyGrid({ slots, currentDateStr }: WeeklyGridProps) {
     setDate(format(addWeeks(currentDate, 1), "yyyy-MM-dd"));
   };
 
+  // Usamos getCDMXDateTimeParts para asegurar qué día es "hoy" y qué "hora" es en CDMX
+  const dateTimeParts = getCDMXDateTimeParts();
+  const todayStr = `${dateTimeParts.year}-${String(dateTimeParts.month).padStart(2, "0")}-${String(dateTimeParts.day).padStart(2, "0")}`;
+  const currentHourNum = dateTimeParts.hour;
+
   const currentWeek = () => {
-    // Usamos getCDMXParts para asegurar qué día es "hoy" en CDMX
-    const parts = getCDMXParts();
-    const todayStr = `${parts.year}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")}`;
     setDate(todayStr);
   };
 
@@ -51,15 +54,13 @@ export function WeeklyGrid({ slots, currentDateStr }: WeeklyGridProps) {
    * We parse the Agenda slot (which is theoretically UTC but represents CDMX absolute)
    * into its string components.
    */
-  const getSlot = (day: Date, hour: number) => {
+  const getSlots = (day: Date, hour: number) => {
     const dayStr = format(day, "yyyy-MM-dd");
 
-    return slots.find(s => {
-      // Safely extract CDMX-relative parts using the backend date directly
-      // Note: We use Intl because the backend date is stored natively and might shift if cast locally.
+    return slots.filter(s => {
       const d = new Date(s.date);
       const formatter = new Intl.DateTimeFormat("en-US", {
-        timeZone: "America/Mexico_City", // matches CDMX_OFFSET
+        timeZone: "America/Mexico_City",
         year: "numeric",
         month: "2-digit",
         day: "2-digit",
@@ -75,13 +76,14 @@ export function WeeklyGrid({ slots, currentDateStr }: WeeklyGridProps) {
       const slotHour = parseInt(val("hour") || "0", 10);
 
       return slotDateStr === dayStr && slotHour === hour;
-    });
+    }).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
   };
 
   const handleSlotClick = (day: Date, hour: number) => {
-    const slot = getSlot(day, hour);
-    if (!slot) {
+    const cellSlots = getSlots(day, hour);
+    if (cellSlots.length < 2) {
       setSelectedDate(format(day, "yyyy-MM-dd"));
+      // Se prellena la hora base. Ejemplo 11:00.
       setSelectedTime(`${hour.toString().padStart(2, "0")}:00`);
       setDialogOpen(true);
     }
@@ -90,7 +92,7 @@ export function WeeklyGrid({ slots, currentDateStr }: WeeklyGridProps) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold capitalize">
+        <h2 className="text-xl font-semibold">
           Semana del {format(weekStart, "d 'de' MMMM", { locale: es })}
         </h2>
         <div className="flex items-center gap-2">
@@ -105,51 +107,103 @@ export function WeeklyGrid({ slots, currentDateStr }: WeeklyGridProps) {
       </div>
 
       <div className="overflow-x-auto pb-4">
-        <div className="min-w-[800px] border rounded-lg bg-background grid" style={{ gridTemplateColumns: "80px repeat(6, 1fr)" }}>
+        <div className="min-w-[800px] border rounded-lg overflow-hidden bg-background grid" style={{ gridTemplateColumns: "80px repeat(6, 1fr)" }}>
           {/* Header (M-S) */}
           <div className="border-b border-r bg-muted p-3 font-medium text-center text-sm text-muted-foreground flex items-center justify-center">
             Hora
           </div>
-          {weekDays.map((day, i) => (
-            <div key={day.toISOString()} className={`border-b bg-muted p-3 font-medium text-center capitalize ${i !== 5 ? "border-r" : ""}`}>
-              {format(day, "EEEE d", { locale: es })}
-            </div>
-          ))}
+          {weekDays.map((day, i) => {
+            const isToday = format(day, "yyyy-MM-dd") === todayStr;
+            return (
+              <div key={day.toISOString()} className={`border-b p-3 font-medium text-center capitalize ${isToday ? "bg-blue-500/10 text-primary dark:bg-primary/20" : "bg-muted text-foreground"} ${i !== 5 ? "border-r" : ""}`}>
+                {isToday ? "Hoy" : format(day, "EEEE d", { locale: es })}
+              </div>
+            );
+          })}
 
           {/* Rows */}
-          {hours.map((hour, rowIndex) => (
-            <div key={hour} className="contents">
-              <div className={`border-r p-2 text-center text-sm font-medium text-muted-foreground flex items-center justify-center ${rowIndex !== hours.length - 1 ? "border-b" : ""}`}>
-                {hour}:00
-              </div>
-              {weekDays.map((day, colIndex) => {
-                const slot = getSlot(day, hour);
-                const isLastRow = rowIndex === hours.length - 1;
-                const isLastCol = colIndex === 5;
+          {hours.map((hour, rowIndex) => {
+            const isCurrentHourRow = hour === currentHourNum && weekDays.some(day => format(day, "yyyy-MM-dd") === todayStr);
 
-                return (
-                  <div
-                    key={`${day}-${hour}`}
-                    onClick={() => handleSlotClick(day, hour)}
-                    className={`p-1.5 min-h-[60px] cursor-pointer hover:bg-neutral-50 transition-colors ${!isLastRow ? "border-b" : ""} ${!isLastCol ? "border-r" : ""}`}
-                  >
-                    {slot ? (
-                      <div
-                        onClick={(e) => e.stopPropagation()}
-                        className="bg-red-50 border border-red-200 text-red-700 text-xs p-2 rounded-md w-full h-full flex flex-col justify-center items-center font-medium shadow-sm transition-all hover:bg-red-100"
-                      >
-                        <span className="line-clamp-2 text-center px-1" title={slot.clientName}>{slot.clientName}</span>
-                      </div>
-                    ) : (
-                      <div className="text-transparent hover:text-muted-foreground/40 flex items-center justify-center h-full w-full text-xs font-medium">
-                        Libre
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          ))}
+            return (
+              <div key={hour} className="contents">
+                <div className={`border-r p-2 text-center text-sm flex items-center justify-center font-medium ${rowIndex !== hours.length - 1 ? "border-b" : ""} ${isCurrentHourRow ? "bg-blue-500/10 dark:bg-primary/10" : "text-muted-foreground"}`}>
+                  {isCurrentHourRow ? "Ahora" : `${hour > 12 ? hour - 12 : hour}:00`}
+                </div>
+                {weekDays.map((day, colIndex) => {
+                  const cellSlots = getSlots(day, hour).slice(0, 2); // Limit to 2 per block
+                  const isLastRow = rowIndex === hours.length - 1;
+                  const isLastCol = colIndex === 5;
+                  const isToday = format(day, "yyyy-MM-dd") === todayStr;
+                  const bgClass = isToday
+                    ? ""
+                    : "bg-background hover:bg-neutral-50 dark:bg-background dark:hover:bg-muted/20";
+
+                  return (
+                    <div
+                      key={`${day}-${hour}`}
+                      onClick={() => handleSlotClick(day, hour)}
+                      className={`p-1.5 min-h-[60px] cursor-pointer transition-colors ${bgClass} ${!isLastRow ? "border-b" : ""} ${!isLastCol ? "border-r" : ""}`}
+                    >
+                      {cellSlots.length > 0 ? (
+                        <div className="flex flex-col gap-1 w-full h-full">
+                          {cellSlots.map((slot) => {
+                            const isPendiente = slot.status === "Pendiente";
+
+                            // Convert time to CDMX HH:mm for display
+                            const timeFormatter = new Intl.DateTimeFormat("en-US", {
+                              timeZone: "America/Mexico_City",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                              hour12: true,
+                            });
+                            const slotTimeStr = timeFormatter.format(new Date(slot.date));
+
+                            return (
+                              <Tooltip key={slot.id}>
+                                <TooltipTrigger asChild>
+                                  <div
+                                    onClick={(e) => e.stopPropagation()}
+                                    className={`relative border text-[11px] p-2 rounded-md w-full flex-1 flex flex-col justify-center items-start font-medium shadow-sm transition-all overflow-hidden ${isPendiente
+                                      ? "bg-yellow-500/10 border-yellow-500/20 hover:bg-yellow-500/15 dark:bg-yellow-500/5 dark:border-yellow-500/10"
+                                      : "bg-blue-500/10 border-blue-500/20 hover:bg-blue-500/15 dark:bg-blue-500/5 dark:border-blue-500/10"
+                                      }`}
+                                  >
+                                    {/* Lateral Indicator */}
+                                    <div className={`absolute left-0 top-0 bottom-0 w-1 ${isPendiente ? "bg-yellow-400" : "bg-blue-500"}`} />
+
+                                    <div className="pl-1.5 flex flex-col w-full text-left leading-snug gap-0.5">
+                                      <span className={`uppercase text-[9px] font-bold tracking-wider ${isPendiente ? "text-amber-600 dark:text-yellow-300" : "text-blue-600 dark:text-cyan-400"}`}>
+                                        {slot.status}
+                                      </span>
+                                      <span className="font-semibold text-sm text-foreground line-clamp-1">
+                                        {slot.clientName}
+                                      </span>
+                                      <span className="text-muted-foreground text-[10px]">
+                                        {slotTimeStr}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </TooltipTrigger>
+                                <TooltipContent side="top">
+                                  <p className="font-semibold">{slot.clientName}</p>
+                                  <p className="text-[10px] opacity-90">{slotTimeStr} - {slot.status}</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <div className="text-muted-foreground/40 hover:text-muted-foreground/70 dark:text-muted-foreground/30 dark:hover:text-muted-foreground/60 flex items-center justify-center h-full w-full text-xs font-medium">
+                          Libre
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
         </div>
       </div>
 

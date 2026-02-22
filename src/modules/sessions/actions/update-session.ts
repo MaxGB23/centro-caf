@@ -29,7 +29,7 @@ export async function updateSession(input: UpdateSessionActionInput): Promise<Ac
   try {
     await validateEditorOrAdmin();
 
-    const { sessionId, sessionDate, sessionTime, status } = result.data;
+    const { sessionId, sessionDate, sessionTime, status, skipWarningCodes } = result.data;
 
     // Obtener clientId y siblings si es necesario validar cupo
     const existingSession = await prisma.sessionRecord.findUnique({
@@ -73,29 +73,80 @@ export async function updateSession(input: UpdateSessionActionInput): Promise<Ac
 
     const realClientId = existingSession.clientPackage.clientId;
 
+    if (isResurrecting && status === "Pendiente" && !skipWarningCodes?.includes(APP_ERROR_CODES.PENDING_SESSION_EXISTS)) {
+      const pendingSession = await prisma.sessionRecord.findFirst({
+        where: {
+          clientPackage: { clientId: realClientId },
+          status: "Pendiente",
+          id: { not: sessionId }, // Excluir a sí misma en caso extremo
+        },
+        select: { sessionDate: true, id: true },
+        orderBy: { sessionDate: "asc" },
+      });
+
+      if (pendingSession) {
+        return {
+          success: false,
+          warning: {
+            code: APP_ERROR_CODES.PENDING_SESSION_EXISTS,
+            message: getErrorMessage(APP_ERROR_CODES.PENDING_SESSION_EXISTS),
+            data: {
+              existingSessionDate: pendingSession.sessionDate,
+              existingSessionId: pendingSession.id,
+            },
+          },
+        };
+      }
+    } else if (isResurrecting && skipWarningCodes?.includes(APP_ERROR_CODES.PENDING_SESSION_EXISTS)) {
+      console.info(
+        `[AUDIT] Session forced resurrection (Skipped Pending Session Warning). Session ID: ${sessionId}`,
+      );
+    }
+
     // ✅ Fase 1: Validar conflicto de horario (Double Booking)
     // Solo aplica si el nuevo status es activo (Pendiente o Asistida)
     const isActiveStatus = status === "Pendiente" || status === "Asistida";
 
-    if (isActiveStatus) {
-      const sessionDateUTC = parseCDMXToUTC(sessionDate, sessionTime);
+    if (isActiveStatus && !skipWarningCodes?.includes(APP_ERROR_CODES.SCHEDULE_CONFLICT)) {
+      const [hour] = sessionTime.split(":");
+      const startOfHourUTC = parseCDMXToUTC(sessionDate, `${hour}:00`);
+      const endOfHourUTC = parseCDMXToUTC(sessionDate, `${hour}:59`);
 
       const conflictingSession = await prisma.sessionRecord.findFirst({
         where: {
           id: { not: sessionId }, // Excluir la sesión actual (evita auto-conflicto)
-          sessionDate: sessionDateUTC,
+          sessionDate: {
+            gte: startOfHourUTC,
+            lte: endOfHourUTC,
+          },
           status: { in: ["Pendiente", "Asistida"] },
         },
-        select: { id: true },
+        select: {
+          id: true,
+          sessionDate: true,
+          clientPackage: {
+            select: { client: { select: { name: true } } },
+          },
+        },
       });
 
       if (conflictingSession) {
         return {
           success: false,
-          code: APP_ERROR_CODES.SCHEDULE_CONFLICT,
-          error: getErrorMessage(APP_ERROR_CODES.SCHEDULE_CONFLICT),
+          warning: {
+            code: APP_ERROR_CODES.SCHEDULE_CONFLICT,
+            message: getErrorMessage(APP_ERROR_CODES.SCHEDULE_CONFLICT),
+            data: {
+              existingSessionDate: conflictingSession.sessionDate,
+              clientName: conflictingSession.clientPackage.client.name,
+            },
+          },
         };
       }
+    } else if (skipWarningCodes?.includes(APP_ERROR_CODES.SCHEDULE_CONFLICT)) {
+      console.info(
+        `[AUDIT] Session forced update (Double Booking). Session ID: ${sessionId}, Date: ${sessionDate}`,
+      );
     }
 
     const session = await prisma.sessionRecord.update({

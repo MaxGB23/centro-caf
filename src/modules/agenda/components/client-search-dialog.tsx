@@ -47,12 +47,13 @@ export function ClientSearchDialog({ open, onOpenChange, selectedDateStr, select
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>¿A quién le agendarás?</DialogTitle>
+          <DialogTitle>Buscar cliente</DialogTitle>
         </DialogHeader>
 
         <div className="flex flex-col gap-4">
           <Input
             placeholder="Buscar por nombre..."
+            type="search"
             value={query}
             onChange={handleSearch}
             autoFocus

@@ -30,6 +30,33 @@ export const getCDMXParts = (date: Date = new Date()) => {
 };
 
 /**
+ * INTERNAL HELPER: Extracts Year, Month (1-12), Day, Hour, and Minute from a date in CDMX timezone.
+ * Uses Intl.formatToParts for precise extraction.
+ */
+export const getCDMXDateTimeParts = (date: Date = new Date()) => {
+  const formatter = new Intl.DateTimeFormat("en-US", {
+    timeZone: TIMEZONE_CDMX,
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    hour12: false,
+  });
+
+  const formatted = formatter.formatToParts(date);
+  const findPart = (type: string) => formatted.find(p => p.type === type)?.value;
+
+  return {
+    month: parseInt(findPart("month") || "0"), // 1-12
+    day: parseInt(findPart("day") || "0"),
+    year: parseInt(findPart("year") || "0"),
+    hour: parseInt(findPart("hour") || "0"),
+    minute: parseInt(findPart("minute") || "0"),
+  };
+};
+
+/**
  * Returns the current date in YYYY-MM-DD format based on BROWSER LOCAL time.
  * Use this for <input type="date"> default values in the UI.
  * Avoids new Date().toISOString() which creates timezone issues (off-by-one).
@@ -201,6 +228,25 @@ export const formatToLocalInputTime = (date: Date | string | null) => {
       timeZone: TIMEZONE_CDMX,
     })
     .slice(0, 5);
+};
+
+/**
+ * Formats a Date object for HTML time input (HH:mm) in CDMX timezone,
+ * rounding the time to the nearest block of 1 hour (e.g., 11:12 -> 11:00, 11:45 -> 12:00).
+ * Useful for prepopulating session creation forms with clean default times.
+ */
+export const formatToRoundedLocalInputTime = (date: Date | string | null) => {
+  if (!date) return "00:00";
+
+  const timeStr = formatToLocalInputTime(date);
+  let [hour, minute] = timeStr.split(":").map(Number);
+
+  if (minute >= 30) {
+    hour = (hour + 1) % 24;
+  }
+  minute = 0;
+
+  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
 };
 
 /**

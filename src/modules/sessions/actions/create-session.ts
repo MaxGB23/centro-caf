@@ -27,7 +27,7 @@ export async function createSession(input: CreateSessionActionInput): Promise<Ac
   try {
     await validateEditorOrAdmin();
 
-    const { packageId, sessionDate, sessionTime, status, force } = result.data;
+    const { packageId, sessionDate, sessionTime, status, skipWarningCodes } = result.data;
 
     // Obtener el paquete para verificar el tipo y las sesiones existentes
     const clientPackage = await prisma.clientPackage.findUnique({
@@ -49,7 +49,7 @@ export async function createSession(input: CreateSessionActionInput): Promise<Ac
 
     // ✅ Tarea 3: Validar "Solo una sesión pendiente"
     // Buscamos si el cliente tiene OTRA sesión pendiente en CUALQUIER paquete
-    if (!force && status === "Pendiente") {
+    if (status === "Pendiente" && !skipWarningCodes?.includes(APP_ERROR_CODES.PENDING_SESSION_EXISTS)) {
       const pendingSession = await prisma.sessionRecord.findFirst({
         where: {
           clientPackage: { clientId: realClientId },
@@ -72,32 +72,55 @@ export async function createSession(input: CreateSessionActionInput): Promise<Ac
           },
         };
       }
-    } else if (force) {
+    } else if (skipWarningCodes?.includes(APP_ERROR_CODES.PENDING_SESSION_EXISTS)) {
       console.info(
-        `[AUDIT] Session forced creation. Package: ${packageId}, Date: ${sessionDate}`,
+        `[AUDIT] Session forced creation (Skipped Pending Session Warning). Package: ${packageId}, Date: ${sessionDate}`,
       );
     }
 
-    // ✅ Fase 1: Validar conflicto de horario (Double Booking)
-    // El flag `force` (Admin override) permite saltar esta validación intencionalmente.
+    // ✅ Fase 1: Validar conflicto de horario (Double Booking por Bloque de 1 hora)
+    // El flag `skipWarningCode` permite saltar esta validación si el usuario ya aceptó el empalme.
     const sessionDateUTC = parseCDMXToUTC(sessionDate, sessionTime);
 
-    if (!force) {
+    if (!skipWarningCodes?.includes(APP_ERROR_CODES.SCHEDULE_CONFLICT)) {
+      const [hour] = sessionTime.split(":");
+      const startOfHourUTC = parseCDMXToUTC(sessionDate, `${hour}:00`);
+      const endOfHourUTC = parseCDMXToUTC(sessionDate, `${hour}:59`);
+
       const conflictingSession = await prisma.sessionRecord.findFirst({
         where: {
-          sessionDate: sessionDateUTC,
+          sessionDate: {
+            gte: startOfHourUTC,
+            lte: endOfHourUTC,
+          },
           status: { in: ["Pendiente", "Asistida"] },
         },
-        select: { id: true },
+        select: {
+          id: true,
+          sessionDate: true,
+          clientPackage: {
+            select: { client: { select: { name: true } } },
+          },
+        },
       });
 
       if (conflictingSession) {
         return {
           success: false,
-          code: APP_ERROR_CODES.SCHEDULE_CONFLICT,
-          error: getErrorMessage(APP_ERROR_CODES.SCHEDULE_CONFLICT),
+          warning: {
+            code: APP_ERROR_CODES.SCHEDULE_CONFLICT,
+            message: getErrorMessage(APP_ERROR_CODES.SCHEDULE_CONFLICT),
+            data: {
+              existingSessionDate: conflictingSession.sessionDate,
+              clientName: conflictingSession.clientPackage.client.name,
+            },
+          },
         };
       }
+    } else if (skipWarningCodes?.includes(APP_ERROR_CODES.SCHEDULE_CONFLICT)) {
+      console.info(
+        `[AUDIT] Session forced creation (Double Booking). Package: ${packageId}, Date: ${sessionDateUTC.toISOString()}`,
+      );
     }
 
     // Dynamic sessions limit

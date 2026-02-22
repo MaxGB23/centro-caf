@@ -1,6 +1,7 @@
 import {
   getBrowserLocalInputValue,
   formatToLocalInputTime,
+  formatToRoundedLocalInputTime,
   formatToLocalInputDate,
 } from "@/shared/utils/date-helpers";
 import type {
@@ -13,7 +14,7 @@ export function getCreateSessionDefaults(packageId: string): CreateSessionFormVa
   return {
     packageId,
     sessionDate: getBrowserLocalInputValue(),
-    sessionTime: formatToLocalInputTime(new Date()),
+    sessionTime: formatToRoundedLocalInputTime(new Date()),
     status: "Pendiente",
     notes: "",
   };

@@ -40,7 +40,7 @@ export default async function AgendaPage({ searchParams }: AgendaPageProps) {
       </div>
 
       <p className="text-muted-foreground">
-        Visualiza los espacios disponibles y las citas agendadas para esta semana.
+        Visualiza los espacios disponibles y las citas agendadas para esta semana
       </p>
 
       <Suspense fallback={<div className="h-[600px] w-full rounded-md border bg-muted animate-pulse" />}>

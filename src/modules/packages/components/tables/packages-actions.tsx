@@ -79,16 +79,19 @@ export function PackageActions({
             <CalendarCheck className="mr-2 size-4" />
             <div>
               Agregar asistencia
-              {pkg.sessionsUsed >= pkg.sessionsTotal && (
-                <span className="ml-2 text-xs text-muted-foreground">
-                  (Límite alcanzado)
-                </span>
-              )}
-              {isTerminated && (
+
+              {isTerminated ? (
                 <span className="ml-2 text-xs text-muted-foreground">
                   (Paquete finalizado)
                 </span>
-              )}
+              ) :
+                pkg.sessionsUsed >= pkg.sessionsTotal && (
+                  <span className="ml-2 text-xs text-muted-foreground">
+                    (Límite alcanzado)
+                  </span>
+                )
+
+              }
             </div>
 
           </DropdownMenuItem>
