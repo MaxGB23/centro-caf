@@ -8,7 +8,6 @@ import { Button } from "@/core/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getCDMXDateTimeParts } from "@/shared/utils/date-helpers";
 
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/core/ui/tooltip";
 import { Popover, PopoverContent, PopoverTrigger } from "@/core/ui/popover";
 import { ClientSearchDialog } from "./client-search-dialog";
 import { useState } from "react";
@@ -16,6 +15,7 @@ import { CheckCircle, XCircle, Edit, User, Clock } from "lucide-react";
 import Link from "next/link";
 import { useSessionStatus } from "../../sessions/hooks/use-session-status";
 import { EditSessionDialog } from "../../sessions/components/edit-session-dialog";
+import { CreateSessionExpressDialog } from "./create-session-express-dialog";
 
 interface WeeklyGridProps {
   slots: AgendaSlot[];
@@ -28,6 +28,7 @@ export function WeeklyGrid({ slots, currentDateStr }: WeeklyGridProps) {
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [editingSession, setEditingSession] = useState<{ id: string; date: Date | null; status: string } | null>(null);
+  const [expressDialogData, setExpressDialogData] = useState<{ clientId: string; clientName: string; packageId: string; packageName: string } | null>(null);
   const { isPending, updateStatus } = useSessionStatus();
 
   const currentDate = parseISO(date);
@@ -150,7 +151,7 @@ export function WeeklyGrid({ slots, currentDateStr }: WeeklyGridProps) {
                     <div
                       key={`${day}-${hour}`}
                       onClick={() => handleSlotClick(day, hour)}
-                      className={`p-1.5 min-h-[60px] cursor-pointer transition-colors ${bgClass} ${!isLastRow ? "border-b" : ""} ${!isLastCol ? "border-r" : ""}`}
+                      className={`p-1.5 pb-4 min-h-[60px] cursor-pointer transition-colors ${bgClass} ${!isLastRow ? "border-b" : ""} ${!isLastCol ? "border-r" : ""}`}
                     >
                       {cellSlots.length > 0 ? (
                         <div className="flex flex-col gap-1 w-full h-full">
@@ -271,7 +272,32 @@ export function WeeklyGrid({ slots, currentDateStr }: WeeklyGridProps) {
         onOpenChange={setDialogOpen}
         selectedDateStr={selectedDate}
         selectedTimeStr={selectedTime}
+        onSelectClient={(client, packageId, packageName) => {
+          setExpressDialogData({
+            clientId: client.id,
+            clientName: client.name,
+            packageId,
+            packageName
+          });
+        }}
       />
+
+      {selectedDate && selectedTime && expressDialogData && (
+        <CreateSessionExpressDialog
+          open={!!expressDialogData}
+          onOpenChange={(isOpen) => !isOpen && setExpressDialogData(null)}
+          clientId={expressDialogData.clientId}
+          clientName={expressDialogData.clientName}
+          packageId={expressDialogData.packageId}
+          packageName={expressDialogData.packageName}
+          selectedDate={selectedDate}
+          selectedTime={selectedTime}
+          onSuccess={() => {
+            // Optional: You could force a router.refresh() here if you want
+            // but the server action inside already does revalidatePath
+          }}
+        />
+      )}
 
       {editingSession && (
         <EditSessionDialog

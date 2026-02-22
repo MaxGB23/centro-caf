@@ -38,46 +38,47 @@ export function ConfirmScheduleConflictDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+      <DialogContent className="w-[95vw] max-w-md rounded-lg">
+        <DialogHeader className="text-left">
           <div className="flex items-center gap-2 text-destructive dark:text-yellow-300">
-            <AlertTriangle className="h-5 w-5" />
-            <DialogTitle className="text-foreground">
+            <AlertTriangle className="h-5 w-5 shrink-0" />
+            <DialogTitle className="text-foreground truncate">
               {title}
             </DialogTitle>
           </div>
-          <DialogDescription className="text-base" asChild>
-
-            <div className="space-y-4 py-4">
+          <div className="text-base pt-2">
+            <div className="space-y-4">
               <div className="bg-muted/50 rounded-lg p-4 space-y-3">
-                <div className="flex items-center gap-3">
-                  <UserIcon className="size-5 text-primary" />
-                  <span className="font-medium text-destructive dark:brightness-115">Paciente: {conflictingSession.clientName}</span>
+                <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+                  <UserIcon className="size-5 text-primary shrink-0" />
+                  <span className="font-medium text-destructive dark:brightness-115 truncate block">
+                    Paciente: {conflictingSession.clientName}
+                  </span>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <Calendar className="size-5 text-primary" />
-                  <span className="font-medium text-foreground">{formatSessionDateFull(sessionDate)}</span>
+                <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+                  <Calendar className="size-5 text-primary shrink-0" />
+                  <span className="font-medium text-foreground truncate block">{formatSessionDateFull(sessionDate)}</span>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <Clock className="size-5 text-primary" />
-                  <span className="font-medium text-foreground">Hora: {formatSessionTime12h(sessionDate)}</span>
+                <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+                  <Clock className="size-5 text-primary shrink-0" />
+                  <span className="font-medium text-foreground truncate block">Hora: {formatSessionTime12h(sessionDate)}</span>
                 </div>
               </div>
 
-              <DialogDescription className="text-sm leading-relaxed dark:brightness-125">
+              <p className="text-sm leading-relaxed dark:brightness-125 text-muted-foreground">
                 {description}
-              </DialogDescription>
+              </p>
 
               <p className="text-sm text-foreground font-medium pt-2">
                 {confirmText}
               </p>
             </div>
-          </DialogDescription>
+          </div>
         </DialogHeader>
-        <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+        <DialogFooter className="flex flex-col sm:flex-row gap-2 mt-2">
+          <Button variant="outline" onClick={() => onOpenChange(false)} className="w-full sm:w-auto order-2 sm:order-1">
             Cancelar
           </Button>
           <Button
@@ -85,7 +86,7 @@ export function ConfirmScheduleConflictDialog({
               onConfirm();
               onOpenChange(false);
             }}
-            className="bg-red-600 hover:bg-red-700 text-white"
+            className="bg-red-600 hover:bg-red-700 text-white w-full sm:w-auto order-1 sm:order-2"
           >
             {action}
           </Button>

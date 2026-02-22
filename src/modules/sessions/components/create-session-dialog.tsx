@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/core/ui/button";
@@ -32,6 +32,8 @@ import {
   type CreateSessionFormValues,
   createSessionFormSchema,
 } from "../schemas";
+import { useSessionWarnings } from "../hooks/use-session-warnings";
+import { APP_ERROR_CODES } from "@/core/errors/error-codes";
 
 interface CreateSessionDialogProps {
   packageId: string;
@@ -49,13 +51,7 @@ export function CreateSessionDialog({
   initialTime,
 }: CreateSessionDialogProps) {
   const [isPending, startTransition] = useTransition();
-  const [pendingWarning, setPendingWarning] = useState<{ date: string } | null>(
-    null,
-  );
-  const [conflictWarning, setConflictWarning] = useState<{ date: string, clientName: string } | null>(
-    null,
-  );
-  const [bypassedWarnings, setBypassedWarnings] = useState<string[]>([]);
+  const { warnings, bypassedCodes, handleWarning, bypassWarning, closeWarning, clearWarnings } = useSessionWarnings();
 
   const defaultValues = getCreateSessionDefaults(packageId);
   if (initialDate) defaultValues.sessionDate = initialDate;
@@ -66,18 +62,17 @@ export function CreateSessionDialog({
     defaultValues,
   });
 
-  // Reset form when opening or changing package
+  // Reset form + warnings when opening or changing package
   useEffect(() => {
     if (open) {
       const newDefaults = getCreateSessionDefaults(packageId);
       if (initialDate) newDefaults.sessionDate = initialDate;
       if (initialTime) newDefaults.sessionTime = initialTime;
       form.reset(newDefaults);
-      setPendingWarning(null);
-      setConflictWarning(null);
-      setBypassedWarnings([]);
+      clearWarnings();
     }
-  }, [packageId, open, form, initialDate, initialTime]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [packageId, open, initialDate, initialTime]);
 
   function onSubmit(data: CreateSessionFormValues) {
     startTransition(async () => {
@@ -88,24 +83,12 @@ export function CreateSessionDialog({
         sessionDate,
         sessionTime,
         status,
-        skipWarningCodes: bypassedWarnings.length > 0 ? bypassedWarnings : undefined,
+        skipWarningCodes: bypassedCodes.length > 0 ? bypassedCodes : undefined,
       });
 
       if (!result.success && result.warning) {
-        if (result.warning.code === "PENDING_SESSION_EXISTS") {
-          setPendingWarning({
-            date: result.warning.data.existingSessionDate,
-          });
-          return;
-        }
-
-        if (result.warning.code === "SCHEDULE_CONFLICT") {
-          setConflictWarning({
-            date: result.warning.data.existingSessionDate,
-            clientName: result.warning.data.clientName,
-          });
-          return;
-        }
+        handleWarning(result.warning);
+        return;
       }
 
       if (!result.success) {
@@ -115,36 +98,30 @@ export function CreateSessionDialog({
 
       toast.success("Sesión registrada correctamente");
       form.reset(getCreateSessionDefaults(packageId));
+      clearWarnings();
       onOpenChange(false);
     });
   }
 
-  function handleForceCreatePending() {
+  /** Re-submit the form after a warning was bypassed */
+  function submitWithBypass(code: string) {
+    bypassWarning(code);
+    // bypassWarning updates state async, so we pass the new list directly
+    const newBypassed = [...bypassedCodes, code];
     const data = form.getValues();
+
     startTransition(async () => {
-      const { sessionDate, sessionTime, status } = data;
-
-      const newBypassed = [...bypassedWarnings, "PENDING_SESSION_EXISTS"];
-      setBypassedWarnings(newBypassed);
-
       const result = await createSession({
         packageId,
-        sessionDate,
-        sessionTime,
-        status,
+        sessionDate: data.sessionDate,
+        sessionTime: data.sessionTime,
+        status: data.status,
         skipWarningCodes: newBypassed,
       });
 
-      // It might STILL fail if there's a schedule conflict after bypassing pending session
       if (!result.success && result.warning) {
-        if (result.warning.code === "SCHEDULE_CONFLICT") {
-          setPendingWarning(null); // Close this one
-          setConflictWarning({
-            date: result.warning.data.existingSessionDate,
-            clientName: result.warning.data.clientName,
-          });
-          return;
-        }
+        handleWarning(result.warning);
+        return;
       }
 
       if (!result.success) {
@@ -154,37 +131,7 @@ export function CreateSessionDialog({
 
       toast.success("Sesión registrada correctamente");
       form.reset(getCreateSessionDefaults(packageId));
-      setPendingWarning(null);
-      setBypassedWarnings([]);
-      onOpenChange(false);
-    });
-  }
-
-  function handleForceCreateConflict() {
-    const data = form.getValues();
-    startTransition(async () => {
-      const { sessionDate, sessionTime, status } = data;
-
-      const newBypassed = [...bypassedWarnings, "SCHEDULE_CONFLICT"];
-      setBypassedWarnings(newBypassed);
-
-      const result = await createSession({
-        packageId,
-        sessionDate,
-        sessionTime,
-        status,
-        skipWarningCodes: newBypassed,
-      });
-
-      if (!result.success) {
-        toast.error(result.error);
-        return;
-      }
-
-      toast.success("Sesión registrada correctamente");
-      form.reset(getCreateSessionDefaults(packageId));
-      setConflictWarning(null);
-      setBypassedWarnings([]);
+      clearWarnings();
       onOpenChange(false);
     });
   }
@@ -286,25 +233,23 @@ export function CreateSessionDialog({
         </form>
       </DialogContent>
 
-      {pendingWarning && (
+      {warnings.pending && (
         <ConfirmPendingSessionDialog
-          open={!!pendingWarning}
-          onOpenChange={(isOpen) => !isOpen && setPendingWarning(null)}
-          onConfirm={handleForceCreatePending}
-          existingSession={{ date: pendingWarning.date }}
+          open={!!warnings.pending}
+          onOpenChange={(isOpen) => { if (!isOpen) closeWarning("pending"); }}
+          onConfirm={() => submitWithBypass(APP_ERROR_CODES.PENDING_SESSION_EXISTS)}
+          existingSession={{ date: warnings.pending.date }}
         />
       )}
 
-      {conflictWarning && (
+      {warnings.conflict && (
         <ConfirmScheduleConflictDialog
-          open={!!conflictWarning}
-          onOpenChange={(isOpen) => !isOpen && setConflictWarning(null)}
-          onConfirm={handleForceCreateConflict}
-          conflictingSession={conflictWarning}
+          open={!!warnings.conflict}
+          onOpenChange={(isOpen) => { if (!isOpen) closeWarning("conflict"); }}
+          onConfirm={() => submitWithBypass(APP_ERROR_CODES.SCHEDULE_CONFLICT)}
+          conflictingSession={warnings.conflict}
         />
       )}
     </Dialog>
   );
 }
-
-
