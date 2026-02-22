@@ -9,8 +9,13 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getCDMXDateTimeParts } from "@/shared/utils/date-helpers";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/core/ui/tooltip";
+import { Popover, PopoverContent, PopoverTrigger } from "@/core/ui/popover";
 import { ClientSearchDialog } from "./client-search-dialog";
 import { useState } from "react";
+import { CheckCircle, XCircle, Edit, User, Clock } from "lucide-react";
+import Link from "next/link";
+import { useSessionStatus } from "../../sessions/hooks/use-session-status";
+import { EditSessionDialog } from "../../sessions/components/edit-session-dialog";
 
 interface WeeklyGridProps {
   slots: AgendaSlot[];
@@ -22,6 +27,8 @@ export function WeeklyGrid({ slots, currentDateStr }: WeeklyGridProps) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const [editingSession, setEditingSession] = useState<{ id: string; date: Date | null; status: string } | null>(null);
+  const { isPending, updateStatus } = useSessionStatus();
 
   const currentDate = parseISO(date);
 
@@ -160,11 +167,11 @@ export function WeeklyGrid({ slots, currentDateStr }: WeeklyGridProps) {
                             const slotTimeStr = timeFormatter.format(new Date(slot.date));
 
                             return (
-                              <Tooltip key={slot.id}>
-                                <TooltipTrigger asChild>
+                              <Popover key={slot.id}>
+                                <PopoverTrigger asChild>
                                   <div
-                                    onClick={(e) => e.stopPropagation()}
-                                    className={`relative border text-[11px] p-2 rounded-md w-full flex-1 flex flex-col justify-center items-start font-medium shadow-sm transition-all overflow-hidden ${isPendiente
+                                    onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                                    className={`relative mb-0.5 border text-[11px] p-2 py-3 rounded-md w-full flex-1 flex flex-col justify-center items-start font-medium shadow-sm transition-all overflow-hidden cursor-pointer ${isPendiente
                                       ? "bg-yellow-500/10 border-yellow-500/20 hover:bg-yellow-500/15 dark:bg-yellow-500/5 dark:border-yellow-500/10"
                                       : "bg-blue-500/10 border-blue-500/20 hover:bg-blue-500/15 dark:bg-blue-500/5 dark:border-blue-500/10"
                                       }`}
@@ -172,24 +179,76 @@ export function WeeklyGrid({ slots, currentDateStr }: WeeklyGridProps) {
                                     {/* Lateral Indicator */}
                                     <div className={`absolute left-0 top-0 bottom-0 w-1 ${isPendiente ? "bg-yellow-400" : "bg-blue-500"}`} />
 
-                                    <div className="pl-1.5 flex flex-col w-full text-left leading-snug gap-0.5">
-                                      <span className={`uppercase text-[9px] font-bold tracking-wider ${isPendiente ? "text-amber-600 dark:text-yellow-300" : "text-blue-600 dark:text-cyan-400"}`}>
+                                    <div className="pl-1.5 flex flex-col w-full text-left leading-snug gap-1">
+                                      <span className={`uppercase text-[10px] font-bold tracking-wider ${isPendiente ? "text-amber-600 dark:text-yellow-300" : "text-blue-600 dark:text-cyan-400"}`}>
                                         {slot.status}
                                       </span>
                                       <span className="font-semibold text-sm text-foreground line-clamp-1">
                                         {slot.clientName}
                                       </span>
-                                      <span className="text-muted-foreground text-[10px]">
+                                      <span className="text-muted-foreground text-[11px]">
                                         {slotTimeStr}
                                       </span>
                                     </div>
                                   </div>
-                                </TooltipTrigger>
-                                <TooltipContent side="top">
-                                  <p className="font-semibold">{slot.clientName}</p>
-                                  <p className="text-[10px] opacity-90">{slotTimeStr} - {slot.status}</p>
-                                </TooltipContent>
-                              </Tooltip>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-56 sm:w-64 p-1 rounded-md" side="right" onClick={(e: React.MouseEvent) => e.stopPropagation()}>
+                                  <div className="flex flex-col">
+                                    <div className="px-2 py-1.5">
+                                      <h4 className="font-semibold leading-none truncate text-foreground">{slot.clientName}</h4>
+                                      <div className="flex items-center text-[13px] text-muted-foreground mt-1.5">
+                                        <Clock className="mr-1.5 size-3" />
+                                        <span>{slotTimeStr} - <span className={`font-medium ${isPendiente ? "text-destructive dark:brightness-115" : "text-blue-600"}`}>{slot.status}</span></span>
+                                      </div>
+                                    </div>
+
+                                    <div className="h-px bg-border my-1" />
+
+                                    {isPendiente && (
+                                      <>
+                                        <Button
+                                          variant="ghost"
+                                          className="w-full justify-start h-8 px-2 py-1.5 text-sm font-normal"
+                                          disabled={isPending}
+                                          onClick={() => updateStatus(slot.id, "Asistida")}
+                                        >
+                                          <CheckCircle className="mr-2 h-4 w-4 text-blue-500 dark:text-green-300" /> Marcar Asistida
+                                        </Button>
+                                        <Button
+                                          variant="ghost"
+                                          className="w-full justify-start h-8 px-2 py-1.5 text-sm font-normal"
+                                          disabled={isPending}
+                                          onClick={() => updateStatus(slot.id, "Cancelada")}
+                                        >
+                                          <XCircle className="mr-2 h-4 w-4 text-destructive dark:brightness-115" /> Cancelar (libera cupo)
+                                        </Button>
+                                        <div className="h-px bg-border my-1" />
+                                      </>
+                                    )}
+
+                                    <Button
+                                      variant="ghost"
+                                      className="w-full justify-start h-8 px-2 py-1.5 text-sm font-normal"
+                                      disabled={isPending}
+                                      onClick={() => {
+                                        setEditingSession({
+                                          id: slot.id,
+                                          date: slot.date,
+                                          status: slot.status
+                                        });
+                                      }}
+                                    >
+                                      <Edit className="mr-2 h-4 w-4 text-blue-500 dark:text-blue-300" /> Editar sesión
+                                    </Button>
+
+                                    <Link href={`/dashboard/cliente/${slot.clientId}`} prefetch={false} passHref className="w-full block">
+                                      <Button variant="ghost" className="w-full justify-start h-8 px-2 py-1.5 text-sm font-normal">
+                                        <User className="mr-2 h-4 w-4 text-blue-500 dark:text-blue-300" /> Ver perfil del cliente
+                                      </Button>
+                                    </Link>
+                                  </div>
+                                </PopoverContent>
+                              </Popover>
                             );
                           })}
                         </div>
@@ -213,6 +272,16 @@ export function WeeklyGrid({ slots, currentDateStr }: WeeklyGridProps) {
         selectedDateStr={selectedDate}
         selectedTimeStr={selectedTime}
       />
+
+      {editingSession && (
+        <EditSessionDialog
+          open={!!editingSession}
+          onOpenChange={(open) => {
+            if (!open) setEditingSession(null);
+          }}
+          session={editingSession}
+        />
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/core/ui/dialog";
 import { Input } from "@/core/ui/input";
 import { searchClientsForAgenda } from "../actions/search-clients-for-agenda";
@@ -16,7 +16,6 @@ interface ClientSearchDialogProps {
 }
 
 export function ClientSearchDialog({ open, onOpenChange, selectedDateStr, selectedTimeStr }: ClientSearchDialogProps) {
-  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query, 500);
@@ -49,12 +48,6 @@ export function ClientSearchDialog({ open, onOpenChange, selectedDateStr, select
     }
   };
 
-  const handleSelect = (clientId: string) => {
-    onOpenChange(false);
-    // Deep Linking to client profile with date/time pre-filled
-    router.push(`/dashboard/cliente/${clientId}?action=new-session&date=${selectedDateStr}&time=${selectedTimeStr}`);
-  };
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
@@ -84,13 +77,15 @@ export function ClientSearchDialog({ open, onOpenChange, selectedDateStr, select
             ) : results.length > 0 ? (
               <ul className="flex flex-col w-full p-1">
                 {results.map((client) => (
-                  <li
+                  <Link
                     key={client.id}
-                    onClick={() => handleSelect(client.id)}
+                    href={`/dashboard/cliente/${client.id}?action=new-session&date=${selectedDateStr}&time=${selectedTimeStr}`}
+                    onClick={() => onOpenChange(false)}
+                    prefetch={false}
                     className="flex items-center cursor-pointer text-sm px-3 py-2 rounded-sm hover:bg-muted font-medium transition-colors"
                   >
                     <User className="size-4 mr-2 text-blue-600 dark:text-blue-300" /> {client.name}
-                  </li>
+                  </Link>
                 ))}
               </ul>
             ) : (

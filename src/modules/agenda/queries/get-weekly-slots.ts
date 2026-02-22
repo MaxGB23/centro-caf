@@ -5,6 +5,7 @@ export interface AgendaSlot {
   date: Date;
   status: "Pendiente" | "Asistida";
   clientName: string;
+  clientId: string;
 }
 
 export async function getWeeklySlots(
@@ -29,6 +30,7 @@ export async function getWeeklySlots(
         select: {
           client: {
             select: {
+              id: true,
               name: true,
             },
           },
@@ -45,5 +47,6 @@ export async function getWeeklySlots(
     date: s.sessionDate as Date,
     status: s.status as "Pendiente" | "Asistida",
     clientName: s.clientPackage.client.name,
+    clientId: s.clientPackage.client.id,
   }));
 }
