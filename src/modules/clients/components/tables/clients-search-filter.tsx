@@ -1,6 +1,6 @@
 "use client";
 
-import { IconFilter, IconSearch, IconX } from "@tabler/icons-react";
+import { IconFilter, IconSearch, IconX, IconLoader2 } from "@tabler/icons-react";
 import type { Table } from "@tanstack/react-table";
 import { useQueryStates } from "nuqs";
 import { useEffect, useState } from "react";
@@ -18,12 +18,15 @@ import type { ClientTableRow } from "../../schemas";
 
 interface ClientsSearchFilterProps {
   table: Table<ClientTableRow>;
+  isPending?: boolean;
+  startTransition?: React.TransitionStartFunction;
 }
 
-export function ClientsSearchFilter({ table }: ClientsSearchFilterProps) {
+export function ClientsSearchFilter({ table, isPending, startTransition }: ClientsSearchFilterProps) {
   // NUQS State - Using shared robust parsers
   const [queryParams, setQueryParams] = useQueryStates(dashboardSearchParams, {
     shallow: false, // 🎯 Triggers server re-render on changes
+    startTransition,
   });
 
   const { search, status } = queryParams;
@@ -75,7 +78,11 @@ export function ClientsSearchFilter({ table }: ClientsSearchFilterProps) {
   return (
     <div className="flex flex-1 items-center space-x-2">
       <div className="relative max-w-sm flex-1">
-        <IconSearch className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+        {isPending ? (
+          <IconLoader2 className="absolute left-2.5 top-2.5 h-4 w-4 animate-spin text-muted-foreground" />
+        ) : (
+          <IconSearch className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+        )}
         <Input
           type="search"
           placeholder="Buscar clientes"

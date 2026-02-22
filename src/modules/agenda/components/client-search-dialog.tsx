@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/core/ui/dialog";
 import { Input } from "@/core/ui/input";
 import { searchClientsForAgenda } from "../actions/search-clients-for-agenda";
-import { Loader2 } from "lucide-react";
+import { Loader2, User } from "lucide-react";
+import { useDebounce } from "@/hooks/use-debounce";
 
 interface ClientSearchDialogProps {
   open: boolean;
@@ -18,23 +19,34 @@ export function ClientSearchDialog({ open, onOpenChange, selectedDateStr, select
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [query, setQuery] = useState("");
+  const debouncedQuery = useDebounce(query, 500);
   const [results, setResults] = useState<{ id: string; name: string }[]>([]);
   const [isSearching, setIsSearching] = useState(false);
+
+  useEffect(() => {
+    if (debouncedQuery.length < 2) {
+      setResults([]);
+      setIsSearching(false);
+      return;
+    }
+
+    startTransition(async () => {
+      const clients = await searchClientsForAgenda(debouncedQuery);
+      setResults(clients);
+      setIsSearching(false);
+    });
+  }, [debouncedQuery]);
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setQuery(value);
-    if (value.length < 2) {
-      setResults([]);
-      return;
-    }
 
-    setIsSearching(true);
-    startTransition(async () => {
-      const clients = await searchClientsForAgenda(value);
-      setResults(clients);
+    if (value.length >= 2) {
+      setIsSearching(true);
+    } else {
       setIsSearching(false);
-    });
+      setResults([]);
+    }
   };
 
   const handleSelect = (clientId: string) => {
@@ -52,7 +64,7 @@ export function ClientSearchDialog({ open, onOpenChange, selectedDateStr, select
 
         <div className="flex flex-col gap-4">
           <Input
-            placeholder="Buscar por nombre..."
+            placeholder="Buscar por nombre"
             type="search"
             value={query}
             onChange={handleSearch}
@@ -75,15 +87,15 @@ export function ClientSearchDialog({ open, onOpenChange, selectedDateStr, select
                   <li
                     key={client.id}
                     onClick={() => handleSelect(client.id)}
-                    className="cursor-pointer text-sm px-3 py-2 rounded-sm hover:bg-muted font-medium transition-colors"
+                    className="flex items-center cursor-pointer text-sm px-3 py-2 rounded-sm hover:bg-muted font-medium transition-colors"
                   >
-                    {client.name}
+                    <User className="size-4 mr-2 text-blue-600 dark:text-blue-300" /> {client.name}
                   </li>
                 ))}
               </ul>
             ) : (
               <div className="p-8 text-center text-sm text-muted-foreground">
-                Escribe al menos 2 letras para buscar
+                Escribe el nombre del cliente para buscar
               </div>
             )}
           </div>

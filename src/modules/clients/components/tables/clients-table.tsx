@@ -41,6 +41,7 @@ export function ClientsTable({
   totalCount: number;
 }) {
   const [data, setData] = React.useState(() => initialData);
+  const [isPending, startTransition] = React.useTransition();
 
   React.useEffect(() => {
     setData(initialData);
@@ -49,6 +50,7 @@ export function ClientsTable({
   // NUQS State - Using shared robust parsers
   const [queryParams, setQueryParams] = useQueryStates(dashboardSearchParams, {
     shallow: false, // 🎯 Triggers server re-render on changes
+    startTransition,
   });
 
   const { page, pageSize, search, status } = queryParams;
@@ -155,6 +157,8 @@ export function ClientsTable({
         table={table}
         isCreateClientOpen={isCreateClientOpen}
         setIsCreateClientOpen={setIsCreateClientOpen}
+        isPending={isPending}
+        startTransition={startTransition}
       />
       <TabsContent
         value="outline"
@@ -167,6 +171,7 @@ export function ClientsTable({
           handleDragEnd={handleDragEnd}
           sensors={sensors}
           sortableId={sortableId}
+          isPending={isPending}
         />
       </TabsContent>
       <TabsContent

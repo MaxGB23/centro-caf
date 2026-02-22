@@ -16,6 +16,7 @@ interface DataTableProps<TData, TValue> {
   handleDragEnd: (event: DragEndEvent) => void;
   sensors: SensorDescriptor<any>[];
   sortableId: string;
+  isPending?: boolean;
 }
 
 export function DataTable<TData, TValue>({
@@ -25,9 +26,10 @@ export function DataTable<TData, TValue>({
   handleDragEnd,
   sensors,
   sortableId,
+  isPending,
 }: DataTableProps<TData, TValue>) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className={`flex flex-col gap-4 transition-opacity duration-200 ${isPending ? "opacity-60 pointer-events-none" : ""}`}>
       <TableContent
         table={table}
         columns={columns}
