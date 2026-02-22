@@ -93,3 +93,29 @@ Para asegurar que la vista "Híbrida" nunca estrese a Neon:
 - `useSessionStatus` maneja internamente las promesas. Si el usuario da clic rápido a 5 sesiones, Vercel levanta 5 lambdas ligeros de mutación asíncrona que tu Pool de Conexiones Neon absorbe instantáneamente (<100ms de cómputo en Vercel por llamada = casi invisible para las 100 horas/mes del Free Tier).
 
 **Conclusión Final:** La Solución Híbrida no solo da una UX de escritorio superior, sino que **ahorra recursos del servidor** al evitar Full Page Reloads en Vercel y eludir queries masivas a modelos relacionados (Client -> Packages -> Appointments) que sucederían si se forzara al usuario a entrar al Dashboard de Cliente cada vez.
+
+---
+
+## 📋 To-Do de Implementación (Checklist)
+
+Para llevar a cabo esta solución paso a paso, sigue este orden:
+
+- [ ] **1. Actualizar Types y Queries (Backend):**
+  - Modificar `getWeeklySlots` en `src/modules/agenda/queries/get-weekly-slots.ts` para que el `select` de Prisma incluya `clientId`.
+  - Actualizar el tipo `AgendaSlot` para que refleje este nuevo campo (`clientId: string`).
+
+- [ ] **2. Modificar el Frontend (Weekly Grid):**
+  - En `weekly-grid.tsx`, reemplazar el componente envoltorio `<Tooltip>` de cada cita coloreada por un `<Popover>` o `<DropdownMenu>`.
+  - Importar e inicializar el hook `useSessionStatus()` para habilitar optimizaciones del lado cliente durante las mutaciones (PATCH).
+
+- [ ] **3. Implementar Panel de Acciones Rápidas (PATCH):**
+  - Añadir botón de "✅ Marcar Asistida" (llamando a `updateStatus(id, 'Asistida')`), visible solo si `status === "Pendiente"`.
+  - Añadir botón de "❌ Cancelar" (llamando a `updateStatus(id, 'Cancelada')`), visible solo si `status === "Pendiente"`.
+  - Añadir opción "👤 Ver perfil del cliente" que enlace hacia `/dashboard/cliente/${slot.clientId}`.
+  - Asegurar llamadas a `e.stopPropagation()` al hacer clic en estos botones para que no se detone el "Crear Sesión" del fondo libre.
+
+- [ ] **4. Preparar la Edición Completa (Lazy Fetch & Singleton Modal):**
+  - Crear o adaptar un Componente tipo `EditSessionDialog` que sea capaz de recibir un `sessionId`, cargar su data de manera asíncrona (`useQuery` o Fetch Action) y renderizar el formulario.
+  - Declarar un estado global para la edición (`const [editingSessionId, setEditingSessionId] = useState<string | null>(null)`) en la raíz de `weekly-grid.tsx`.
+  - Renderizar **un solo `<LazyEditSessionDialog>`** al final de `weekly-grid.tsx`, ligado a este estado.
+  - Añadir el botón "✏️ Editar Sesión" en el Dropdown del grid, el cual simplemente hace `setEditingSessionId(slot.id)` y cierra el Dropdown.
