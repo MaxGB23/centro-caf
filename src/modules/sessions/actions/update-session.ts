@@ -65,15 +65,15 @@ export async function updateSession(input: UpdateSessionActionInput): Promise<Ac
       if (usedSlots >= maxSessions) {
         return {
           success: false,
-          code: APP_ERROR_CODES.MAX_SESSIONS_REACHED,
-          error: getErrorMessage(APP_ERROR_CODES.MAX_SESSIONS_REACHED),
+          code: APP_ERROR_CODES.NO_MORE_SESSIONS_AVAILABLE,
+          error: getErrorMessage(APP_ERROR_CODES.NO_MORE_SESSIONS_AVAILABLE),
         };
       }
     }
 
     const realClientId = existingSession.clientPackage.clientId;
 
-    if (isResurrecting && status === "Pendiente" && !skipWarningCodes?.includes(APP_ERROR_CODES.PENDING_SESSION_EXISTS)) {
+    if (status === "Pendiente" && !skipWarningCodes?.includes(APP_ERROR_CODES.PENDING_SESSION_EXISTS)) {
       const pendingSession = await prisma.sessionRecord.findFirst({
         where: {
           clientPackage: { clientId: realClientId },
@@ -97,7 +97,7 @@ export async function updateSession(input: UpdateSessionActionInput): Promise<Ac
           },
         };
       }
-    } else if (isResurrecting && skipWarningCodes?.includes(APP_ERROR_CODES.PENDING_SESSION_EXISTS)) {
+    } else if (skipWarningCodes?.includes(APP_ERROR_CODES.PENDING_SESSION_EXISTS)) {
       console.info(
         `[AUDIT] Session forced resurrection (Skipped Pending Session Warning). Session ID: ${sessionId}`,
       );

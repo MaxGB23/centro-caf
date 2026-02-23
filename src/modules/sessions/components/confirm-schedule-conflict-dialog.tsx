@@ -32,7 +32,7 @@ export function ConfirmScheduleConflictDialog({
   const sessionDate = new Date(conflictingSession.date);
 
   const title = "Horario ocupado";
-  const description = "Existe un empalme de horarios en la agenda. Forzar esta acción creará un double booking (doble agendamiento) para este bloque.";
+  const description = "Existe un empalme de horarios en la agenda. Forzar esta acción creará un double booking (doble agendamiento) para esta hora.";
   const confirmText = "¿Estás seguro de que deseas forzar el empalme?"
   const action = "Forzar de todas formas";
 

@@ -30,7 +30,7 @@ export function ConfirmPendingSessionDialog({
 }: ConfirmPendingSessionDialogProps) {
   const sessionDate = new Date(existingSession.date);
 
-  const title = "Ya existe una cita pendiente";
+  const title = "Ya hay una cita para este paciente";
   const description = "Crear múltiples sesiones pendientes puede generar confusión en la agenda y dificultar la gestión de citas.";
   const confirmText = "¿Estás seguro de que deseas agendar otra sesión?"
   const action = "Crear de todas formas";
