@@ -152,7 +152,7 @@ export function CreateSessionExpressDialog({
               loading={isPending}
               loadingText="Agendando..."
             >
-              Confirmar Cita
+              Confirmar cita
             </LoadingButton>
           </DialogFooter>
         </DialogContent>

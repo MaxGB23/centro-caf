@@ -31,6 +31,8 @@ export const APP_ERRORS_ES = {
   SESSION_NOT_FOUND: "Sesión no encontrada",
   MAX_SESSIONS_REACHED:
     "Se ha alcanzado el límite de sesiones para este paquete",
+  NO_MORE_SESSIONS_AVAILABLE:
+    "No quedan cupos libres en este paquete",
   SESSION_DATE_REQUIRED:
     "La sesión no tiene fecha agendada. Edita la sesión para asignar una fecha antes de marcar asistencia",
   PENDING_SESSION_EXISTS:
