@@ -88,6 +88,7 @@ export function ArchiveConfirmDialog({
             className={isActive ? "" : "bg-blue-500 hover:bg-blue-600"}
           >
             {action}
+            texto de ejemplo para probar el comportamiento del botón cuando el texto es muy largo
           </LoadingButton>
         </DialogFooter>
       </DialogContent>

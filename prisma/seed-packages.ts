@@ -23,7 +23,7 @@ async function main() {
         price: cost,
       },
       create: {
-        id,
+        id,  
         name: label,
         sessions,
         price: cost,
@@ -31,6 +31,7 @@ async function main() {
         description: null
       },
     })
+    console.log(`Upserted package: ${id}`)
     console.log(`Upserted package: ${id}`)
   }
 }
